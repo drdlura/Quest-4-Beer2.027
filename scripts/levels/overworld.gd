@@ -44,6 +44,38 @@ const ROADS := [
 const TRAIL := [Rect2(2296, 700, 16, 500), Rect2(2296, 700, 1050, 16), Rect2(3330, 700, 16, 76),
 	Rect2(3330, 768, 270, 16)]
 
+## The ground tiles, baked by tools/bake_ground.tscn from terrain_plan().
+const GROUND_SCENE := "res://scenes/world/overworld_ground.tscn"
+const FARMS := [Rect2(300, 680, 260, 160), Rect2(640, 700, 240, 150), Rect2(940, 690, 220, 150),
+	Rect2(260, 1600, 300, 170), Rect2(660, 1620, 260, 160), Rect2(1200, 1300, 200, 150),
+	Rect2(2600, 1000, 180, 150), Rect2(3020, 860, 300, 130), Rect2(3700, 880, 260, 140),
+	Rect2(3780, 1300, 300, 170), Rect2(2620, 1500, 260, 160)]
+
+
+## What ground goes where, as [rect, TerrainPainter terrain], painted in order.
+static func terrain_plan() -> Array:
+	var T := TerrainPainter
+	# The forest is grass with dense trees: a forest-floor terrain would fight the
+	# roads through it, since terrains only border grass.
+	var plan: Array = []
+	for f in FARMS:
+		plan.append([f, T.FIELD])
+	plan.append([Rect2(0, 1990, 4800, 60), T.SAND])
+	plan.append([Rect2(2960, 1740, 1080, 60), T.SAND])
+	for w in SEAS:
+		plan.append([w, T.WATER])
+	for m in MOUNTAINS:
+		plan.append([m, T.ROCK])
+	plan.append([Rect2(3800, 260, 350, 300), T.DIRT])  # the portal basin
+	for t in TRAIL:
+		plan.append([t.grow(8), T.DIRT])
+	for r in ROADS:
+		plan.append([r[0].grow(1), T.COBBLE if r[1] == COBBLE else T.DIRT])
+	plan.append([Rect2(2800, 1199, 832, 34), T.COBBLE])  # Gallowport high street
+	plan.append([Rect2(3270, 1232, 80, 60), T.COBBLE])   # stockpile yard
+	return plan
+
+
 ## No random trees inside these.
 var _clear: Array[Rect2] = []
 
@@ -57,44 +89,32 @@ func build() -> void:
 	size = Vector2(W, H)
 	var town := GameState.town_state()
 
-	# Ground, drawn under Barleyford's own patch.
-	var village_ground := _ground.duplicate()
+	# Ground tiles, behind everything this level draws itself (docks, Barleyford).
 	_ground.clear()
-	ground(Rect2(0, 0, W, H), GRASS)
-	speckle(Rect2(0, 0, W, H), GRASS.darkened(0.2), 5000, 11)
-	speckle(Rect2(0, 0, W, H), GRASS.lightened(0.12), 2000, 12)
-	ground(Rect2(1300, 260, 1500, 1790), FOREST)
-	_ground.append_array(village_ground)
+	var tiles: TileMapLayer
+	if ResourceLoader.exists(GROUND_SCENE):
+		tiles = load(GROUND_SCENE).instantiate()
+	else:
+		tiles = TerrainPainter.make_layer(terrain_plan(), Vector2(W, H))
+	tiles.show_behind_parent = true
+	add_child(tiles)
+	move_child(tiles, 0)
 	for m in MOUNTAINS:
-		ground(m, ROCK)
-		speckle(m, ROCK.darkened(0.3), int(m.get_area() / 900.0), 13)
 		wall(m)
 		_clear.append(m)
-	ground(Rect2(3800, 260, 350, 300), ASH)
-	speckle(Rect2(3800, 260, 350, 300), Color("5a2a2a"), 200, 14)
 	_clear.append(Rect2(3780, 250, 390, 330))
-	ground(Rect2(0, 2010, W, 40), SAND)
-	ground(Rect2(2960, 1760, 1080, 40), SAND)
 	for w in SEAS:
-		ground(w, SEA)
-		speckle(w, Color("2e3e52"), int(w.get_area() / 900.0), 15)
 		wall(w)
 		_clear.append(w.grow(30))
 	for r in ROADS:
-		ground(r[0], r[1])
-		speckle(r[0], r[1].darkened(0.2), int(r[0].get_area() / 80.0), 16)
 		_clear.append(r[0].grow(20))
 	for t in TRAIL:
-		ground(t, ROAD.darkened(0.25))
-		_clear.append(t.grow(6))
+		_clear.append(t.grow(10))
 	_clear.append(Rect2(BF, SIZE))
 
 	# Small farms ring both towns.
-	for f in [Rect2(300, 680, 260, 160), Rect2(640, 700, 240, 150), Rect2(940, 690, 220, 150),
-			Rect2(260, 1600, 300, 170), Rect2(660, 1620, 260, 160), Rect2(1200, 1300, 200, 150),
-			Rect2(2600, 1000, 180, 150), Rect2(3020, 860, 300, 130), Rect2(3700, 880, 260, 140),
-			Rect2(3780, 1300, 300, 170), Rect2(2620, 1500, 260, 160)]:
-		_field(f)
+	for f in FARMS:
+		_clear.append(f.grow(8))
 	building(Rect2(1220, 1060, 64, 48), Color("4c4640"), Color("3a3028"), 32, "", {})
 	trigger(Vector2(1252, 1116), "read", "Try the farmhouse door",
 		{"text": "Boarded up from the inside. A note: 'Gone to my sister's. Demons can have the turnips.'"})
@@ -124,25 +144,13 @@ func build() -> void:
 	_forest()
 
 
-func _field(f: Rect2) -> void:
-	ground(f, FIELD)
-	for y in range(int(f.position.y) + 6, int(f.end.y), 12):
-		ground(Rect2(f.position.x + 6, y, f.size.x - 12, 3), Color("3a3624"))
-	_clear.append(f.grow(8))
-
-
 func _build_gallowport(town: int) -> void:
-	var town_rect := Rect2(2800, 1040, 1200, 720)
-	ground(town_rect, Color("3a4630"))
-	_clear.append(town_rect)
-	ground(Rect2(2800, ROAD_Y, 832, 32), COBBLE)  # high street, west gate to north gate
-	speckle(Rect2(2800, ROAD_Y, 832, 32), COBBLE.darkened(0.25), 300, 21)
+	_clear.append(Rect2(2800, 1040, 1200, 720))
 	ground(Rect2(3100, 1700, 600, 100), PLANKS)  # quay
 	for y in range(1704, 1800, 8):
 		ground(Rect2(3100, y, 600, 1), PLANKS.darkened(0.3))
 	for x in [3180.0, 3560.0]:  # piers (decoration)
 		ground(Rect2(x, 1800, 14, 160), PLANKS)
-	ground(Rect2(3270, 1232, 80, 60), COBBLE)  # stockpile yard
 	# Houses on both sides of the high street, and down the quay street.
 	var roofs := [Color("2c3a4a"), Color("4a3030"), Color("3a3a4c"), Color("2c2c38")]
 	var i := 0
