@@ -1,124 +1,120 @@
 {
  "name": "Hilda the Barkeep",
- "start": [
-  {
-   "if": "knows_distributor",
-   "goto": "again"
-  },
-  {
-   "if": "heard_rumor",
-   "goto": "hello_rumor"
-  },
-  {
-   "goto": "hello"
-  }
- ],
+ "start": [{"if": "knows_distributor", "goto": "again"}, {"if": "heard_rumor", "goto": "hello_rumor"}, {"goto": "hello"}],
  "nodes": {
   "hello": {
    "text": "If you're here for beer, we're out. If you're here to ask ABOUT the beer, Wendel's been moaning about it all morning.",
    "options": [
-    {
-     "text": "Where's the beer?",
-     "goto": "ask_wendel"
-    },
-    {
-     "text": "Do you ever feel like you're stuck in a loop?",
-     "goto": "sim"
-    },
-    {
-     "text": "Something to drink? Anything?",
-     "goto": "water",
-     "action": "drink"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Where's the beer?", "ask_wendel"],
+    ["Do you ever feel like you're stuck in a loop?", "sim"],
+    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Goodbye.", "end"]
    ]
   },
   "ask_wendel": {
    "text": "Ask Wendel. Table by the window. He's got a rumor, and I'm not hearing it twice.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Can't you just tell me?", "aw_tell"],
+    ["What's so bad about his rumors?", "aw_bad"]
+   ]
+  },
+  "aw_bad": {
+   "text": "Last week he told me the moon is a cheese wheel. The week before, that the king is three goats in a cape. He's only ever right about beer.",
+   "options": [
+    ["Can't you just tell me, then?", "aw_tell"]
+   ]
+  },
+  "aw_tell": {
+   "text": "I could. But then Wendel would have nothing to do, and he'd go back to talking to his stool. Nobody wants that.",
+   "options": [
+    ["So I talk to Wendel.", "aw_advice"]
+   ]
+  },
+  "aw_advice": {
+   "text": "You talk to Wendel. Window table, smells of turnip. Then come back and ask me properly. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
    ]
   },
   "hello_rumor": {
    "text": "Wendel's been talking, hasn't he. Go on then. Ask.",
    "options": [
-    {
-     "text": "Where does your beer come from?",
-     "goto": "supply",
-     "set": "knows_distributor"
-    },
-    {
-     "text": "Do you ever feel like you're stuck in a loop?",
-     "goto": "sim"
-    },
-    {
-     "text": "Something to drink? Anything?",
-     "goto": "water",
-     "action": "drink"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Where does your beer come from?", "supply", {"set": "knows_distributor"}],
+    ["Do you ever feel like you're stuck in a loop?", "sim"],
+    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Goodbye.", "end"]
    ]
   },
   "again": {
-   "text": "Talked to Osric yet? No? Then why are you still in my tavern not buying anything?",
+   "text_by_day": [
+    "Talked to Osric yet? No? Then why are you still in my tavern not buying anything?",
+    "Folk are boarding up and Osric's still sat on his wagon. You must gather your party before venturing forth. Your party is you. Gather yourself.",
+    "They raided the flour cellar last night. Grey things in rags. Took the turnips and left the stew. Even demons have standards.",
+    "Still pouring water for nobody. If you're going to save us, now would be the time. Not to rush you."
+   ],
    "options": [
-    {
-     "text": "Where's Osric's yard again?",
-     "goto": "supply"
-    },
-    {
-     "text": "Do you ever feel like you're stuck in a loop?",
-     "goto": "sim"
-    },
-    {
-     "text": "Something to drink? Anything?",
-     "goto": "water",
-     "action": "drink"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Tell me about Osric again.", "h_osric"],
+    ["Do you ever feel like you're stuck in a loop?", "sim"],
+    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Goodbye.", "end"]
    ]
   },
   "supply": {
-   "text": "The brewery up north brews it. Osric Dray hauls it, and his yard's southeast of the square. If the barrels aren't moving, that's on him. Go shake him. Gently. He bruises.",
+   "text": "The brewery up north brews it. Osric Dray hauls it, and his yard's southeast of the square. If the barrels aren't moving, that's on him.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Why not go to the brewery yourself?", "h_brewery"],
+    ["What's Osric like?", "h_osric"]
+   ]
+  },
+  "h_brewery": {
+   "text": "And leave the bar? Who'd glare at Wendel? Besides, brewers only sell to haulers. Guild rules. Don't look at me, I didn't write them.",
+   "options": [
+    ["Who did write them?", "h_rules"],
+    ["So it's Osric or nothing.", "h_osric"]
+   ]
+  },
+  "h_rules": {
+   "text": "Someone who's never been thirsty. Same fellow who decided my stew needs turnips. I have questions for him, if I ever meet him.",
+   "options": [
+    ["Back to Osric, then.", "h_osric"]
+   ]
+  },
+  "h_osric": {
+   "text": "Big, loud, bruises like a peach. Lately he's jumpy. Mutters about the East Road and things with too many elbows.",
+   "options": [
+    ["Too many elbows?", "h_elbows"],
+    ["How do I get him moving?", "h_move"]
+   ]
+  },
+  "h_elbows": {
+   "text": "His words. Grey skin, long clawed hands, dressed in rags. Pinching grain off wagons. I said that sounds like Wendel. He didn't laugh.",
+   "options": [
+    ["How do I get him moving?", "h_move"]
+   ]
+  },
+  "h_move": {
+   "text": "Remind him a hauler who doesn't haul is just a man with mules. And if he's scared of the road, well. Maybe somebody makes the road less scary.",
+   "options": [
+    ["Somebody meaning me.", "advice"],
+    ["Somebody meaning the guard?", "h_guard"]
+   ]
+  },
+  "h_guard": {
+   "text": "Aldous? He's got one good knee and a long speech about the other one. No. I mean you. You've got two knees and nothing to do.",
+   "options": [
+    ["...Fair.", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Would you kindly go to Osric's yard and get my barrels rolling? Southeast of the square. Mind the mules. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
    ]
   },
   "water": {
-   "text": "Water. Lovingly drawn from the well. That'll be nothing, which is also what I've earned this week.",
-   "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
-   ]
+   "text": "Water. Lovingly drawn from the well. That'll be nothing, which is also what I've earned this week."
   },
   "sim": {
    "text_by_day": [
@@ -128,15 +124,47 @@
     "Whoever's watching: I quit. Write me a different job. Write me a beach."
    ],
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["What happens if you stop wiping?", "s_stop"],
+    ["Maybe it's just habit.", "s_habit"]
    ]
+  },
+  "s_stop": {
+   "text": "I tried once. The whole tavern froze. Wendel mid-word, the fire mid-flicker. Then I was wiping again, like nothing happened.",
+   "options": [
+    ["That sounds like a glitch.", "s_glitch"],
+    ["You must have dozed off.", "s_habit"]
+   ]
+  },
+  "s_habit": {
+   "text": "A habit's something you chose until you couldn't stop. I never chose. Someone handed me a rag and the word 'barkeep' and called it a person.",
+   "options": [
+    ["You're more than a barkeep.", "s_more"]
+   ]
+  },
+  "s_glitch": {
+   "text": "Glitch. Lovely word. Yesterday a black cat walked past that window twice. Same cat, same step. Wendel says that means someone changed something.",
+   "options": [
+    ["Changed what?", "s_pill"]
+   ]
+  },
+  "s_more": {
+   "text": "Sweet. Wrong, but sweet. Want to know what's under the bar? Two bottles. One red, one blue. Never ordered them. Never opened them.",
+   "options": [
+    ["What happens if you drink one?", "s_pill"]
+   ]
+  },
+  "s_pill": {
+   "text": "Blue, I wake up tomorrow and wipe the bar. Red, I find out how deep the cellar goes. Thing is, the cellar door's painted on. I checked.",
+   "options": [
+    ["Drink the red one.", "s_red"],
+    ["Drink the blue one.", "s_blue"]
+   ]
+  },
+  "s_red": {
+   "text": "...Tastes like turnip. Of course it does. Either nothing changed or everything did and I can't see it. The bar still needs wiping."
+  },
+  "s_blue": {
+   "text": "Good choice. Ignorance tastes better than turnip. And in case I don't see you: good afternoon, good evening and good night."
   }
  }
 }

@@ -29,6 +29,10 @@ var clock_running := true
 var threat := 0
 ## Story flags, e.g. flags["talked_to_barkeep"] = true.
 var flags: Dictionary = {}
+## Carried items are story flags too. Flag -> [name, tag text]. Shown on the pause screen.
+const ITEMS := {
+	"has_masters_sword": ["My master's sword", "My master's sword. Well, that's what it says on the tag. Do you think the smith was going to forget who made this one? *Not to be confused with \"The Master Sword\""],
+}
 ## Ids of persistent demons the player has killed, so they stay dead.
 var killed_demons: Dictionary = {}
 ## Per-NPC state that must survive scene changes and saves,
@@ -101,6 +105,11 @@ func set_flag(flag: String, value: Variant = true) -> void:
 
 func has_flag(flag: String) -> bool:
 	return flags.get(flag, false)
+
+
+## Names of the items the player carries.
+func carried_items() -> Array:
+	return ITEMS.keys().filter(has_flag).map(func(k): return ITEMS[k][0])
 
 
 func to_dict() -> Dictionary:

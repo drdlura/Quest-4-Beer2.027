@@ -1,0 +1,11 @@
+{
+ "nodes": {
+  "must": {
+   "text": "But thou must!",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  }
+ }
+}

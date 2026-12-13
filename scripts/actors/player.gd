@@ -9,6 +9,7 @@ signal stats_changed
 const WALK_SPEED := 62.0
 const RUN_SPEED := 108.0
 const PUNCH_DAMAGE := 10.0
+const SWORD_DAMAGE := 22.0  # with Bram's loaned sword
 const PUNCH_COOLDOWN := 0.35
 
 ## Base stamina costs, before the fatigue multiplier.
@@ -123,7 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if spend(PUNCH_COST):
 			_punch_cd = PUNCH_COOLDOWN
-			strike(PUNCH_DAMAGE)
+			strike(SWORD_DAMAGE if GameState.has_flag("has_masters_sword") else PUNCH_DAMAGE)
 	elif event.is_action_pressed("interact"):
 		var target := nearest_interactable()
 		if target:

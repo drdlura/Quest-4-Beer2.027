@@ -1,75 +1,174 @@
 {
  "name": "Bram the Smith",
- "start": [
-  {
-   "goto": "hello"
-  }
- ],
+ "start": [{"if": "has_masters_sword", "goto": "again"}, {"goto": "hello"}],
  "nodes": {
   "hello": {
    "text": "Smithy's open. Not buying, not selling, not fixing. Just open.",
    "options": [
-    {
-     "text": "Know anything about the beer?",
-     "goto": "beer"
-    },
-    {
-     "text": "Ever feel like you're not the one swinging the hammer?",
-     "goto": "sim"
-    },
-    {
-     "text": "Could you make me a weapon?",
-     "goto": "weapon"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Know anything about the beer?", "beer"],
+    ["Ever feel like you're not the one swinging the hammer?", "sim"],
+    ["Could you make me a weapon?", "weapon"],
+    ["Goodbye.", "end"]
    ]
   },
   "beer": {
-   "text": "I know the tavern's dry and I'm in a mood about it. Wendel's got an ear in every gossip pot. Try the Tankard.",
+   "text": "I know the tavern's dry and I'm in a mood about it. My iron's on the same road as the beer, and neither's moving.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["What's stopping it?", "b_road"],
+    ["Can't you make do without iron?", "b_makedo"]
+   ]
+  },
+  "b_makedo": {
+   "text": "I'm a smith, not a potter. Without iron I'm just a large man hitting an anvil for no reason. Which, fine, is most mornings.",
+   "options": [
+    ["So what's stopping the iron?", "b_road"]
    ]
   },
   "weapon": {
-   "text": "With what? My iron's on a wagon somewhere east, same as the beer. Use your fists for now. You've got two.",
+   "text": "With what? My iron's on a wagon somewhere east, same as the beer.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Nothing at all?", "b_road"]
+   ]
+  },
+  "b_road": {
+   "text": "Something on the East Road. Took a cart of pig iron last week. Who steals pig iron? Something that needs to make weapons, that's who.",
+   "options": [
+    ["You think they're arming up?", "b_arming"],
+    ["Could you fight them?", "b_fight"]
+   ]
+  },
+  "b_fight": {
+   "text": "And leave the forge? Last smith who did that came back to a dwarf living in it, shouting 'Rock and stone!' at all hours.",
+   "options": [
+    ["Then I'll go.", "b_go"]
+   ]
+  },
+  "b_arming": {
+   "text": "Aye. And if they are, you'll want more than knuckles. Fists are fine for rats. Not for something carrying a cleaver the size of a door.",
+   "options": [
+    ["Then I'll go anyway.", "b_go"],
+    ["Got anything I could use?", "b_go"]
+   ]
+  },
+  "b_go": {
+   "text": "...Wait there. (Bram vanishes into the back. Clanking. Swearing. He comes back with a sword wrapped in oilcloth.)",
+   "options": [
+    ["What's that?", "b_sword"]
+   ]
+  },
+  "b_sword": {
+   "text": "It's dangerous to go alone! Take this. My master made it, rest him. Never let me sell it. Says so on the tag. I'm only lending it, mind.",
+   "options": [
+    ["Take the sword.", "b_take", {"set": "has_masters_sword"}],
+    ["I can't take that.", "b_refuse"]
+   ]
+  },
+  "b_refuse": {
+   "text": "You can and you will. You're going out there alone, and alone is how folk end up in songs. Sad ones. Take it.",
+   "options": [
+    ["...Alright. Take the sword.", "b_take", {"set": "has_masters_sword"}]
+   ]
+  },
+  "b_take": {
+   "text": "You received MY MASTER'S SWORD!",
+   "options": [
+    ["Read the tag.", "b_tag"]
+   ]
+  },
+  "b_tag": {
+   "text": "My master's sword. Well, that's what it says on the tag. Do you think the smith was going to forget who made this one? *Not to be confused with \"The Master Sword\"",
+   "options": [
+    ["...", "b_advice"]
+   ]
+  },
+  "b_advice": {
+   "text": "Now. Take the East Road to Gallowport and find whatever's stealing my iron. And bring that sword back without notches. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "again": {
+   "text_by_day": [
+    "How's the sword? Not a scratch? Good. If anything tells you 'you fight like a dairy farmer', you say 'how appropriate, you fight like a cow.'",
+    "Folk are scared. I'm making shutters out of horseshoes. Keep that sword sharp.",
+    "They're at the fence! Don't stand there gawping, go hit something!",
+    "Still got the sword? Then there's still a chance. Go."
+   ],
+   "options": [
+    ["Any advice for fighting?", "b_tips"],
+    ["Ever feel like you're not the one swinging the hammer?", "sim"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "b_tips": {
+   "text": "Big ones swing slow. Let them swing, step aside, then hit. Little ones are just hungry. Thump one and it'll mostly drop what it's carrying.",
+   "options": [
+    ["What if I lose?", "b_lose"],
+    ["Anything else?", "b_sun"]
+   ]
+  },
+  "b_lose": {
+   "text": "Then you wake up at home, sore, wondering how you got there. Happens to me every harvest festival.",
+   "options": [
+    ["Anything else?", "b_sun"]
+   ]
+  },
+  "b_sun": {
+   "text": "Aye. Rest when you find a fire, eat when you can, and praise the sun. Never hurts.",
+   "options": [
+    ["Praise the sun.", "b_advice"]
    ]
   },
   "sim": {
    "text_by_day": [
     "I hammer the same horseshoe every day and never finish it. If I finish it, I think the day ends. Don't ask me how I know.",
-    "Someone asked me for a sword today. I said 'Smithy's open' and nothing else. Couldn't get any other words out.",
+    "Someone asked me for a sword the other day. Words came out of me I never planned. 'It's dangerous to go alone.' Where did that come from?",
     "Demons at the fence and I'm still at the anvil. If I had a choice, I'd have run. I don't think I was built to run.",
     "...the horseshoe's finished. Look at that. Doesn't help."
    ],
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Who's swinging the hammer, then?", "s_who"],
+    ["You just need a holiday.", "s_holiday"]
    ]
+  },
+  "s_who": {
+   "text": "Some great hand. I feel it in my shoulders. Up, down, clang. When you walk away, I swear the whole smithy goes dark.",
+   "options": [
+    ["Maybe it does.", "s_dark"],
+    ["That's just tired arms.", "s_holiday"]
+   ]
+  },
+  "s_dark": {
+   "text": "Then I'm only real when you're looking. That's a lot on you, friend. Whatever you do, don't blink.",
+   "options": [
+    ["What happens if I blink?", "s_blink"]
+   ]
+  },
+  "s_blink": {
+   "text": "No idea. Last fellow who blinked at me got sent back in time forty years. Or he moved to Gallowport. Hard to tell the difference.",
+   "options": [
+    ["Is there any way out?", "s_sword"]
+   ]
+  },
+  "s_holiday": {
+   "text": "A holiday. Ha. I'd go somewhere I'm not Bram the Smith. You ever hear the minstrel tale of the man reborn as a sword?",
+   "options": [
+    ["Reborn as a sword?", "s_sword"]
+   ]
+  },
+  "s_sword": {
+   "text": "Fellow dies, wakes up in another world as a sword. No hands, no hammer. Just gets swung about by a hero. I think about that a lot.",
+   "options": [
+    ["That's your life now.", "s_same"],
+    ["Would you want that?", "s_want"]
+   ]
+  },
+  "s_same": {
+   "text": "...Huh. Swung about by someone I can't see, no say in where I go. You're right. I'm already reborn. Didn't even get to be the sword."
+  },
+  "s_want": {
+   "text": "Aye. A sword knows what it's for. But if I get a choice, I'm coming back as a slime. Slimes do alright for themselves, I hear."
   }
  }
 }
