@@ -24,7 +24,7 @@ const PORTAL := Vector2(3975, 400)
 ## along the high street and the East Road.
 const ROUTES := {
 	"barleyford": [Vector2(3950, 440), Vector2(3950, 776), Vector2(3616, 776), Vector2(3616, 1216),
-		Vector2(2800, 1216), Vector2(1160, 1216), Vector2(980, 1216), Vector2(980, 1266)],
+		Vector2(2800, 1216), Vector2(1160, 1216), Vector2(712, 1216), Vector2(712, 1234)],
 	"gallowport": [Vector2(3950, 440), Vector2(3950, 776), Vector2(3616, 776), Vector2(3616, 1216),
 		Vector2(3300, 1216), Vector2(3300, 1256)],
 }
@@ -43,8 +43,8 @@ const MAJOR_POSTS := [
 	{"id": "major_gallow_gate", "pos": Vector2(3616, 1100), "day": 2},
 	{"id": "major_road_east", "pos": Vector2(2600, 1216), "day": 2},
 	{"id": "major_road_west", "pos": Vector2(1800, 1216), "day": 3},
-	{"id": "major_barley_edge", "pos": Vector2(1210, 1216), "day": 3},
-	{"id": "major_barley_square", "pos": Vector2(700, 1260), "day": 4},
+	{"id": "major_barley_edge", "pos": Vector2(1200, 1216), "day": 3},
+	{"id": "major_barley_square", "pos": Vector2(560, 1216), "day": 4},
 	{"id": "major_gallow_square", "pos": Vector2(3200, 1216), "day": 4},
 ]
 

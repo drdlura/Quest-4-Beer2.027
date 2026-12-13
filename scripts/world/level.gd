@@ -11,6 +11,8 @@ var entities: Node2D  # y-sorted: actors, props, buildings
 ## Added to every position the helpers below place, so a level's layout can be
 ## built in local coordinates and dropped anywhere (Barleyford inside the overworld).
 var origin := Vector2.ZERO
+## Painted art is made at this many pixels per world unit (1080p = 4 x 270).
+const ART_PX := 4.0
 
 var _ground: Array = []  # [Rect2, Color]
 
@@ -65,6 +67,42 @@ func building(rect: Rect2, wall: Color, roof: Color, door_x := -1.0, door_label 
 	if door_x >= 0.0 and door_label != "":
 		trigger(Vector2(rect.position.x + door_x, rect.end.y + 6), "door", door_label, door_data)
 	return b
+
+
+## Painted ground: a texture drawn at 4 px per world unit, under everything else.
+func art_ground(path: String, pos := Vector2.ZERO) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(path)
+	s.centered = false
+	s.scale = Vector2.ONE / ART_PX
+	s.position = origin + pos
+	add_child(s)
+	move_child(s, 0)
+	return s
+
+
+## A painted building or object. `base` is the bottom centre of the art, where it
+## meets the ground (it y-sorts from there). The solid footprint covers the bottom
+## `solid` share of its height, so the player can pass behind the top of the roof.
+## The texture is drawn `width` world units wide.
+func art_building(path: String, base: Vector2, width: float, door_dx := 0.0, door_label := "",
+		door_data := {}, solid := 0.7) -> Node2D:
+	var tex: Texture2D = load(path)
+	var k := width / tex.get_width()
+	var h := tex.get_height() * k
+	var n := Node2D.new()
+	n.position = origin + base
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.scale = Vector2(k, k)
+	s.position = Vector2(-width / 2.0, -h)
+	n.add_child(s)
+	entities.add_child(n)
+	wall(Rect2(base.x - width * 0.46, base.y - h * solid, width * 0.92, h * solid - 2.0))
+	if door_label != "":
+		trigger(base + Vector2(door_dx, 6), "door", door_label, door_data)
+	return n
 
 
 func tree(pos: Vector2, color := Color("3c5a32")) -> void:
