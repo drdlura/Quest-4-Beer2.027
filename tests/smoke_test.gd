@@ -66,6 +66,24 @@ func _run() -> void:
 	player.strike(Player.PUNCH_DAMAGE)
 	_check(rat.mood == "hostile", "punched rat turns hostile")
 
+	# Someone walking into the player must not get carried along when the player moves.
+	var walker := Actor.new()
+	main.level.entities.add_child(walker)
+	await _frames(1)
+	player.controls_locked = false
+	player.position = Vector2(200, 200)
+	walker.position = player.position + Vector2(0, -8)
+	var start_x := walker.position.x
+	Input.action_press("move_right")
+	for i in 40:
+		walker.velocity = Vector2(0, 40)
+		walker.move(1.0 / 60.0)
+		await _frames(1)
+	Input.action_release("move_right")
+	_check(player.position.x > 220.0 and walker.position.x - start_x < 6.0,
+		"actors don't stick to the player (walker moved %.0f px sideways)" % (walker.position.x - start_x))
+	walker.queue_free()
+
 	# A human who flees, and a demon that starts hostile.
 	for n in main.level.entities.get_children():
 		if n is Npc and n.id == "mara":
@@ -153,6 +171,16 @@ func _run() -> void:
 	_check(bram.nodes.b_sword.options[0].get("set") == "has_masters_sword", "smith lends the sword")
 	gs.set_flag("has_masters_sword")
 	_check(gs.carried_items() == ["My master's sword"], "sword shows as carried")
+	var was_paused := get_tree().paused
+	main._state = "play"
+	get_tree().paused = false
+	main._open_inventory()
+	var inv: Control = main._inventory
+	_check(inv.is_open() and get_tree().paused, "the inventory opens and pauses the game")
+	_check(inv._desc.text.contains("Well, that's what it says on the tag"), "the inventory shows the sword's tag text")
+	inv.close()
+	_check(main._state == "play" and not get_tree().paused, "closing the inventory resumes play")
+	get_tree().paused = was_paused
 
 	# Save and load round trip.
 	main._save()
