@@ -35,7 +35,8 @@ def texture(path: str, size: int) -> np.ndarray:
 def periodic_noise(size: int, seed: int = 7) -> np.ndarray:
     rng = np.random.default_rng(seed)
     out = np.zeros((size, size))
-    for freq, amp in ((2, 1.0), (4, 0.5), (8, 0.25)):
+    base = max(2, size // 32)
+    for freq, amp in ((base, 1.0), (base * 2, 0.5), (base * 4, 0.25)):
         g = rng.standard_normal((freq, freq))
         g = np.asarray(Image.fromarray(np.tile(g, (3, 3)).astype(np.float32)).resize(
             (size * 3, size * 3), Image.BICUBIC))[size:2 * size, size:2 * size]
@@ -46,10 +47,7 @@ def periodic_noise(size: int, seed: int = 7) -> np.ndarray:
 def build(base_path: str, over_path: str, n: int = 64) -> Image.Image:
     base, over = texture(base_path, n), texture(over_path, n)
     noise = periodic_noise(n)
-    # Keep the noise off the corners, so a corner is always exactly its terrain.
     t = np.linspace(0, 1, n)
-    edge = np.minimum.outer(np.minimum(t, 1 - t), np.minimum(t, 1 - t))
-    noise *= np.clip(edge * 6, 0, 1) * 0.0 + 1  # noise stays everywhere, period n keeps edges matched
     atlas = Image.new("RGB", (n * 4, n * 4))
     for i in range(16):
         tl, tr, bl, br = i & 1, (i >> 1) & 1, (i >> 2) & 1, (i >> 3) & 1
