@@ -23,6 +23,12 @@ var _swing := 0.0
 
 func _ready() -> void:
 	hp = minf(hp, max_hp)
+	# Top-down: no floors. In the default grounded mode, an actor that walks into
+	# another one from above "lands" on it and then rides along with it like a
+	# moving platform, which is what glued mobs and townsfolk to the player.
+	motion_mode = MOTION_MODE_FLOATING
+	platform_floor_layers = 0
+	platform_wall_layers = 0
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(body_size.x, 6)
@@ -74,10 +80,25 @@ func move(delta: float) -> void:
 	velocity += _knock
 	_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
 	move_and_slide()
+	_unstick()
 	if _flash > 0.0 or _swing > 0.0:
 		_flash -= delta
 		_swing -= delta
 		queue_redraw()
+
+
+## When two actors push straight into each other, nudge this one sideways so it
+## slides around instead of standing there forever.
+func _unstick() -> void:
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		if col.get_collider() is Actor and velocity.length() > 1.0:
+			var side := col.get_normal().orthogonal()
+			if side.dot(velocity) < 0.0:
+				side = -side
+			if absf(col.get_normal().dot(velocity.normalized())) > 0.7:
+				move_and_collide(side * velocity.length() * get_physics_process_delta_time())
+			return
 
 
 func face_toward(point: Vector2) -> void:
