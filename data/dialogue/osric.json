@@ -1,96 +1,85 @@
 {
  "name": "Osric Dray",
- "start": [
-  {
-   "if": "met_distributor",
-   "goto": "again"
-  },
-  {
-   "goto": "hello"
-  }
- ],
+ "start": [{"if": "met_distributor", "goto": "again"}, {"goto": "hello"}],
  "nodes": {
   "hello": {
    "text": "Osric Dray, Dray Haulage. No, I don't have any beer. Nobody has any beer. Stop asking.",
    "options": [
-    {
-     "text": "Why aren't you delivering?",
-     "goto": "refuse",
-     "set": "met_distributor"
-    },
-    {
-     "text": "Do your mules ever seem... scripted to you?",
-     "goto": "sim"
-    },
-    {
-     "text": "Nice wagon.",
-     "goto": "wagon"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Why aren't you delivering?", "refuse", {"set": "met_distributor"}],
+    ["Do your mules ever seem... scripted to you?", "sim"],
+    ["Nice wagon.", "wagon"],
+    ["Goodbye.", "end"]
    ]
   },
   "again": {
-   "text": "Road's still dangerous, so I'm still here. Funny how that works.",
+   "text_by_day": [
+    "Road's still dangerous, so I'm still here. Funny how that works.",
+    "Heard screaming off the East Road last night. Could've been a fox. Could've been a fox with claws and a grudge.",
+    "They're in the square now! I've barred the yard! Unless you're here to fix it, go away!",
+    "Barleyford's done for. I'm staying with my mules. They don't judge."
+   ],
    "options": [
-    {
-     "text": "What exactly is out on that road?",
-     "goto": "refuse"
-    },
-    {
-     "text": "Do your mules ever seem... scripted to you?",
-     "goto": "sim"
-    },
-    {
-     "text": "Nice wagon.",
-     "goto": "wagon"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["What exactly is out on that road?", "refuse"],
+    ["Do your mules ever seem... scripted to you?", "sim"],
+    ["Nice wagon.", "wagon"],
+    ["Goodbye.", "end"]
    ]
   },
   "refuse": {
-   "text": "The East Road. Carters come back pale as milk, talking about red things with horns. Demons! I've got a wagon, two mules and no interest in being eaten.",
+   "text": "The East Road. Carters come back pale as milk. Grey things in rags, claws down to the knee, taking grain, barrels, anything. Demons!",
    "options": [
-    {
-     "text": "Somebody has to do it.",
-     "goto": "refuse2"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Demons aren't real.", "o_real"],
+    ["Somebody has to do it.", "o_somebody"]
    ]
   },
-  "refuse2": {
-   "text": "Then somebody can. Make the road to Gallowport safe and I'll roll the barrels myself. Until then, I'm not moving.",
+  "o_real": {
+   "text": "Tell that to Jory. Lost a whole wagon of malt. Thing walked up, took a sack, said 'sorry' and walked off. SAID SORRY. That's worse!",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["They apologize?", "o_sorry"],
+    ["So you're scared of polite demons.", "o_somebody"]
+   ]
+  },
+  "o_sorry": {
+   "text": "Jory swears it. Like it hated the work. Said it had mouths to feed back home. Well, I've got mules to feed. Doesn't make it right.",
+   "options": [
+    ["Then let's stop them.", "o_somebody"]
+   ]
+  },
+  "o_somebody": {
+   "text": "Then somebody can. Roads. Roads never change. Except when they fill with demons. I'm not dying out there of claws. Or dysentery.",
+   "options": [
+    ["What would get you moving?", "o_deal"],
+    ["Take me along. I'll protect you.", "o_protect"]
+   ]
+  },
+  "o_protect": {
+   "text": "With your knuckles? Last fellow who tried that charged down the road shouting his own name. 'At least I have chicken,' he said. We named a pothole after him.",
+   "options": [
+    ["What would get you moving, then?", "o_deal"]
+   ]
+  },
+  "o_deal": {
+   "text": "Make the road to Gallowport safe. Find whoever's behind it and convince them otherwise. Do that and I'll roll the barrels myself. First round's on me.",
+   "options": [
+    ["Where do I start?", "advice"],
+    ["First round? Deal.", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Get something sharper than your fists from Bram at the smithy, then take the East Road to Gallowport and ask about the demons. Will you go?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
    ]
   },
   "wagon": {
    "text": "It's a fine wagon. It would be finer full of beer.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Does it have a name?", "wagon2"]
    ]
+  },
+  "wagon2": {
+   "text": "Roach. Don't laugh. Every good ride's called Roach. Don't ask me why. Ask the bards."
   },
   "sim": {
    "text_by_day": [
@@ -100,15 +89,48 @@
     "If none of it's real, then none of the beer was real either. That's the part that keeps me up at night."
    ],
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["What do the mules think?", "s_mules"],
+    ["Have you ever tried leaving?", "s_leave"]
    ]
+  },
+  "s_mules": {
+   "text": "I asked Bess to pull left once. She looked right at me and said, plain as day, 'I'm afraid I can't do that, Osric.' Then she ate a hat.",
+   "options": [
+    ["Mules can't talk.", "s_talk"],
+    ["Whose hat?", "s_hat"]
+   ]
+  },
+  "s_hat": {
+   "text": "Mine. Only hat I own. Next morning it was back on my head, good as new. Things reset round here, friend. Hats. Barrels. Me.",
+   "options": [
+    ["You reset?", "s_reset"]
+   ]
+  },
+  "s_talk": {
+   "text": "That's what I said! Then she said 'Neither can you, really.' I haven't slept right since.",
+   "options": [
+    ["What did she mean?", "s_reset"]
+   ]
+  },
+  "s_leave": {
+   "text": "Every day. Hitch the mules, roll to the gate, and then I'm back in the yard hitching the mules. Like someone said 'Computer, end program.'",
+   "options": [
+    ["Who's the computer?", "s_reset"],
+    ["Sounds like a curse.", "s_reset"]
+   ]
+  },
+  "s_reset": {
+   "text": "Thing is, I remember routes. Hundreds of them. Roads I've never driven, to places that don't exist. I've seen things you people wouldn't believe.",
+   "options": [
+    ["Like what?", "s_tears"],
+    ["Maybe you dreamed them.", "s_dream"]
+   ]
+  },
+  "s_tears": {
+   "text": "Ox carts on fire off the cliffs of Gallowport. Lanterns glittering in the dark by the brewery gate. All those roads lost in time, like beer in rain."
+  },
+  "s_dream": {
+   "text": "Maybe. Do mules dream of electric... no. Lost the word. Electric. What's electric? Why do I know that word?"
   }
  }
 }

@@ -1,57 +1,77 @@
 {
  "name": "Mara",
- "start": [
-  {
-   "goto": "hello"
-  }
- ],
+ "start": [{"goto": "hello"}],
  "nodes": {
   "hello": {
    "text": "Oh! You startled me. Mind the chickens. We don't have chickens. Mind them anyway.",
    "options": [
-    {
-     "text": "Heard anything about the beer?",
-     "goto": "beer"
-    },
-    {
-     "text": "Do you ever forget why you're walking somewhere?",
-     "goto": "sim"
-    },
-    {
-     "text": "What chickens?",
-     "goto": "chickens"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Heard anything about the beer?", "beer"],
+    ["Do you ever forget why you're walking somewhere?", "sim"],
+    ["What chickens?", "chickens"],
+    ["Goodbye.", "end"]
    ]
   },
   "beer": {
-   "text": "Only that the tavern's dry. Old Wendel at the Empty Tankard has a theory about everything. Ask him.",
+   "text": "Only that the tavern's dry and my husband's been unbearable. Old Wendel at the Empty Tankard has a theory about everything.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Why's your husband unbearable?", "m_husband"],
+    ["What kind of theories?", "m_theory"]
+   ]
+  },
+  "m_husband": {
+   "text": "No beer, so he's taken up 'talking about his feelings'. Did you know he has eleven feelings? I do. I've heard all eleven.",
+   "options": [
+    ["That's a lot of feelings.", "m_feelings"],
+    ["You need the beer more than him.", "m_need"]
+   ]
+  },
+  "m_feelings": {
+   "text": "Twelve, if you count 'peckish'. Somebody needs to fix this before he finds a thirteenth.",
+   "options": [
+    ["Where do I start?", "m_theory"]
+   ]
+  },
+  "m_need": {
+   "text": "Finally, someone understands. I need it. The village needs it. Even the chickens need it. ...We don't have chickens.",
+   "options": [
+    ["Where do I start?", "m_theory"]
+   ]
+  },
+  "m_theory": {
+   "text": "Wendel thinks the moon is a cheese wheel and the king is three goats in a cape. But about beer, he's never wrong.",
+   "options": [
+    ["Never?", "advice"],
+    ["Three goats?", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Never. Go to the Empty Tankard, find Wendel by the window and ask him. Then tell me, so I can tell my husband. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
    ]
   },
   "chickens": {
    "text": "Exactly. There used to be chickens. Then one morning there weren't, and everyone acts like there never were.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["What happened to them?", "c_what"]
    ]
+  },
+  "c_what": {
+   "text": "Somebody kicked one. Just once. The rest came back. Dozens. Hundreds. Screaming. Then poof, gone, the lot. Never kick a chicken, dear.",
+   "options": [
+    ["Who kicked it?", "c_who"],
+    ["Hundreds?", "c_who"]
+   ]
+  },
+  "c_who": {
+   "text": "A boy in green with a very loud fairy that kept shouting 'Hey! Listen!' He looked a bit like you, if you squint.",
+   "options": [
+    ["Wasn't me.", "c_end"]
+   ]
+  },
+  "c_end": {
+   "text": "Of course not, dear. Just don't go kicking any demon's chickens. Who knows what comes back."
   },
   "sim": {
    "text_by_day": [
@@ -61,15 +81,47 @@
     "I think I'm only here so you have someone to talk to. That's a lonely thing to be."
    ],
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Where would you go if you could?", "s_where"],
+    ["Maybe your feet know something.", "s_feet"]
    ]
+  },
+  "s_feet": {
+   "text": "My feet know one thing: little circles. If I ever leave, I think I'd hit a wall nobody can see. I'm scared I'd find it.",
+   "options": [
+    ["Let's find out.", "s_wall"],
+    ["Then don't look.", "s_sky"]
+   ]
+  },
+  "s_where": {
+   "text": "Somewhere with a sea. Never seen it. Everyone says it's east, past Gallowport, but I've a feeling it's just painted on the sky.",
+   "options": [
+    ["Painted?", "s_sky"]
+   ]
+  },
+  "s_wall": {
+   "text": "Last spring I rowed a washtub across the duck pond and bonked my head on the sky. Hard as plaster. The clouds were painted on.",
+   "options": [
+    ["What did you do?", "s_door"]
+   ]
+  },
+  "s_sky": {
+   "text": "Little things. The sun rises in the same exact spot. Wendel says the same exact words. And once a lantern fell out of the sky. Right by the well!",
+   "options": [
+    ["What did you do?", "s_door"]
+   ]
+  },
+  "s_door": {
+   "text": "Nothing. My feet walked me home. But at night I lie awake thinking: what if this is all a game, and I'm the one nobody remembers at the end?",
+   "options": [
+    ["I'll remember you.", "s_remember"],
+    ["Everyone's in a game.", "s_game"]
+   ]
+  },
+  "s_remember": {
+   "text": "...That's kind. Mara, with an M. And if you ever wake up in a castle in the clouds, find the way to log out. Don't get stuck like me."
+  },
+  "s_game": {
+   "text": "Then I hope it's a nice one. If not, I'm asking the gods to reincarnate me somewhere with a better quest. And chickens."
   }
  }
 }

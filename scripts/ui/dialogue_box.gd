@@ -13,14 +13,19 @@ extends Control
 ##   }
 ## }
 ## Conditions on start entries and options: "if" / "unless" (flag names), "min_day".
-## Effects on nodes and options: "set" (flag name), "action" ("drink", "eat", or a story
-## action Main handles: "demon_drop", "deal_accept").
+## Effects on nodes and options: "set" (flag name or list), "action" ("drink", "eat", or a
+## story action Main handles: "demon_drop", "deal_accept").
 ## text_by_day is picked by town state, so lines escalate as the demons advance.
+## Shorthand: an option can be ["text", "goto"] or ["text", "goto", {extra keys}].
+## Nodes in data/dialogue/_common.json (e.g. "must") are shared by every NPC;
+## an NPC's own node with the same id wins.
+## Writing rules: chains go forward and end the talk; they don't loop back to "start".
 
 ## Emitted when the box closes (after a conversation or a message).
 signal closed
 
 const PATH := "res://data/dialogue/%s.json"
+const COMMON := "_common"
 const CHARS_PER_SEC := 70.0
 
 var _cache := {}
@@ -100,13 +105,36 @@ func _close() -> void:
 
 func _load(id: String) -> Dictionary:
 	if not _cache.has(id):
-		var file := FileAccess.open(PATH % id, FileAccess.READ)
-		var parsed: Variant = JSON.parse_string(file.get_as_text()) if file else null
-		if typeof(parsed) != TYPE_DICTIONARY:
-			push_error("Bad or missing dialogue file: " + id)
+		var parsed := _read(id)
+		if parsed.is_empty():
 			return {}
+		var nodes: Dictionary = _read(COMMON).get("nodes", {}).duplicate(true)
+		nodes.merge(parsed.get("nodes", {}), true)
+		for node: Dictionary in nodes.values():
+			if node.has("options"):
+				node.options = node.options.map(_expand_option)
+		parsed.nodes = nodes
 		_cache[id] = parsed
 	return _cache[id]
+
+
+static func _read(id: String) -> Dictionary:
+	var file := FileAccess.open(PATH % id, FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(file.get_as_text()) if file else null
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Bad or missing dialogue file: " + id)
+		return {}
+	return parsed
+
+
+## ["text", "goto", {extras}] -> {"text": ..., "goto": ..., extras...}
+static func _expand_option(option: Variant) -> Dictionary:
+	if option is Dictionary:
+		return option
+	var out := {"text": option[0], "goto": option[1] if option.size() > 1 else "end"}
+	if option.size() > 2:
+		out.merge(option[2])
+	return out
 
 
 func _passes(cond: Dictionary) -> bool:
@@ -118,8 +146,9 @@ func _passes(cond: Dictionary) -> bool:
 
 
 func _apply(effects: Dictionary) -> void:
-	if effects.has("set"):
-		GameState.set_flag(effects["set"])
+	var to_set: Variant = effects.get("set", [])
+	for flag: String in (to_set if to_set is Array else [to_set]):
+		GameState.set_flag(flag)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	match effects.get("action", ""):
 		"drink":

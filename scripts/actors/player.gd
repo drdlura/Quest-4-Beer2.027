@@ -9,6 +9,7 @@ signal stats_changed
 const WALK_SPEED := 62.0
 const RUN_SPEED := 108.0
 const PUNCH_DAMAGE := 10.0
+const SWORD_DAMAGE := 22.0  # with Bram's loaned sword
 const PUNCH_COOLDOWN := 0.35
 ## Dodge roll (K or Ctrl): a quick dash with no damage taken while it lasts.
 const DODGE_SPEED := 230.0
@@ -138,7 +139,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if spend(PUNCH_COST):
 			_punch_cd = PUNCH_COOLDOWN
-			strike(PUNCH_DAMAGE)
+			strike(SWORD_DAMAGE if GameState.has_flag("has_masters_sword") else PUNCH_DAMAGE)
 	elif event.is_action_pressed("dodge") and _dodge_cd <= 0.0:
 		get_viewport().set_input_as_handled()
 		if spend(DODGE_COST):
