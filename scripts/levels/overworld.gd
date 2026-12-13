@@ -1,120 +1,171 @@
 extends "res://scripts/levels/village.gd"
-## The whole open world: Barleyford (built by village.gd) in the northwest, the East
-## Road through farmland and forest, the crossroads, Gallowport and its docks in the
-## east, and the marsh with the portal in the south. Demons walk freely between them
-## (see Horde). Only buildings are separate scenes.
+## The whole open world, walled in by tall mountains to the north (and down both
+## ends) and the sea to the south. Barleyford (built by village.gd, shifted by BF)
+## sits in the west. The East Road runs through farms and forest to Gallowport on
+## the south coast. The North Road leaves Gallowport, climbs north and a little east,
+## and goes through a narrow pass to the portal basin in the eastern mountains.
+## A faint hunters' trail through the forest skips Gallowport (speedrun route).
+## Demons walk freely between them (see Horde). Only buildings are separate scenes.
 ##
-##   0 ---------- 960 ------------------ 2400 --------------- 3200 ------- 4440 ~~ sea
-##   | BARLEYFORD |---- East Road -------- X ----------------- | GALLOWPORT  |docks|
-##   |            |  farms / forest        |  meadows          |             |     |
-##   | forest     |  forest                |  south road       |  cliffs     |     |
-##   |            |              marsh    [PORTAL]   marsh     |             |     |
+##   0 ~~~~~~~~~~~~~~~~~~~~~ NORTHERN MOUNTAINS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 4800
+##   ^                                               ^^^^^^ [PORTAL] ^^^^^^ ^
+##   ^   farms        forest      .....hunters' trail.......  pass         ^
+##   ^  BARLEYFORD ===== East Road ===== shrine ====== GALLOWPORT          ^
+##   ^   farms        forest                          farms | docks        ^
+##   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ SOUTHERN SEA ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 const W := 4800.0
-const H := 1440.0
+const H := 2400.0
+## Where Barleyford's local (0, 0) lands in the world.
+const BF := Vector2(200, 900)
+const ROAD_Y := 1200.0  # top edge of the East Road and Gallowport's high street
 const FOREST := Color("34482c")
-const MARSH := Color("3a3a34")
+const ROCK := Color("4a4a52")
 const ASH := Color("3a2e2e")
 const SEA := Color("1e2a3a")
+const SAND := Color("6a6250")
 const PLANKS := Color("5a4632")
+const FIELD := Color("4a4630")
+
+## Impassable mountains. The gap between the two eastern ranges is the portal
+## basin (x 3800-4150, y 260-560), reached by the pass at x 3934-3966.
+const MOUNTAINS := [Rect2(0, 0, 4800, 260), Rect2(0, 260, 120, 1790), Rect2(4500, 260, 300, 1790),
+	Rect2(3350, 260, 450, 500), Rect2(4150, 260, 350, 500),
+	Rect2(3800, 560, 134, 200), Rect2(3966, 560, 184, 200)]
+const SEAS := [Rect2(0, 2050, 4800, 350), Rect2(3000, 1800, 1000, 250)]
+## Roads: [rect, color]. The hunters' trail is narrow and faint on purpose.
+const ROADS := [
+	[Rect2(1160, 1200, 1640, 32), ROAD],      # East Road
+	[Rect2(3600, 776, 32, 424), ROAD],        # North Road, out of Gallowport
+	[Rect2(3600, 760, 366, 32), ROAD],        # North Road, east to the pass
+	[Rect2(3934, 560, 32, 216), ROAD],        # the pass
+	[Rect2(3384, 1232, 32, 468), COBBLE],     # Gallowport quay street
+]
+const TRAIL := [Rect2(2296, 700, 16, 500), Rect2(2296, 700, 1050, 16), Rect2(3330, 700, 16, 76),
+	Rect2(3330, 768, 270, 16)]
 
 ## No random trees inside these.
 var _clear: Array[Rect2] = []
 
 
 func build() -> void:
+	origin = BF
 	super.build()
+	origin = Vector2.ZERO
+	for k in spawns:
+		spawns[k] += BF
 	size = Vector2(W, H)
 	var town := GameState.town_state()
 
-	# Ground. Barleyford drew its own 960x640 corner already.
-	ground(Rect2(960, 0, W - 960, H), GRASS)
-	ground(Rect2(0, 640, 960, H - 640), FOREST)
-	ground(Rect2(960, 380, 1360, 700), FOREST)
-	speckle(Rect2(960, 0, W - 960, H), GRASS.darkened(0.2), 3000, 11)
-	speckle(Rect2(960, 0, W - 960, H), GRASS.lightened(0.12), 1200, 12)
-	ground(Rect2(1900, 1040, 1300, 400), MARSH)
-	speckle(Rect2(1900, 1040, 1300, 400), Color("2a3a3a"), 600, 13)
-	ground(Rect2(2250, 1150, 500, 290), ASH)
-	speckle(Rect2(2250, 1150, 500, 290), Color("5a2a2a"), 300, 14)
-	ground(Rect2(4440, 0, W - 4440, H), SEA)
-	speckle(Rect2(4440, 0, W - 4440, H), Color("2e3e52"), 500, 15)
-	wall(Rect2(4440, 0, W - 4440, H))
-	for y in [430.0, 610.0]:  # piers (decoration)
-		ground(Rect2(4440, y, 200, 14), PLANKS)
+	# Ground, drawn under Barleyford's own patch.
+	var village_ground := _ground.duplicate()
+	_ground.clear()
+	ground(Rect2(0, 0, W, H), GRASS)
+	speckle(Rect2(0, 0, W, H), GRASS.darkened(0.2), 5000, 11)
+	speckle(Rect2(0, 0, W, H), GRASS.lightened(0.12), 2000, 12)
+	ground(Rect2(1300, 260, 1500, 1790), FOREST)
+	_ground.append_array(village_ground)
+	for m in MOUNTAINS:
+		ground(m, ROCK)
+		speckle(m, ROCK.darkened(0.3), int(m.get_area() / 900.0), 13)
+		wall(m)
+		_clear.append(m)
+	ground(Rect2(3800, 260, 350, 300), ASH)
+	speckle(Rect2(3800, 260, 350, 300), Color("5a2a2a"), 200, 14)
+	_clear.append(Rect2(3780, 250, 390, 330))
+	ground(Rect2(0, 2010, W, 40), SAND)
+	ground(Rect2(2960, 1760, 1080, 40), SAND)
+	for w in SEAS:
+		ground(w, SEA)
+		speckle(w, Color("2e3e52"), int(w.get_area() / 900.0), 15)
+		wall(w)
+		_clear.append(w.grow(30))
+	for r in ROADS:
+		ground(r[0], r[1])
+		speckle(r[0], r[1].darkened(0.2), int(r[0].get_area() / 80.0), 16)
+		_clear.append(r[0].grow(20))
+	for t in TRAIL:
+		ground(t, ROAD.darkened(0.25))
+		_clear.append(t.grow(6))
+	_clear.append(Rect2(BF, Vector2(960, 640)))
 
-	# Roads.
-	ground(Rect2(960, 300, 3340, 32), ROAD)
-	speckle(Rect2(960, 300, 3340, 32), ROAD.darkened(0.2), 700, 16)
-	ground(Rect2(2384, 332, 32, 760), ROAD)
-	speckle(Rect2(2384, 332, 32, 760), ROAD.darkened(0.2), 160, 17)
-	_clear.append_array([Rect2(940, 280, 3400, 72), Rect2(2360, 280, 80, 830),
-		Rect2(0, 0, 960, 640), Rect2(3160, 40, 1300, 880), Rect2(2200, 1100, 600, 340)])
-
-	# Farmland along the west half of the East Road.
-	for f in [Rect2(1060, 150, 260, 120), Rect2(1400, 160, 200, 110), Rect2(1080, 360, 220, 100)]:
-		ground(f, Color("4a4630"))
-		for y in range(int(f.position.y) + 6, int(f.end.y), 12):
-			ground(Rect2(f.position.x + 6, y, f.size.x - 12, 3), Color("3a3624"))
-		_clear.append(f.grow(8))
-	building(Rect2(1340, 200, 64, 48), Color("4c4640"), Color("3a3028"), 32, "", {})
-	trigger(Vector2(1372, 256), "read", "Try the farmhouse door",
+	# Small farms ring both towns.
+	for f in [Rect2(300, 680, 260, 160), Rect2(640, 700, 240, 150), Rect2(940, 690, 220, 150),
+			Rect2(260, 1600, 300, 170), Rect2(660, 1620, 260, 160), Rect2(1200, 1300, 200, 150),
+			Rect2(2600, 1000, 180, 150), Rect2(3020, 860, 300, 130), Rect2(3700, 880, 260, 140),
+			Rect2(3780, 1300, 300, 170), Rect2(2620, 1500, 260, 160)]:
+		_field(f)
+	building(Rect2(1220, 1060, 64, 48), Color("4c4640"), Color("3a3028"), 32, "", {})
+	trigger(Vector2(1252, 1116), "read", "Try the farmhouse door",
 		{"text": "Boarded up from the inside. A note: 'Gone to my sister's. Demons can have the turnips.'"})
-	_clear.append(Rect2(1320, 180, 110, 100))
-	block(Rect2(1700, 340, 40, 14), Color("3a2a1c"), Color("5a3c22"), 6)  # wrecked wagon
-	trigger(Vector2(1720, 364), "read", "Search the wrecked wagon", {"text":
-		"A beer wagon on its side. The barrels are gone. Claw marks on the boards, and drag marks heading south."})
+	_clear.append(Rect2(1200, 1040, 110, 100))
+	block(Rect2(1900, 1240, 40, 14), Color("3a2a1c"), Color("5a3c22"), 6)  # wrecked wagon
+	trigger(Vector2(1920, 1264), "read", "Search the wrecked wagon", {"text":
+		"A beer wagon on its side. The barrels are gone. Claw marks on the boards, and drag marks heading east."})
 
-	# Crossroads.
-	block(Rect2(2440, 270, 18, 18), Color("6a6a72"), Color("4a4a52"), 10)  # shrine
-	trigger(Vector2(2449, 294), "read", "Read the crossroads sign", {"text":
-		"WEST: Barleyford.  EAST: Gallowport.  SOUTH: the Marsh.\nSomeone has added in charcoal: 'SOUTH: DON'T.'"})
-	_clear.append(Rect2(2430, 250, 40, 50))
+	# Wayside shrine where the hunters' trail leaves the road.
+	block(Rect2(2330, 1170, 18, 18), Color("6a6a72"), Color("4a4a52"), 10)
+	trigger(Vector2(2339, 1194), "read", "Read the wayside sign", {"text":
+		"WEST: Barleyford.  EAST: Gallowport.\nScratched underneath: 'NORTH: hunters' trail. Shorter. Darker. Don't.'"})
+	_clear.append(Rect2(2320, 1150, 40, 50))
 
 	_build_gallowport(town)
-	_build_marsh()
+	_build_portal()
 
 	# Barleyford's stockpile, where raiders come for supplies.
-	_prop("stockpile", Vector2(780, 378)).town = "barleyford"
+	_prop("stockpile", BF + Vector2(780, 378)).town = "barleyford"
 	if town >= GameState.TownState.OVERRUN:
 		for p in [Vector2(150, 220), Vector2(250, 378), Vector2(470, 175), Vector2(640, 200), Vector2(760, 405)]:
-			_prop("fire", p)
+			_prop("fire", BF + p)
 	elif town >= GameState.TownState.ALARMED:
 		for x in [930.0, 950.0]:  # barricade at the east gate
-			block(Rect2(x, 268, 10, 26), Color("4a3424"), Color("5a4230"), 8)
+			block(Rect2(BF + Vector2(x, 268), Vector2(10, 26)), Color("4a3424"), Color("5a4230"), 8)
 
 	_forest()
 
 
+func _field(f: Rect2) -> void:
+	ground(f, FIELD)
+	for y in range(int(f.position.y) + 6, int(f.end.y), 12):
+		ground(Rect2(f.position.x + 6, y, f.size.x - 12, 3), Color("3a3624"))
+	_clear.append(f.grow(8))
+
+
 func _build_gallowport(town: int) -> void:
-	ground(Rect2(3200, 60, 1240, 840), Color("3a4630"))
-	ground(Rect2(3200, 300, 1100, 32), COBBLE)
-	speckle(Rect2(3200, 300, 1100, 32), COBBLE.darkened(0.25), 300, 21)
-	ground(Rect2(4100, 340, 340, 380), PLANKS)
-	for y in range(344, 720, 8):
-		ground(Rect2(4100, y, 340, 1), PLANKS.darkened(0.3))
-	ground(Rect2(3860, 332, 80, 60), COBBLE)
-	# Houses on both sides of the high street.
+	var town_rect := Rect2(2800, 1040, 1200, 720)
+	ground(town_rect, Color("3a4630"))
+	_clear.append(town_rect)
+	ground(Rect2(2800, ROAD_Y, 832, 32), COBBLE)  # high street, west gate to north gate
+	speckle(Rect2(2800, ROAD_Y, 832, 32), COBBLE.darkened(0.25), 300, 21)
+	ground(Rect2(3100, 1700, 600, 100), PLANKS)  # quay
+	for y in range(1704, 1800, 8):
+		ground(Rect2(3100, y, 600, 1), PLANKS.darkened(0.3))
+	for x in [3180.0, 3560.0]:  # piers (decoration)
+		ground(Rect2(x, 1800, 14, 160), PLANKS)
+	ground(Rect2(3270, 1232, 80, 60), COBBLE)  # stockpile yard
+	# Houses on both sides of the high street, and down the quay street.
 	var roofs := [Color("2c3a4a"), Color("4a3030"), Color("3a3a4c"), Color("2c2c38")]
 	var i := 0
-	for r in [Rect2(3260, 200, 96, 64), Rect2(3400, 190, 112, 72), Rect2(3560, 200, 80, 64),
-			Rect2(3700, 180, 120, 84), Rect2(3880, 200, 96, 64), Rect2(3260, 362, 80, 60),
-			Rect2(3400, 372, 96, 56), Rect2(3560, 362, 112, 64), Rect2(3720, 380, 96, 56),
-			Rect2(3990, 390, 90, 70)]:
+	for r in [Rect2(2860, 1100, 96, 64), Rect2(3000, 1090, 112, 72), Rect2(3160, 1100, 80, 64),
+			Rect2(3300, 1080, 120, 84), Rect2(3460, 1100, 96, 64), Rect2(2860, 1262, 80, 60),
+			Rect2(3000, 1272, 96, 56), Rect2(3150, 1262, 96, 64), Rect2(3440, 1290, 96, 56),
+			Rect2(3200, 1460, 120, 70), Rect2(3450, 1460, 100, 64), Rect2(3480, 1600, 90, 70)]:
 		building(r, Color("4a4440"), roofs[i % roofs.size()], r.size.x / 2)
 		i += 1
-	trigger(Vector2(3456, 278), "read", "Knock at the guard post", {"text":
+	trigger(Vector2(3056, 1178), "read", "Knock at the guard post", {"text":
 		"A voice through the door: 'Guard post's closed. On account of the guards being scared.'"})
-	trigger(Vector2(3760, 278), "read", "Try the Drowned Rat inn", {"text":
+	trigger(Vector2(3360, 1178), "read", "Try the Drowned Rat inn", {"text":
 		"The Drowned Rat. Bolted shut. Through the window you can see a full barrel of beer, guarded by a very nervous innkeeper."})
-	trigger(Vector2(4035, 474), "read", "Read the warehouse notice", {"text":
+	trigger(Vector2(3525, 1684), "read", "Read the warehouse notice", {"text":
 		"HARBOUR STORES. Property of the Gallowport Merchants' Guild. Absolutely no demons."})
-	_prop("stockpile", Vector2(3900, 386)).town = "gallowport"
-	for p in [Vector2(4200, 380), Vector2(4300, 380), Vector2(4380, 520)]:
+	trigger(Vector2(3616, 1040), "read", "Read the north gate sign", {"text":
+		"NORTH ROAD - to the high pastures and the old pass.\nPass CLOSED by order of nobody, because nobody will go up there."})
+	_prop("stockpile", Vector2(3300, 1266)).town = "gallowport"
+	for p in [Vector2(3200, 1740), Vector2(3300, 1740), Vector2(3620, 1760)]:
 		crate(p, "dock_%d" % p.x, "bread")
-	block(Rect2(4500, 480, 120, 40), Color("3a2a1c"), Color("5a3c22"), 16)  # moored ship
+	block(Rect2(3300, 1880, 120, 40), Color("3a2a1c"), Color("5a3c22"), 16)  # moored ship
 	if town >= GameState.TownState.ALARMED:
-		for p in [Vector2(3300, 280), Vector2(3600, 350), Vector2(3940, 280), Vector2(4150, 600)]:
+		for p in [Vector2(2900, 1180), Vector2(3200, 1250), Vector2(3540, 1180), Vector2(3250, 1560)]:
 			_prop("fire", p)
 	# A few frightened locals.
 	npc({"id": "gallow_dockhand", "dialogue_id": "gallow_dockhand", "display_name": "Dockhand", "position": Vector2(4250, 660),
@@ -125,38 +176,38 @@ func _build_gallowport(town: int) -> void:
 		"temper": "fight", "damage": 8.0, "max_hp": 50.0, "body_color": Color("5a5a62")})
 	if not GameState.has_flag("lesser_devil_defeated"):
 		var gorvax := Devil.new().setup(false)
-		gorvax.position = Vector2(4280, 520)
+		gorvax.position = Vector2(3500, 1740)
 		entities.add_child(gorvax)
 
 
-func _build_marsh() -> void:
-	for p in [Vector2(2000, 1100), Vector2(2900, 1120), Vector2(2100, 1300), Vector2(3000, 1320)]:
-		ground(Rect2(p, Vector2(140, 60)), Color("1e2e30"))  # bog pools (walkable, for now)
+func _build_portal() -> void:
 	var portal := _prop("portal", Horde.PORTAL + Vector2(0, 20))
 	portal.closed = GameState.has_flag("devil_defeated")
 	wall(Rect2(Horde.PORTAL + Vector2(-30, 10), Vector2(60, 14)))
 	if not GameState.has_flag("devil_defeated"):
 		var baron := Devil.new().setup(true)
-		baron.position = Horde.PORTAL + Vector2(0, -90)
+		baron.position = Horde.PORTAL + Vector2(-90, 0)
 		entities.add_child(baron)
-	trigger(Horde.PORTAL + Vector2(-60, -40), "read", "Read the scorched stake", {"text":
+	trigger(Horde.PORTAL + Vector2(-60, 60), "read", "Read the scorched stake", {"text":
 		"A sign burned into the stake: 'INFERNAL REQUISITIONS, FORWARD DEPOT 7. All loads to be signed for.'"})
+	for p in [Vector2(3830, 300), Vector2(4110, 320), Vector2(3850, 520), Vector2(4120, 500)]:
+		tree(p, Color("2e2a2a"))  # dead trees
 
 
-## Scatters trees everywhere except roads, towns and clearings.
+## Scatters trees everywhere except roads, towns, farms, mountains and the sea.
+## The forest between the towns is dense.
 func _forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2027
+	var dense_rect := Rect2(1300, 260, 1500, 1790)
 	for gx in range(0, int(W), 44):
 		for gy in range(0, int(H), 40):
 			var p := Vector2(gx + rng.randf() * 30.0, gy + rng.randf() * 30.0)
-			var dense := Rect2(960, 380, 1360, 700).has_point(p) or (p.x < 960 and p.y > 640)
-			if p.x > 4420 or rng.randf() > (0.55 if dense else 0.12):
+			if rng.randf() > (0.6 if dense_rect.has_point(p) else 0.12):
 				continue
 			if _clear.any(func(r: Rect2): return r.has_point(p)):
 				continue
-			var swamp := p.y > 1040 and p.x > 1900 and p.x < 3200
-			tree(p, Color("2e3a2a") if swamp else Color("3c5a32").darkened(rng.randf() * 0.2))
+			tree(p, Color("3c5a32").darkened(rng.randf() * 0.25))
 
 
 func _prop(style: String, pos: Vector2) -> Prop:

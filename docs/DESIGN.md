@@ -26,7 +26,7 @@ Main quest chain. The first dialogue option with each key NPC always moves this 
 | 3 | The **distributor** refuses to travel. There are rumors of demons on the road to the port. | Distributor's yard, edge of Barleyford | The East Road |
 | 4 | On the road, the hero meets the first demons and finds wagon wreckage. | East Road / forest | Port town |
 | 5 | **Gallowport**: the town is being raided. Talking to demons reveals they are scavengers from the Ashen Reach, and that **Gorvax**, a lesser devil, runs the stores at the docks. | Port town | Gorvax fight |
-| 6 | Beat **Gorvax** (sub-boss). He reveals that **Baron Malgrith**, a devil but not THE Devil, runs the raids from a portal in the marsh, and that his ward on the Baron is now broken. | Gallowport docks | Portal |
+| 6 | Beat **Gorvax** (sub-boss). He reveals that **Baron Malgrith**, a devil but not THE Devil, runs the raids from a portal in the mountains north of Gallowport, and that his ward on the Baron is now broken. | Gallowport docks | Portal |
 | 7 | Fight the **Baron** by the portal. Beaten, he offers to make the hero a devil. | Portal site | Ending |
 | 8 | Ending: refuse and the portal closes, the roads are safe, the distributor delivers and the tavern pours the first pint. The other endings are in 4b. | Barleyford tavern | Credits |
 
@@ -38,27 +38,35 @@ ending later, but that is a stretch goal and kept separate from the easter eggs.
 
 ## 3. Map layout
 
-One continuous open world (`scripts/levels/overworld.gd`, 4800×1440 px, about 300×90
-tiles). The only scene changes are into and out of buildings. Demons walk freely
-between the portal and both towns. Walking end to end takes about 1½ real minutes,
-so the scale can grow later if the world feels too small.
+One continuous open world (`scripts/levels/overworld.gd`, 4800×2400 units). Tall
+mountains close it off to the north and down both ends, and the sea closes it off to the
+south. The player can wander in almost any direction, but the roads give an obvious
+order: Barleyford, east to Gallowport, then north and a little east to the portal. The
+only scene changes are into and out of buildings. Demons walk freely between the portal
+and both towns.
 
 ```
- 0 --------- 960 ------------------ 2400 -------------- 3200 ---------- 4440 ~~~
- | BARLEYFORD |---- East Road -------- X --------------- | GALLOWPORT    | docks |
- | (home)     | farms, wrecked wagon   | crossroads shrine| high street   | Gorvax|
- | forest     | dense forest           | south road       |               | ~sea~ |
- |            |            marsh ---- [PORTAL] ---- marsh |               |       |
- |            |                        Baron Malgrith     |               |       |
+ ^^^^^^^^^^^^^^^^^^^^^^^^ NORTHERN MOUNTAINS ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ ^                                            ^^^^^^^ [PORTAL] ^^^^^^^      ^
+ ^   farms            forest     ...... hunters' trail ......  | pass        ^
+ ^  BARLEYFORD ====== East Road ====== shrine ======= GALLOWPORT farms       ^
+ ^   farms     farmhouse  wagon   dense forest          | quay, docks        ^
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ SOUTHERN SEA ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
 
-- **Barleyford** (northwest, `village.gd`): tavern, home, smithy, chapel, the
-  distributor's yard, and the town stockpile by the yard gate.
-- **East Road**: farmland, a boarded-up farmhouse, a wrecked beer wagon, then forest.
-- **Crossroads**: shrine and signpost. The south road leads to the marsh.
-- **Gallowport** (east): high street, guard post, the Drowned Rat inn, harbour stores
-  (the town stockpile), docks with the lesser devil, and the sea.
-- **Marsh and portal** (south): bog, ash, the portal and Baron Malgrith.
+- **Barleyford** (west, `village.gd`, placed at (200, 900)): tavern, home, smithy,
+  chapel, the distributor's yard and the town stockpile, ringed by small farms.
+- **East Road**: a boarded-up farmhouse, a wrecked beer wagon, then dense forest.
+- **Wayside shrine**: where the hunters' trail leaves the road. The trail is a faint,
+  narrow path north through the forest that joins the North Road and skips Gallowport.
+  It is the speedrun route. First-time players follow the road.
+- **Gallowport** (south coast): the high street from the west gate to the north gate,
+  guard post, the Drowned Rat inn, the stockpile yard, the quay street down to the
+  harbour stores and docks (with the lesser devil Gorvax), and farms around it.
+- **North Road**: leaves Gallowport's north gate and climbs north and a little east to a
+  narrow pass into the eastern mountains.
+- **Portal basin** (in the mountains): ash, dead trees, the portal and Baron Malgrith.
+  Raiders come down the pass and through Gallowport, so the port is hit first.
 - Fires and barricades appear as the town state worsens (Gallowport one stage early).
 
 ## 4. Day and demon progression
@@ -69,8 +77,8 @@ and the threat level (`GameState.town_state()`).
 
 | Day | Barleyford | Gallowport | Demons |
 |-----|------------|------------|--------|
-| 1 | Normal life, no beer | Uneasy, raiders on the docks | Raiders go to Gallowport only. Majors at the crossroads and marsh |
-| 2 | **Reacts**: barricade at the east gate | Fires, gates shut | Raiders hit both towns. Majors on the road and at Gallowport's gate |
+| 1 | Normal life, no beer | Uneasy, raiders on the docks | Raiders go to Gallowport only. Majors at the pass and on the North Road |
+| 2 | **Reacts**: barricade at the east gate | Fires, gates shut | Raiders hit both towns. Majors at Gallowport's north gate and on the East Road |
 | 3 | **Overrun**: fires in town | Burning | More raiders, majors at Barleyford's edge |
 | 4 | **Destroyed** if the player does nothing | Ruins | Majors in both town squares. The stores are sealed around now |
 

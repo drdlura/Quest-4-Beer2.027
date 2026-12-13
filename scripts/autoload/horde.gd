@@ -17,14 +17,16 @@ signal spawned(rec: Dictionary)
 signal removed(id: String)
 signal sealed
 
-const PORTAL := Vector2(2500, 1290)
+const PORTAL := Vector2(3975, 400)
 ## Waypoints from the portal to each town's stockpile. Raiders walk them forward,
-## then back. Keep the roads between waypoints free of obstacles.
+## then back. Keep the roads between waypoints free of obstacles. Both routes come
+## down the pass and the North Road into Gallowport; Barleyford's carries on west
+## along the high street and the East Road.
 const ROUTES := {
-	"barleyford": [Vector2(2500, 1270), Vector2(2400, 1080), Vector2(2400, 316),
-		Vector2(960, 316), Vector2(780, 316), Vector2(780, 366)],
-	"gallowport": [Vector2(2500, 1270), Vector2(2400, 1080), Vector2(2400, 316),
-		Vector2(3900, 316), Vector2(3900, 372)],
+	"barleyford": [Vector2(3950, 440), Vector2(3950, 776), Vector2(3616, 776), Vector2(3616, 1216),
+		Vector2(2800, 1216), Vector2(1160, 1216), Vector2(980, 1216), Vector2(980, 1266)],
+	"gallowport": [Vector2(3950, 440), Vector2(3950, 776), Vector2(3616, 776), Vector2(3616, 1216),
+		Vector2(3300, 1216), Vector2(3300, 1256)],
 }
 const LESSER_SPEED := 34.0
 const MAJOR_SPEED := 40.0
@@ -36,14 +38,14 @@ const PLUNDER_PER_LOAD := 2
 const START_SUPPLIES := 30
 ## Major demon posts and the day they are first manned.
 const MAJOR_POSTS := [
-	{"id": "major_crossroads", "pos": Vector2(2400, 560), "day": 1},
-	{"id": "major_marsh", "pos": Vector2(2280, 1150), "day": 1},
-	{"id": "major_road_west", "pos": Vector2(1700, 316), "day": 2},
-	{"id": "major_gallow_gate", "pos": Vector2(3260, 316), "day": 2},
-	{"id": "major_road_east", "pos": Vector2(2900, 316), "day": 3},
-	{"id": "major_barley_edge", "pos": Vector2(1010, 316), "day": 3},
-	{"id": "major_barley_square", "pos": Vector2(500, 360), "day": 4},
-	{"id": "major_gallow_square", "pos": Vector2(3650, 330), "day": 4},
+	{"id": "major_pass", "pos": Vector2(3950, 620), "day": 1},
+	{"id": "major_north_road", "pos": Vector2(3616, 900), "day": 1},
+	{"id": "major_gallow_gate", "pos": Vector2(3616, 1100), "day": 2},
+	{"id": "major_road_east", "pos": Vector2(2600, 1216), "day": 2},
+	{"id": "major_road_west", "pos": Vector2(1800, 1216), "day": 3},
+	{"id": "major_barley_edge", "pos": Vector2(1210, 1216), "day": 3},
+	{"id": "major_barley_square", "pos": Vector2(700, 1260), "day": 4},
+	{"id": "major_gallow_square", "pos": Vector2(3200, 1216), "day": 4},
 ]
 
 var plunder := 0
@@ -107,7 +109,7 @@ func spawn_lesser(pos: Vector2, town: String, state := "raid") -> Dictionary:
 
 
 func spawn_major(id: String, pos: Vector2) -> Dictionary:
-	var rec := {"id": id, "type": "major", "route": "gallowport" if pos.x > 2400.0 else "barleyford",
+	var rec := {"id": id, "type": "major", "route": "gallowport" if pos.x > 2800.0 else "barleyford",
 		"i": 0, "dir": -1, "state": "guard", "hp": 90.0, "pos": pos, "post": pos,
 		"persona": absi(id.hash()) % 2}
 	return _add(rec)

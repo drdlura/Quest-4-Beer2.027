@@ -43,7 +43,7 @@
    ]
   },
   "g_out": {
-   "text": "Night patrol saw purple lights out past Gallowport. And small grey things carrying sacks east toward the marsh, like ants with a grudge.",
+   "text": "Night patrol saw purple lights out past Gallowport. And small grey things carrying sacks up toward the mountains, like ants with a grudge.",
    "options": [
     ["Where are they taking it?", "g_marsh"],
     ["Ants I can handle.", "g_big"]
@@ -56,7 +56,7 @@
    ]
   },
   "g_marsh": {
-   "text": "Somewhere past Gallowport. The fishermen talk about a hole in the air out in the marsh. Glowing. If I were braver, or had more knees, I'd look.",
+   "text": "Somewhere past Gallowport. The shepherds talk about a hole in the air up past the old pass. Glowing. If I were braver, or had more knees, I'd look.",
    "options": [
     ["I'll look.", "advice"]
    ]

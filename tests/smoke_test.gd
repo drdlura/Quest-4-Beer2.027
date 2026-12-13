@@ -96,7 +96,7 @@ func _run() -> void:
 	# Open world, demons and devils.
 	var lvl: Level = main.level
 	_check(lvl.size.x >= 4000.0, "the overworld spans Barleyford to Gallowport")
-	_check(Horde.records.has("major_crossroads"), "day 1 posts a major demon at the crossroads")
+	_check(Horde.records.has("major_pass"), "day 1 posts a major demon at the pass")
 	var devils := lvl.entities.get_children().filter(func(n): return n is Devil)
 	_check(devils.size() == 2, "both devils are in the world")
 	var rec: Dictionary = Horde.spawn_lesser(player.position + Vector2(10, 0), "barleyford", "return")
@@ -107,7 +107,7 @@ func _run() -> void:
 	for n in lvl.entities.get_children():
 		if n is Demon and n.id == rec.id:
 			raider = n
-		if n is Demon and n.id == "major_crossroads":
+		if n is Demon and n.id == "major_pass":
 			brute = n
 	_check(raider != null and raider.can_interact(), "a raider walks in the world and can be talked to")
 	raider.take_hit(5.0, player)
@@ -122,7 +122,7 @@ func _run() -> void:
 	brute.take_hit(10.0, player)
 	_check(is_equal_approx(brute.hp, 77.5), "punches land fully while it recovers")
 	brute.take_hit(60.0, player)
-	_check(Horde.records.major_crossroads.state == "flee" and gs.killed_demons.has("major_crossroads")
+	_check(Horde.records.major_pass.state == "flee" and gs.killed_demons.has("major_pass")
 		and brute.can_interact(), "a beaten major demon drops its weapon and runs")
 	var dlg: Control = main._dialogue
 	for file in ["demon_lesser_1", "demon_lesser_2", "demon_lesser_3", "demon_major_1", "demon_major_2",
