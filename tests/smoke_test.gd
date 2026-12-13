@@ -156,7 +156,7 @@ func _run() -> void:
 	var home: Vector2 = lvl.OSRIC_HOME + lvl._town
 	_check(osric.path.is_empty() and osric.position.distance_to(home) < 12.0,
 		"the porter walks all the way to his yard (ended %.0f px away)" % osric.position.distance_to(home))
-	_check(osric.position.y > lvl._town.y + 516.0, "the porter stands in front of his cottage, not hidden behind it")
+	_check(osric.position.y > lvl._town.y + 492.0, "the porter stands in front of his house, not hidden behind it")
 	gs.flags.erase("porter_back")
 	for file in ["demon_lesser_1", "demon_lesser_2", "demon_lesser_3", "demon_major_1", "demon_major_2",
 			"devil_gorvax", "devil_baron"]:

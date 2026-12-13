@@ -84,9 +84,10 @@ func art_ground(path: String, pos := Vector2.ZERO) -> Sprite2D:
 ## A painted building or object. `base` is the bottom centre of the art, where it
 ## meets the ground (it y-sorts from there). The solid footprint covers the bottom
 ## `solid` share of its height, so the player can pass behind the top of the roof.
-## The texture is drawn `width` world units wide.
+## The texture is drawn `width` world units wide. `below` is how much of the art
+## (a yard, a fence) hangs below the base: it is drawn but never solid.
 func art_building(path: String, base: Vector2, width: float, door_dx := 0.0, door_label := "",
-		door_data := {}, solid := 0.7) -> Node2D:
+		door_data := {}, solid := 0.7, below := 0.0) -> Node2D:
 	var tex: Texture2D = load(path)
 	var k := width / tex.get_width()
 	var h := tex.get_height() * k
@@ -96,10 +97,11 @@ func art_building(path: String, base: Vector2, width: float, door_dx := 0.0, doo
 	s.texture = tex
 	s.centered = false
 	s.scale = Vector2(k, k)
-	s.position = Vector2(-width / 2.0, -h)
+	s.position = Vector2(-width / 2.0, below - h)
 	n.add_child(s)
 	entities.add_child(n)
-	wall(Rect2(base.x - width * 0.46, base.y - h * solid, width * 0.92, h * solid - 2.0))
+	var above := h - below
+	wall(Rect2(base.x - width * 0.46, base.y - above * solid, width * 0.92, above * solid - 2.0))
 	if door_label != "":
 		trigger(base + Vector2(door_dx, 6), "door", door_label, door_data)
 	return n
