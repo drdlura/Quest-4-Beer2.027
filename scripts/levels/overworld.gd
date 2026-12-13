@@ -17,7 +17,7 @@ extends "res://scripts/levels/village.gd"
 const W := 4800.0
 const H := 2400.0
 ## Where Barleyford's local (0, 0) lands in the world.
-const BF := Vector2(200, 900)
+const BF := Vector2(152, 849)  # puts Barleyford's road (local y 367) on the East Road (y 1216)
 const ROAD_Y := 1200.0  # top edge of the East Road and Gallowport's high street
 const FOREST := Color("34482c")
 const ROCK := Color("4a4a52")
@@ -87,7 +87,7 @@ func build() -> void:
 	for t in TRAIL:
 		ground(t, ROAD.darkened(0.25))
 		_clear.append(t.grow(6))
-	_clear.append(Rect2(BF, Vector2(960, 640)))
+	_clear.append(Rect2(BF, SIZE))
 
 	# Small farms ring both towns.
 	for f in [Rect2(300, 680, 260, 160), Rect2(640, 700, 240, 150), Rect2(940, 690, 220, 150),
@@ -113,13 +113,13 @@ func build() -> void:
 	_build_portal()
 
 	# Barleyford's stockpile, where raiders come for supplies.
-	_prop("stockpile", BF + Vector2(780, 378)).town = "barleyford"
+	_prop("stockpile", BF + STOCKPILE).town = "barleyford"
 	if town >= GameState.TownState.OVERRUN:
-		for p in [Vector2(150, 220), Vector2(250, 378), Vector2(470, 175), Vector2(640, 200), Vector2(760, 405)]:
+		for p in FIRE_SPOTS:
 			_prop("fire", BF + p)
 	elif town >= GameState.TownState.ALARMED:
-		for x in [930.0, 950.0]:  # barricade at the east gate
-			block(Rect2(BF + Vector2(x, 268), Vector2(10, 26)), Color("4a3424"), Color("5a4230"), 8)
+		for x in [975.0, 990.0]:  # barricade at the east gate, leaving a gap at the road's edge
+			block(Rect2(BF + Vector2(x, EAST_ROAD_Y - 44), Vector2(10, 26)), Color("4a3424"), Color("5a4230"), 8)
 
 	_forest()
 
