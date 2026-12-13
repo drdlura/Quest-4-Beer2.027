@@ -49,7 +49,6 @@ Pipeline: Derek generates art from Claude's prompts (style guide artifact; `/qfb
 
 The overworld outside the towns is a `TileMapLayer` in `scenes/world/overworld_ground.tscn` (32-unit cells, 128 px tiles). Terrains: Grass (base), Dirt, Field, Cobble, Water, Forest, Sand, Rock. Each terrain has a 16-tile corner border set against grass, so borders and crossings draw themselves.
 
-- **Paint by hand:** open `overworld_ground.tscn` in Godot, select the layer, TileMap panel > Terrains, pick a terrain and paint. Save.
-- **Re-bake from code:** edit `terrain_plan()` in `scripts/levels/overworld.gd`, then run `godot --headless --path . res://tools/bake_ground.tscn`. This overwrites hand edits.
+- **Layout:** the terrain comes from `assets/map/layout_terrain.png` (see `docs/map/README.md`). Re-bake with `godot --headless --path . res://tools/bake_ground.tscn`; this overwrites hand edits made in `overworld_ground.tscn`.
 - **New textures:** drop seamless 128 px (or larger, square) tiles into `assets/art_src/tiles/` (`grass`, `dirt`, `field`, `cobble`, `water`, `grass_dark`, `sand`, `rock`), then `cd tools && python3 build_terrain_set.py`.
 - Known gaps: visible repetition, hard edges where two non-grass terrains meet (cobble against dirt), placeholder rock and sand.

@@ -27,57 +27,11 @@ const SAND := Color("6a6250")
 const PLANKS := Color("5a4632")
 const FIELD := Color("4a4630")
 
-## Impassable mountains. The gap between the two eastern ranges is the portal
-## basin (x 3800-4150, y 260-560), reached by the pass at x 3934-3966.
-const MOUNTAINS := [Rect2(0, 0, 4800, 260), Rect2(0, 260, 120, 1790), Rect2(4500, 260, 300, 1790),
-	Rect2(3350, 260, 450, 500), Rect2(4150, 260, 350, 500),
-	Rect2(3800, 560, 134, 200), Rect2(3966, 560, 184, 200)]
-const SEAS := [Rect2(0, 2050, 4800, 350), Rect2(3000, 1800, 1000, 250)]
-## Roads: [rect, color]. The hunters' trail is narrow and faint on purpose.
-const ROADS := [
-	[Rect2(1160, 1200, 1640, 32), ROAD],      # East Road
-	[Rect2(3600, 776, 32, 424), ROAD],        # North Road, out of Gallowport
-	[Rect2(3600, 760, 366, 32), ROAD],        # North Road, east to the pass
-	[Rect2(3934, 560, 32, 216), ROAD],        # the pass
-	[Rect2(3384, 1232, 32, 468), COBBLE],     # Gallowport quay street
-]
-const TRAIL := [Rect2(2296, 700, 16, 500), Rect2(2296, 700, 1050, 16), Rect2(3330, 700, 16, 76),
-	Rect2(3330, 768, 270, 16)]
-
-## The ground tiles, baked by tools/bake_ground.tscn from terrain_plan().
+## Terrain, walls, farms, buildings and fences come from Derek's layout images
+## (MapLayout, assets/map/). The ground tiles are baked from them into GROUND_SCENE
+## by tools/bake_ground.tscn.
 const GROUND_SCENE := "res://scenes/world/overworld_ground.tscn"
-const FARMS := [Rect2(300, 680, 260, 160), Rect2(640, 700, 240, 150), Rect2(940, 690, 220, 150),
-	Rect2(260, 1600, 300, 170), Rect2(660, 1620, 260, 160), Rect2(1200, 1300, 200, 150),
-	Rect2(2600, 1000, 180, 150), Rect2(3020, 860, 300, 130), Rect2(3700, 880, 260, 140),
-	Rect2(3780, 1300, 300, 170), Rect2(2620, 1500, 260, 160)]
-
-
-## What ground goes where, as [rect, TerrainPainter terrain], painted in order.
-static func terrain_plan() -> Array:
-	var T := TerrainPainter
-	# The forest is grass with dense trees: a forest-floor terrain would fight the
-	# roads through it, since terrains only border grass.
-	var plan: Array = []
-	for f in FARMS:
-		plan.append([f, T.FIELD])
-	plan.append([Rect2(0, 1990, 4800, 60), T.SAND])
-	plan.append([Rect2(2960, 1740, 1080, 60), T.SAND])
-	for w in SEAS:
-		plan.append([w, T.WATER])
-	for m in MOUNTAINS:
-		plan.append([m, T.ROCK])
-	plan.append([Rect2(3800, 260, 350, 300), T.DIRT])  # the portal basin
-	for t in TRAIL:
-		plan.append([t.grow(8), T.DIRT])
-	for r in ROADS:
-		plan.append([r[0].grow(1), T.COBBLE if r[1] == COBBLE else T.DIRT])
-	plan.append([Rect2(2800, 1199, 832, 34), T.COBBLE])  # Gallowport high street
-	plan.append([Rect2(3270, 1232, 80, 60), T.COBBLE])   # stockpile yard
-	return plan
-
-
-## No random trees inside these.
-var _clear: Array[Rect2] = []
+const ROOFS := [Color("2c3a4a"), Color("4a3030"), Color("3a3a4c"), Color("2c2c38")]
 
 
 func build() -> void:
@@ -95,30 +49,21 @@ func build() -> void:
 	if ResourceLoader.exists(GROUND_SCENE):
 		tiles = load(GROUND_SCENE).instantiate()
 	else:
-		tiles = TerrainPainter.make_layer(terrain_plan(), Vector2(W, H))
+		tiles = MapLayout.make_ground()
 	tiles.show_behind_parent = true
 	add_child(tiles)
 	move_child(tiles, 0)
-	for m in MOUNTAINS:
-		wall(m)
-		_clear.append(m)
-	_clear.append(Rect2(3780, 250, 390, 330))
-	for w in SEAS:
-		wall(w)
-		_clear.append(w.grow(30))
-	for r in ROADS:
-		_clear.append(r[0].grow(20))
-	for t in TRAIL:
-		_clear.append(t.grow(10))
-	_clear.append(Rect2(BF, SIZE))
+	for r in MapLayout.solid_rects():
+		wall(r)
+	var i := 0
+	for r in MapLayout.building_rects():
+		building(r, Color("4a4440"), ROOFS[i % ROOFS.size()], r.size.x / 2)
+		i += 1
+	for r in MapLayout.fence_rects():
+		block(r, Color("4a3424"), Color("5a4230"), 8)
 
-	# Small farms ring both towns.
-	for f in FARMS:
-		_clear.append(f.grow(8))
-	building(Rect2(1220, 1060, 64, 48), Color("4c4640"), Color("3a3028"), 32, "", {})
 	trigger(Vector2(1252, 1116), "read", "Try the farmhouse door",
 		{"text": "Boarded up from the inside. A note: 'Gone to my sister's. Demons can have the turnips.'"})
-	_clear.append(Rect2(1200, 1040, 110, 100))
 	block(Rect2(1900, 1240, 40, 14), Color("3a2a1c"), Color("5a3c22"), 6)  # wrecked wagon
 	trigger(Vector2(1920, 1264), "read", "Search the wrecked wagon", {"text":
 		"A beer wagon on its side. The barrels are gone. Claw marks on the boards, and drag marks heading east."})
@@ -127,7 +72,6 @@ func build() -> void:
 	block(Rect2(2330, 1170, 18, 18), Color("6a6a72"), Color("4a4a52"), 10)
 	trigger(Vector2(2339, 1194), "read", "Read the wayside sign", {"text":
 		"WEST: Barleyford.  EAST: Gallowport.\nScratched underneath: 'NORTH: hunters' trail. Shorter. Darker. Don't.'"})
-	_clear.append(Rect2(2320, 1150, 40, 50))
 
 	_build_gallowport(town)
 	_build_portal()
@@ -145,21 +89,12 @@ func build() -> void:
 
 
 func _build_gallowport(town: int) -> void:
-	_clear.append(Rect2(2800, 1040, 1200, 720))
 	ground(Rect2(3100, 1700, 600, 100), PLANKS)  # quay
 	for y in range(1704, 1800, 8):
 		ground(Rect2(3100, y, 600, 1), PLANKS.darkened(0.3))
 	for x in [3180.0, 3560.0]:  # piers (decoration)
 		ground(Rect2(x, 1800, 14, 160), PLANKS)
-	# Houses on both sides of the high street, and down the quay street.
-	var roofs := [Color("2c3a4a"), Color("4a3030"), Color("3a3a4c"), Color("2c2c38")]
-	var i := 0
-	for r in [Rect2(2860, 1100, 96, 64), Rect2(3000, 1090, 112, 72), Rect2(3160, 1100, 80, 64),
-			Rect2(3300, 1080, 120, 84), Rect2(3460, 1100, 96, 64), Rect2(2860, 1262, 80, 60),
-			Rect2(3000, 1272, 96, 56), Rect2(3150, 1262, 96, 64), Rect2(3440, 1290, 96, 56),
-			Rect2(3200, 1460, 120, 70), Rect2(3450, 1460, 100, 64), Rect2(3480, 1600, 90, 70)]:
-		building(r, Color("4a4440"), roofs[i % roofs.size()], r.size.x / 2)
-		i += 1
+	# The houses come from the layout image (red blocks).
 	trigger(Vector2(3056, 1178), "read", "Knock at the guard post", {"text":
 		"A voice through the door: 'Guard post's closed. On account of the guards being scared.'"})
 	trigger(Vector2(3360, 1178), "read", "Try the Drowned Rat inn", {"text":
@@ -203,20 +138,16 @@ func _build_portal() -> void:
 		tree(p, Color("2e2a2a"))  # dead trees
 
 
-## Scatters trees everywhere except roads, towns, farms, mountains and the sea.
-## The forest between the towns is dense.
+## Scatters trees by the layout: dense in forest and black tree blocks, sparse on
+## grass, none near roads, fields, water, towns, buildings or yellow zones.
 func _forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2027
-	var dense_rect := Rect2(1300, 260, 1500, 1790)
 	for gx in range(0, int(W), 44):
 		for gy in range(0, int(H), 40):
 			var p := Vector2(gx + rng.randf() * 30.0, gy + rng.randf() * 30.0)
-			if rng.randf() > (0.6 if dense_rect.has_point(p) else 0.12):
-				continue
-			if _clear.any(func(r: Rect2): return r.has_point(p)):
-				continue
-			tree(p, Color("3c5a32").darkened(rng.randf() * 0.25))
+			if rng.randf() < MapLayout.tree_chance(p):
+				tree(p, Color("3c5a32").darkened(rng.randf() * 0.25))
 
 
 func _prop(style: String, pos: Vector2) -> Prop:

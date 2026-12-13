@@ -12,6 +12,8 @@ enum { GRASS, DIRT, FIELD, COBBLE, WATER, FOREST, SAND, ROCK }
 const CELL := 32.0
 const TILE_PX := 128.0
 const TILESET := preload("res://assets/world/terrain_tileset.tres")
+## Which terrain wins a tile whose corners tie, strongest first: roads stay unbroken.
+const PRIORITY := [COBBLE, DIRT, FIELD, SAND, WATER, ROCK, FOREST, GRASS]
 
 
 ## plan: Array of [Rect2, terrain id], painted in order (later wins). A corner of
@@ -27,6 +29,11 @@ static func make_layer(plan: Array, world_size: Vector2) -> TileMapLayer:
 		for j in range(maxi(0, int(ceil(r.position.y / CELL))), mini(rows, int(floor(r.end.y / CELL))) + 1):
 			for i in range(maxi(0, int(ceil(r.position.x / CELL))), mini(cols, int(floor(r.end.x / CELL))) + 1):
 				corners[j * (cols + 1) + i] = t
+	return layer_from_corners(corners, cols, rows)
+
+
+## corners: (cols + 1) x (rows + 1) terrain ids, row by row.
+static func layer_from_corners(corners: PackedByteArray, cols: int, rows: int) -> TileMapLayer:
 	var layer := TileMapLayer.new()
 	layer.name = "Ground"
 	layer.tile_set = TILESET
@@ -46,7 +53,7 @@ static func atlas_for(c: Array) -> Vector2i:
 	for t in c:
 		if t != GRASS:
 			var n := c.count(t)
-			if n > best_n or (n == best_n and t > best):
+			if n > best_n or (n == best_n and PRIORITY.find(t) < PRIORITY.find(best)):
 				best = t
 				best_n = n
 	if best == GRASS:
