@@ -66,6 +66,24 @@ func _run() -> void:
 	player.strike(Player.PUNCH_DAMAGE)
 	_check(rat.mood == "hostile", "punched rat turns hostile")
 
+	# Someone walking into the player must not get carried along when the player moves.
+	var walker := Actor.new()
+	main.level.entities.add_child(walker)
+	await _frames(1)
+	player.controls_locked = false
+	player.position = Vector2(200, 200)
+	walker.position = player.position + Vector2(0, -8)
+	var start_x := walker.position.x
+	Input.action_press("move_right")
+	for i in 40:
+		walker.velocity = Vector2(0, 40)
+		walker.move(1.0 / 60.0)
+		await _frames(1)
+	Input.action_release("move_right")
+	_check(player.position.x > 220.0 and walker.position.x - start_x < 6.0,
+		"actors don't stick to the player (walker moved %.0f px sideways)" % (walker.position.x - start_x))
+	walker.queue_free()
+
 	# A human who flees, and a demon that starts hostile.
 	for n in main.level.entities.get_children():
 		if n is Npc and n.id == "mara":

@@ -161,6 +161,8 @@ func _wander(delta: float) -> void:
 	if to_target.length() > 2.0:
 		velocity = to_target.normalized() * speed
 		facing = _snap_dir(to_target)
+		if get_slide_collision_count() > 0 and get_last_slide_collision().get_collider() is Actor:
+			_think = minf(_think, 0.3)  # someone is in the way: pick another spot soon
 
 
 func _draw() -> void:
