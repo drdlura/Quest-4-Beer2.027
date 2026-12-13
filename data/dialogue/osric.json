@@ -1,0 +1,114 @@
+{
+ "name": "Osric Dray",
+ "start": [
+  {
+   "if": "met_distributor",
+   "goto": "again"
+  },
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Osric Dray, Dray Haulage. No, I don't have any beer. Nobody has any beer. Stop asking.",
+   "options": [
+    {
+     "text": "Why aren't you delivering?",
+     "goto": "refuse",
+     "set": "met_distributor"
+    },
+    {
+     "text": "Do your mules ever seem... scripted to you?",
+     "goto": "sim"
+    },
+    {
+     "text": "Nice wagon.",
+     "goto": "wagon"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "again": {
+   "text": "Road's still dangerous, so I'm still here. Funny how that works.",
+   "options": [
+    {
+     "text": "What exactly is out on that road?",
+     "goto": "refuse"
+    },
+    {
+     "text": "Do your mules ever seem... scripted to you?",
+     "goto": "sim"
+    },
+    {
+     "text": "Nice wagon.",
+     "goto": "wagon"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "refuse": {
+   "text": "The East Road. Carters come back pale as milk, talking about red things with horns. Demons! I've got a wagon, two mules and no interest in being eaten.",
+   "options": [
+    {
+     "text": "Somebody has to do it.",
+     "goto": "refuse2"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "refuse2": {
+   "text": "Then somebody can. Make the road to Gallowport safe and I'll roll the barrels myself. Until then, I'm not moving.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "wagon": {
+   "text": "It's a fine wagon. It would be finer full of beer.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "sim": {
+   "text_by_day": [
+    "My mules walk the same loop of the yard every day. Same steps. Sometimes I think I'm the same, only my loop is a bit wider.",
+    "I keep meaning to pack up and leave. Then you show up, I say my lines, and I'm still here. Convenient for someone.",
+    "The demons don't decide either, you know. I watched one walk into a wall for an hour. Same as me, just redder.",
+    "If none of it's real, then none of the beer was real either. That's the part that keeps me up at night."
+   ],
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

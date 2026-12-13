@@ -1,0 +1,171 @@
+class_name Player
+extends Actor
+## The hero. Walks, runs, punches, talks, eats and drinks.
+## Health and stamina are shown in the HUD. Fatigue is hidden: it grows with all
+## stamina spent today and makes every action cost more, up to 10x. Sleep resets it.
+
+signal stats_changed
+
+const WALK_SPEED := 62.0
+const RUN_SPEED := 108.0
+const PUNCH_DAMAGE := 10.0
+const PUNCH_COOLDOWN := 0.35
+
+## Base stamina costs, before the fatigue multiplier.
+const PUNCH_COST := 6.0
+const RUN_COST_PER_SEC := 9.0
+## Stamina regen per second.
+const REGEN_WALKING := 3.0
+const REGEN_STILL := 12.0
+const REGEN_EATING := 60.0
+const REGEN_DELAY := 0.6  # pause after spending stamina before regen starts
+## Fatigue at which costs reach the maximum multiplier. About 3 minutes of
+## nonstop running from fresh, or a day of normal brawling and jogging.
+const FATIGUE_FULL := 2000.0
+const FATIGUE_MAX_MULT := 10.0
+
+var max_stamina := 100.0
+var stamina := 100.0
+## Hidden. Total (multiplied) stamina spent since the last sleep.
+var fatigue := 0.0
+var controls_locked := false
+
+var _punch_cd := 0.0
+var _regen_wait := 0.0
+var _eat_time := 0.0
+var _eat_heal_per_sec := 0.0
+
+
+func _init() -> void:
+	max_hp = 100.0
+	hp = 100.0
+	body_color = Color("3f5f8a")
+	head_color = Color("e0b890")
+
+
+func _ready() -> void:
+	super._ready()
+	add_to_group("player")
+
+
+func fatigue_multiplier() -> float:
+	return lerpf(1.0, FATIGUE_MAX_MULT, clampf(fatigue / FATIGUE_FULL, 0.0, 1.0))
+
+
+## Tries to spend `base` stamina (scaled by fatigue). Fails if there is not enough.
+func spend(base: float) -> bool:
+	var cost := base * fatigue_multiplier()
+	if stamina < cost:
+		return false
+	stamina -= cost
+	fatigue += cost
+	_regen_wait = REGEN_DELAY
+	stats_changed.emit()
+	return true
+
+
+## Eating or drinking: very fast stamina regen for `seconds`, plus some healing.
+func consume(seconds: float, heal: float) -> void:
+	_eat_time = seconds
+	_eat_heal_per_sec = heal / seconds
+
+
+func rest() -> void:
+	fatigue = 0.0
+	stamina = max_stamina
+	hp = minf(max_hp, hp + max_hp * 0.5)
+	stats_changed.emit()
+
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		return
+	var input := Vector2.ZERO
+	if not controls_locked:
+		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var moving := input != Vector2.ZERO
+	var running := false
+	if moving:
+		facing = _snap_dir(input)
+		if Input.is_action_pressed("run"):
+			var cost := RUN_COST_PER_SEC * delta * fatigue_multiplier()
+			if stamina >= cost:
+				stamina -= cost
+				fatigue += cost
+				_regen_wait = REGEN_DELAY
+				running = true
+	velocity = input * (RUN_SPEED if running else WALK_SPEED)
+	_punch_cd -= delta
+	_update_regen(delta, moving, running)
+	move(delta)
+	queue_redraw()
+
+
+func _update_regen(delta: float, moving: bool, running: bool) -> void:
+	var before := stamina + hp
+	_regen_wait -= delta
+	var rate := 0.0
+	if _eat_time > 0.0:
+		_eat_time -= delta
+		rate = REGEN_EATING
+		hp = minf(max_hp, hp + _eat_heal_per_sec * delta)
+	elif _regen_wait <= 0.0 and not running:
+		rate = REGEN_WALKING if moving else REGEN_STILL
+	stamina = minf(max_stamina, stamina + rate * delta)
+	if stamina + hp != before:
+		stats_changed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if dead or controls_locked:
+		return
+	if event.is_action_pressed("attack") and _punch_cd <= 0.0:
+		get_viewport().set_input_as_handled()
+		if spend(PUNCH_COST):
+			_punch_cd = PUNCH_COOLDOWN
+			strike(PUNCH_DAMAGE)
+	elif event.is_action_pressed("interact"):
+		var target := nearest_interactable()
+		if target:
+			get_viewport().set_input_as_handled()
+			target.interact(self)
+
+
+## The closest thing in front of the player that can be used (NPC, door, bed, food).
+func nearest_interactable() -> Node2D:
+	var probe := global_position + Vector2(0, -4) + facing * 10.0
+	var best: Node2D = null
+	var best_dist := 18.0
+	for node in get_tree().get_nodes_in_group("interactable"):
+		var n := node as Node2D
+		if n == null or not n.is_visible_in_tree() or not n.has_method("interact"):
+			continue
+		if n.has_method("can_interact") and not n.can_interact():
+			continue
+		var d := probe.distance_to(n.global_position + Vector2(0, -4))
+		if d < best_dist:
+			best = n
+			best_dist = d
+	return best
+
+
+func take_hit(damage: float, from: Node2D) -> void:
+	super.take_hit(damage, from)
+	stats_changed.emit()
+
+
+func _on_died() -> void:
+	pass  # Main handles blacking out and waking up.
+
+
+func to_dict() -> Dictionary:
+	return {"x": position.x, "y": position.y, "hp": hp, "stamina": stamina, "fatigue": fatigue}
+
+
+func from_dict(data: Dictionary) -> void:
+	position = Vector2(data.get("x", position.x), data.get("y", position.y))
+	hp = data.get("hp", max_hp)
+	stamina = data.get("stamina", max_stamina)
+	fatigue = data.get("fatigue", 0.0)
+	dead = false
+	stats_changed.emit()

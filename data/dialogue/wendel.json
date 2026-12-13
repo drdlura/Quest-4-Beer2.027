@@ -1,0 +1,101 @@
+{
+ "name": "Old Wendel",
+ "start": [
+  {
+   "if": "heard_rumor",
+   "goto": "again"
+  },
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Ah. Another thirsty face. Pull up a stool, there's nothing to drink anyway.",
+   "options": [
+    {
+     "text": "Why is there no beer?",
+     "goto": "rumor",
+     "set": "heard_rumor"
+    },
+    {
+     "text": "Do you ever feel like someone's... steering you?",
+     "goto": "sim"
+    },
+    {
+     "text": "How's the stew?",
+     "goto": "stew"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "again": {
+   "text": "Talked to Hilda yet? She's the one who'd know. I only know rumors, and I know all of them.",
+   "options": [
+    {
+     "text": "Tell me the rumor again.",
+     "goto": "rumor"
+    },
+    {
+     "text": "Do you ever feel like someone's... steering you?",
+     "goto": "sim"
+    },
+    {
+     "text": "How's the stew?",
+     "goto": "stew"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "rumor": {
+   "text": "No delivery in three days. Word is the wagons stopped coming from the east. Hilda knows the supply side, so ask her. She's behind the bar. Glaring.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "sim": {
+   "text_by_day": [
+    "Funny you ask. Every morning I sit on this exact stool and say this exact thing. I've never once decided to. Odd, isn't it?",
+    "I tried to leave yesterday. Got to the door, turned right around, sat back down. My legs just did it. Like someone else wrote me.",
+    "Demons in the street and I'm STILL on this stool. I can't stand up unless you talk to me. So talk to me. Please. Keep talking.",
+    "There's no town anymore. Just me, the stool and you. I think the stool might be the only real thing. Don't tell it I said that."
+   ],
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "stew": {
+   "text": "Hilda's stew is mostly turnip and regret. There's a bowl going cold on the far table. Free, if you're brave.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

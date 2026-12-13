@@ -1,0 +1,116 @@
+class_name Level
+extends Node2D
+## Base for an area: the overworld or a building interior. Subclasses build their
+## content in build() with the helpers below (placeholder art for the slice).
+
+var level_id := ""
+var size := Vector2(480, 270)
+var outdoor := true
+var spawns := {}  # name -> Vector2
+var entities: Node2D  # y-sorted: actors, props, buildings
+
+var _ground: Array = []  # [Rect2, Color]
+
+
+func _init() -> void:
+	entities = Node2D.new()
+	entities.name = "Entities"
+	entities.y_sort_enabled = true
+	add_child(entities)
+	build()
+	_add_bounds()
+
+
+func build() -> void:
+	pass
+
+
+func _draw() -> void:
+	for g in _ground:
+		draw_rect(g[0], g[1])
+
+
+func ground(rect: Rect2, color: Color) -> void:
+	_ground.append([rect, color])
+
+
+## Scatters small darker specks over a rect, so big flat areas read as texture.
+func speckle(rect: Rect2, color: Color, count: int, seed_value := 1) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in count:
+		var p := rect.position + Vector2(rng.randf() * rect.size.x, rng.randf() * rect.size.y)
+		_ground.append([Rect2(p.floor(), Vector2(2, 1)), color])
+
+
+func block(rect: Rect2, color: Color, top: Color, height := 0.0, style := "box") -> Block:
+	var b := Block.new()
+	b.position = Vector2(rect.position.x, rect.end.y)
+	b.size = rect.size
+	b.height = height
+	b.color = color
+	b.top_color = top
+	b.style = style
+	entities.add_child(b)
+	return b
+
+
+## A building seen from the front. The door trigger sits just below the front wall.
+func building(rect: Rect2, wall: Color, roof: Color, door_x := -1.0, door_label := "", door_data := {}) -> Block:
+	var b := block(rect, wall, roof, 22.0, "building")
+	b.door_x = door_x
+	if door_x >= 0.0 and door_label != "":
+		trigger(Vector2(rect.position.x + door_x, rect.end.y + 6), "door", door_label, door_data)
+	return b
+
+
+func tree(pos: Vector2, color := Color("3c5a32")) -> void:
+	block(Rect2(pos - Vector2(8, 16), Vector2(16, 16)), color, color, 0.0, "tree")
+
+
+func wall(rect: Rect2) -> void:
+	block(rect, Color.BLACK, Color.BLACK, 0.0, "invisible")
+
+
+func trigger(pos: Vector2, action: String, label: String, data := {}) -> Trigger:
+	var t := Trigger.new()
+	t.position = pos
+	t.action = action
+	t.label = label
+	t.data = data
+	entities.add_child(t)
+	return t
+
+
+func crate(pos: Vector2, id: String, drop := "", barrel := false) -> void:
+	var b := Breakable.new()
+	b.position = pos
+	b.id = level_id + ":" + id
+	b.drop = drop
+	if barrel:
+		b.size = Vector2(12, 14)
+		b.color = Color("6e4a2a")
+	entities.add_child(b)
+
+
+func pickup(pos: Vector2, kind: String, id: String) -> void:
+	var p := Pickup.new()
+	p.position = pos
+	p.kind = kind
+	p.id = level_id + ":" + id
+	entities.add_child(p)
+
+
+func npc(props: Dictionary) -> Npc:
+	var n := Npc.new()
+	for key in props:
+		n.set(key, props[key])
+	entities.add_child(n)
+	return n
+
+
+func _add_bounds() -> void:
+	wall(Rect2(-16, -16, size.x + 32, 16))
+	wall(Rect2(-16, size.y, size.x + 32, 16))
+	wall(Rect2(-16, 0, 16, size.y))
+	wall(Rect2(size.x, 0, 16, size.y))

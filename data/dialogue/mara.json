@@ -1,0 +1,75 @@
+{
+ "name": "Mara",
+ "start": [
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Oh! You startled me. Mind the chickens. We don't have chickens. Mind them anyway.",
+   "options": [
+    {
+     "text": "Heard anything about the beer?",
+     "goto": "beer"
+    },
+    {
+     "text": "Do you ever forget why you're walking somewhere?",
+     "goto": "sim"
+    },
+    {
+     "text": "What chickens?",
+     "goto": "chickens"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "beer": {
+   "text": "Only that the tavern's dry. Old Wendel at the Empty Tankard has a theory about everything. Ask him.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "chickens": {
+   "text": "Exactly. There used to be chickens. Then one morning there weren't, and everyone acts like there never were.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "sim": {
+   "text_by_day": [
+    "All day! I walk somewhere, forget why, and walk somewhere else. In little circles. Round the square.",
+    "Bram's barricading his door. I keep wandering past it. I would very much like to stop wandering.",
+    "I wanted to hide in the cellar. My feet took me to the square instead. My feet are not on my side.",
+    "I think I'm only here so you have someone to talk to. That's a lonely thing to be."
+   ],
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}
