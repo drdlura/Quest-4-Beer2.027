@@ -5,14 +5,29 @@
   "hello": {
    "text": "Smithy's open. Not buying, not selling, not fixing. Just open.",
    "options": [
-    ["Know anything about the beer?", "beer"],
+    ["Know anything about the beer?", "beer_wait", {"unless": "porter_back"}],
+    ["Know anything about the beer?", "beer", {"if": "porter_back"}],
     ["Ever feel like you're not the one swinging the hammer?", "sim"],
-    ["Could you make me a weapon?", "weapon"],
+    ["Could you make me a weapon?", "weapon_wait", {"unless": "porter_back"}],
+    ["Could you make me a weapon?", "weapon", {"if": "porter_back"}],
     ["Goodbye.", "end"]
+   ],
+   "text_again": "Still open. Still not fixing anything."
+  },
+  "beer_wait": {
+   "text": "Only that you drank it all. My iron's coming on Osric's wagon with the next load. Odd thing, though. When I lit the forge this morning, the mountains out east were glowing.",
+   "options": [
+    ["Glowing?", "beer_wait2"]
    ]
   },
+  "beer_wait2": {
+   "text": "Purple. Forges glow orange. Ask me again when Osric's back. If he's carrying my iron, I'll sleep easier."
+  },
+  "weapon_wait": {
+   "text": "With what? My iron's on Osric's wagon, out east with your beer. Come back when he's rolled in."
+  },
   "beer": {
-   "text": "I know the tavern's dry and I'm in a mood about it. My iron's on the same road as the beer, and neither's moving.",
+   "text": "Osric's back without your beer and without my iron. I'm in a mood about it.",
    "options": [
     ["What's stopping it?", "b_road"],
     ["Can't you make do without iron?", "b_makedo"]
@@ -25,13 +40,13 @@
    ]
   },
   "weapon": {
-   "text": "With what? My iron's on a wagon somewhere east, same as the beer.",
+   "text": "With what? Osric's back and my iron isn't.",
    "options": [
     ["Nothing at all?", "b_road"]
    ]
   },
   "b_road": {
-   "text": "Something on the East Road. Took a cart of pig iron last week. Who steals pig iron? Something that needs to make weapons, that's who.",
+   "text": "He says something on the East Road came out of the trees and took the lot, pig iron and all. Who steals pig iron? Something that needs to make weapons, that's who.",
    "options": [
     ["You think they're arming up?", "b_arming"],
     ["Could you fight them?", "b_fight"]
@@ -99,6 +114,12 @@
     ["Any advice for fighting?", "b_tips"],
     ["Ever feel like you're not the one swinging the hammer?", "sim"],
     ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Back again? Sword still sharp? Good.",
+    "Back again. Shutters are coming along.",
+    "Back again! Mind the fence!",
+    "Back again. Forge is still hot."
    ]
   },
   "b_tips": {
@@ -130,7 +151,8 @@
    "options": [
     ["Who's swinging the hammer, then?", "s_who"],
     ["You just need a holiday.", "s_holiday"]
-   ]
+   ],
+   "recap": "Same horseshoe, same hand on my shoulders. Nothing new. That's the trouble."
   },
   "s_who": {
    "text": "Some great hand. I feel it in my shoulders. Up, down, clang. When you walk away, I swear the whole smithy goes dark.",

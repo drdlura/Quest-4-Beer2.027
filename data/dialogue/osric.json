@@ -3,17 +3,18 @@
  "start": [{"if": "met_distributor", "goto": "again"}, {"goto": "hello"}],
  "nodes": {
   "hello": {
-   "text": "Osric Dray, Dray Haulage. No, I don't have any beer. Nobody has any beer. Stop asking.",
+   "text": "Don't. Don't ask. I went to Gallowport at midnight because SOMEONE and Wendel drank the Tankard dry. Got the barrels. Lost the barrels.",
    "options": [
-    ["Why aren't you delivering?", "refuse", {"set": "met_distributor"}],
+    ["What happened?", "refuse", {"set": "met_distributor"}],
     ["Do your mules ever seem... scripted to you?", "sim"],
     ["Nice wagon.", "wagon"],
     ["Goodbye.", "end"]
-   ]
+   ],
+   "text_again": "Still breathing. Still not going back out there."
   },
   "again": {
    "text_by_day": [
-    "Road's still dangerous, so I'm still here. Funny how that works.",
+    "Road's still dangerous, so I'm still here. And Wendel's still insufferable about being right.",
     "Heard screaming off the East Road last night. Could've been a fox. Could've been a fox with claws and a grudge.",
     "They're in the square now! I've barred the yard! Unless you're here to fix it, go away!",
     "Barleyford's done for. I'm staying with my mules. They don't judge."
@@ -23,30 +24,37 @@
     ["Do your mules ever seem... scripted to you?", "sim"],
     ["Nice wagon.", "wagon"],
     ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "You again. Still here, still not driving.",
+    "Still here. The mules voted. We stay.",
+    "Yard's barred. Talk fast.",
+    "Still with the mules."
    ]
   },
   "refuse": {
-   "text": "The East Road. Carters come back pale as milk. Grey things in rags, claws down to the knee, taking grain, barrels, anything. Demons!",
+   "text": "The East Road, in the forest. Grey things in rags, claws down to the knee, came out of the trees and took the lot. Barrels, Bram's iron, my hat. Demons! Wendel was RIGHT.",
    "options": [
     ["Demons aren't real.", "o_real"],
     ["Somebody has to do it.", "o_somebody"]
-   ]
+   ],
+   "recap": "Short version: demons in the forest took my barrels. Gallowport's hiding. The mountains glow. I'm not going back. The long version has more screaming."
   },
   "o_real": {
-   "text": "Tell that to Jory. Lost a whole wagon of malt. Thing walked up, took a sack, said 'sorry' and walked off. SAID SORRY. That's worse!",
+   "text": "Tell that to my wagon. One walked right up, took a barrel, said 'sorry' and walked off. SAID SORRY. That's worse!",
    "options": [
     ["They apologize?", "o_sorry"],
     ["So you're scared of polite demons.", "o_somebody"]
    ]
   },
   "o_sorry": {
-   "text": "Jory swears it. Like it hated the work. Said it had mouths to feed back home. Well, I've got mules to feed. Doesn't make it right.",
+   "text": "Swear it on my mules. Like it hated the work. Said it had mouths to feed back home. Well, I've got mules to feed. Doesn't make it right.",
    "options": [
     ["Then let's stop them.", "o_somebody"]
    ]
   },
   "o_somebody": {
-   "text": "Then somebody can. Roads. Roads never change. Except when they fill with demons. I'm not dying out there of claws. Or dysentery.",
+   "text": "Then somebody can. Gallowport's hiding in its crates and the mountains past it glow purple all night. Roads never change. Except now. I'm not dying of claws. Or dysentery.",
    "options": [
     ["What would get you moving?", "o_deal"],
     ["Take me along. I'll protect you.", "o_protect"]
@@ -91,7 +99,8 @@
    "options": [
     ["What do the mules think?", "s_mules"],
     ["Have you ever tried leaving?", "s_leave"]
-   ]
+   ],
+   "recap": "Same yard, same mules, same loop. You've heard it. So have they."
   },
   "s_mules": {
    "text": "I asked Bess to pull left once. She looked right at me and said, plain as day, 'I'm afraid I can't do that, Osric.' Then she ate a hat.",

@@ -14,14 +14,21 @@
     ["Ever feel you've lived this day before?", "sim"],
     ["Is there a Mister Kettle?", "w_husband"],
     ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Back again, dearie? Mind the step.",
+    "Back again, dearie? Still no washing.",
+    "Back again! Mind the fire, dearie.",
+    "Back again, dearie."
    ]
   },
   "w_what": {
-   "text": "Raiders, dearie. Grey and purple, rags and claws. They come up from the marsh, empty the stores and carry it all to the docks.",
+   "text": "Raiders, dearie. Grey and purple, rags and claws. They come down from the mountains, empty the stores and carry it all to the docks.",
    "options": [
     ["Has anyone fought back?", "w_fought"],
     ["Why the docks?", "w_docks"]
-   ]
+   ],
+   "recap": "Raiders from the mountains, Gorvax on the docks. Go knock him off his crate, dearie."
   },
   "w_fought": {
    "text": "The guard post locked its own door. The innkeeper's barricaded in with the last barrel. The right man in the wrong place could make all the difference. We haven't got one.",
@@ -63,7 +70,7 @@
    ]
   },
   "after": {
-   "text": "You did it, dearie! The big one's gone from the docks. But they're still marching south, toward that hum in the marsh.",
+   "text": "You did it, dearie! The big one's gone from the docks. But they're still marching north, toward that hum in the mountains.",
    "options": [
     ["What's in the marsh?", "w_marsh"],
     ["Ever feel you've lived this day before?", "sim"],
@@ -71,13 +78,13 @@
    ]
   },
   "w_marsh": {
-   "text": "Albert always said: don't go in the marsh, it eats boots. Now it's eating the whole world, a sack at a time.",
+   "text": "Albert always said: don't go up the pass, it eats boots. Now it's eating the whole world, a sack at a time.",
    "options": [
     ["I'll stop it.", "w_marsh2"]
    ]
   },
   "w_marsh2": {
-   "text": "Then take the south road at the crossroads, and take a lantern. And come back for tea after. Will you?",
+   "text": "Then take the North Road from the north gate, and take a lantern. And come back for tea after. Will you?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
@@ -88,7 +95,8 @@
    "options": [
     ["How do you know?", "s_know"],
     ["Maybe it's just age.", "s_age"]
-   ]
+   ],
+   "recap": "Four hundred times, dearie. Four hundred and one, now."
   },
   "s_age": {
    "text": "Age forgets. This doesn't. I remember every time you've walked up and asked me that. You always ask in the same order.",

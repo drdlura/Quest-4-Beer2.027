@@ -20,6 +20,19 @@ extends Control
 ## Nodes in data/dialogue/_common.json (e.g. "must") are shared by every NPC;
 ## an NPC's own node with the same id wins.
 ## Writing rules: chains go forward and end the talk; they don't loop back to "start".
+##
+## NPC memory (townsfolk only, kept in GameState.npc_memory and saved):
+## - Every node the player has seen is remembered. Options that lead somewhere
+##   already heard are drawn dimmer.
+## - "text_again" on a greeting node (string, or a list by town state) replaces its
+##   text once the player has heard that greeting: always for plain greetings, and
+##   later the same day for text_by_day greetings (the first talk each day still gets
+##   the day's line). A new greeting picked by "start" (the story moved on) is always
+##   heard in full first.
+## - "recap" on the head of a chain: picking it again gives the short version, with
+##   an option to hear the whole thing again.
+## - Leaving mid-chain (Esc) is remembered, and the next greeting offers to pick up
+##   where you left off.
 
 ## Emitted when the box closes (after a conversation or a message).
 signal closed
@@ -34,6 +47,9 @@ var _options: Array = []
 var _selected := 0
 var _typing := false
 var _npc: Npc
+var _mem := {}          # this NPC's memory (empty for demons, devils and messages)
+var _greeting := false  # the next node shown is the opening line
+var _resume := ""       # node to offer picking up from
 
 var _name: Label
 var _text: Label
@@ -72,14 +88,22 @@ func open(npc: Npc) -> void:
 	if _data.is_empty():
 		return
 	_name.text = _data.get("name", npc.display_name)
+	_mem = _memory(npc)
+	_resume = _mem.get("resume", "")
+	_greeting = true
 	_show()
 	_goto("start")
+	if not _mem.is_empty():
+		_mem.talks = int(_mem.get("talks", 0)) + 1
+		_mem.day = GameState.day
 
 
 ## Shows a plain message (signs, sleeping, blacking out).
 func message(text: String, title := "") -> void:
 	_data = {"nodes": {"msg": {"text": text, "options": [{"text": "OK", "goto": "end"}]}}}
 	_name.text = title
+	_mem = {}
+	_greeting = false
 	_show()
 	_goto("msg")
 
@@ -157,7 +181,7 @@ func _apply(effects: Dictionary) -> void:
 			get_tree().call_group("main", "on_dialogue_action", other, _npc)
 
 
-func _goto(node_id: String) -> void:
+func _goto(node_id: String, full := false) -> void:
 	if node_id == "start":  # re-pick the opening node from the "start" rules
 		for entry in _data.get("start", [{"goto": "hello"}]):
 			if _passes(entry):
@@ -167,11 +191,39 @@ func _goto(node_id: String) -> void:
 		_close()
 		return
 	var node: Dictionary = _data.nodes[node_id]
+	var greeting := _greeting
+	_greeting = false
+	var seen: Dictionary = _mem.get("seen", {})
+	if not full and not greeting and node.has("recap") and seen.has(node_id):
+		_show_node({"text": node.recap, "options": [
+			{"text": "Tell me the whole thing again.", "goto": node_id, "full": true},
+			{"text": "Right. Thanks.", "goto": "end"}]})
+		return
+	if not _mem.is_empty():
+		if not greeting:  # remember a chain left halfway, forget it once one is finished
+			if _mid_chain(node):
+				_mem.resume = node_id
+			else:
+				_mem.erase("resume")
+		var again := greeting and node.has("text_again") and seen.has(node_id) \
+			and (not node.has("text_by_day") or int(_mem.get("day", 0)) == GameState.day)
+		seen[node_id] = true
+		_mem.seen = seen
+		if again:
+			node = node.duplicate()
+			node.text = _by_day(node.text_again)
+			node.erase("text_by_day")
 	_apply(node)
+	_show_node(node)
+	if greeting and _resume != "" and _resume != node_id and _data.nodes.has(_resume) and _options.size() > 1:
+		_options.insert(_options.size() - 1, {"text": "About what you were saying before...", "goto": _resume})
+		_refresh_options()
+
+
+func _show_node(node: Dictionary) -> void:
 	var text: String = node.get("text", "")
 	if node.has("text_by_day"):
-		var lines: Array = node.text_by_day
-		text = lines[clampi(GameState.town_state(), 0, lines.size() - 1)]
+		text = _by_day(node.text_by_day)
 	_text.text = text
 	_text.visible_ratio = 0.0
 	_typing = true
@@ -180,15 +232,38 @@ func _goto(node_id: String) -> void:
 	_refresh_options()
 
 
+## A string, or a list picked by town state.
+static func _by_day(lines: Variant) -> String:
+	if lines is Array:
+		return lines[clampi(GameState.town_state(), 0, lines.size() - 1)]
+	return str(lines)
+
+
+## A node in the middle of a chain: it has choices, and none of them ends the talk.
+static func _mid_chain(node: Dictionary) -> bool:
+	var options: Array = node.get("options", [])
+	return not options.is_empty() and options.all(func(o): return o.goto != "end" and o.goto != "must")
+
+
+static func _memory(npc: Npc) -> Dictionary:
+	if npc.kind != Npc.Kind.HUMAN or npc.dialogue_id == "":
+		return {}
+	if not GameState.npc_memory.has(npc.dialogue_id):
+		GameState.npc_memory[npc.dialogue_id] = {"seen": {}}
+	return GameState.npc_memory[npc.dialogue_id]
+
+
 func _refresh_options() -> void:
 	for child in _option_box.get_children():
 		child.queue_free()
 	if _typing:
 		return
+	var seen: Dictionary = _mem.get("seen", {})
 	for i in _options.size():
 		var label := Label.new()
 		label.text = ("> " if i == _selected else "   ") + _options[i].text
-		label.add_theme_color_override("font_color", UiSkin.SELECTED if i == _selected else UiSkin.MUTED)
+		var color := UiSkin.MUTED.darkened(0.3) if seen.has(_options[i].goto) else UiSkin.MUTED
+		label.add_theme_color_override("font_color", UiSkin.SELECTED if i == _selected else color)
 		_option_box.add_child(label)
 
 
@@ -223,6 +298,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("interact") or event.is_action("ui_accept"):
 		var choice: Dictionary = _options[_selected]
 		_apply(choice)
-		_goto(choice.get("goto", "end"))
+		_goto(choice.get("goto", "end"), choice.get("full", false))
 	elif event.is_action("pause"):
 		_close()

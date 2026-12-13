@@ -14,6 +14,12 @@
     ["Why are you the only one at your post?", "sim"],
     ["Why is the watch hiding?", "g_hide"],
     ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Halt. ...Oh, you again.",
+    "You again. Still holding the gate.",
+    "You again! Still holding!",
+    "Still holding."
    ]
   },
   "g_what": {
@@ -21,7 +27,8 @@
    "options": [
     ["And the big ones?", "g_big"],
     ["Where do they take it all?", "g_where"]
-   ]
+   ],
+   "recap": "Little ones grab and run, big ones swing slow, Gorvax sits on the docks. Dodge the charge, then hit."
   },
   "g_big": {
    "text": "Horned brutes with cleavers. They swing slow, so step aside, then hit. If you're winded, back off. You must construct additional... no. Sorry. Long night.",
@@ -79,7 +86,7 @@
    ]
   },
   "g_after": {
-   "text": "The little ones are fleeing to the marsh, south of the crossroads. Whatever's down there is the real boss. Big wings, I hear.",
+   "text": "The little ones are fleeing north, up the pass into the mountains. Whatever's up there is the real boss. Big wings, I hear.",
    "options": [
     ["Any advice?", "g_after2"]
    ]
@@ -96,7 +103,8 @@
    "options": [
     ["Four heroes?", "s_four"],
     ["Summoned by who?", "s_who"]
-   ]
+   ],
+   "recap": "Same post, same door, same 'halt'. I'm still the gate hero."
   },
   "s_four": {
    "text": "Sword, spear, bow and... gate. I got the gate. The sword hero gets the parades. I get the draughts.",

@@ -14,10 +14,20 @@
     ["Ever feel like a background character?", "sim"],
     ["What happened to your knee?", "g_knee"],
     ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Halt! ...You again. Still you. Carry on.",
+    "You again. Wits about you.",
+    "Still alive? Good. Me too, mostly.",
+    "Still standing."
    ]
   },
   "g_road": {
-   "text": "The road's open, technically. Nobody's closed it. Nobody's come back down it lately either, which is the more interesting part.",
+   "text_by_day": [
+    "The road's open, technically. Osric took it at midnight with an empty wagon and a face like thunder. Said your name a lot.",
+    "The road's open, technically. Nobody's closed it. Nobody who goes down it lately comes back happy, though."
+   ],
+   "recap": "Lights in the mountains past Gallowport, a hole in the air, say the shepherds. See Bram first, then the road.",
    "options": [
     ["What's out there?", "g_out"],
     ["Why don't you go look?", "g_knee"]
@@ -43,26 +53,26 @@
    ]
   },
   "g_out": {
-   "text": "Night patrol saw purple lights out past Gallowport. And small grey things carrying sacks up toward the mountains, like ants with a grudge.",
+   "text": "Night patrol saw lights up in the mountains, out past Gallowport. Purple, flickering, like a forge the size of a hill. Never seen the like.",
    "options": [
-    ["Where are they taking it?", "g_marsh"],
-    ["Ants I can handle.", "g_big"]
+    ["What makes a light like that?", "g_marsh"],
+    ["Lights I can handle.", "g_big"]
    ]
   },
   "g_big": {
-   "text": "The little ones, sure. Thump one and it drops its sack. But my cousin saw a big one. Horns, armor, an axe. Didn't drop anything. Didn't need to.",
+   "text": "Can you? Old shepherds' tales say lights in those peaks mean something's coming down out of them. Hungry. Grey. Lots of elbows. Probably just tales.",
    "options": [
-    ["Where are they taking it all?", "g_marsh"]
+    ["Where would it come from?", "g_marsh"]
    ]
   },
   "g_marsh": {
-   "text": "Somewhere past Gallowport. The shepherds talk about a hole in the air up past the old pass. Glowing. If I were braver, or had more knees, I'd look.",
+   "text": "The shepherds talk about a hole in the air up past the old pass. If I were braver, or had more knees, I'd go and look.",
    "options": [
     ["I'll look.", "advice"]
    ]
   },
   "advice": {
-   "text": "Then here's my advice, free: stop by the smithy first. Bram's iron went missing on that road, and he's been muttering about it. Then on to Gallowport. Will you?",
+   "text": "Then here's my advice, free: see Bram at the smithy. If you go chasing strange lights, chase them with something sharper than knuckles. Then on to Gallowport. Will you?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
@@ -73,7 +83,8 @@
    "options": [
     ["You're more than the trim.", "s_more"],
     ["Have you tried walking further?", "s_further"]
-   ]
+   ],
+   "recap": "Two fence posts, forty times an hour. Nothing's changed. That's rather the point."
   },
   "s_further": {
    "text": "Once. Got three posts along and a voice in my head said 'Turn back. You are leaving the area.' Then I was here again. Patrolling.",

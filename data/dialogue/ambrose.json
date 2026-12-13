@@ -9,36 +9,38 @@
     ["Did you scratch 'NOT REAL' on the door?", "sim"],
     ["Why is the chapel locked?", "a_locked"],
     ["Goodbye.", "end"]
-   ]
+   ],
+   "text_again": "Peace be with you again, child. The chapel is still locked."
   },
   "a_brew": {
    "text": "Monks have brewed since before there were monks. But the abbot said our ale was 'too good for humility'. Now I just pray for beer.",
    "options": [
     ["Could you brew some now?", "a_now"],
     ["Where does the beer come from now?", "a_where"]
-   ]
+   ],
+   "recap": "Brewers brew, Osric hauls, Hilda pours, and you drink. And at dawn the eastern mountains burned purple. The old books have words for that."
   },
   "a_now": {
-   "text": "Without barley? The grain goes north to the brewery on Osric's wagons, and the wagons aren't rolling. I could brew you a nice prayer.",
+   "text": "Without barley? The grain goes east to the Gallowport brewers on Osric's wagons. I could brew you a nice prayer.",
    "options": [
     ["Why aren't the wagons rolling?", "a_where"]
    ]
   },
   "a_where": {
-   "text": "The brewery brews, Osric hauls, Hilda pours. A holy trinity. And something on the East Road has broken it.",
+   "text": "The brewers brew, Osric hauls, Hilda pours. A holy trinity. Then you and Wendel drank it all, which the scriptures did not foresee.",
    "options": [
-    ["Something unholy?", "a_unholy"],
-    ["Can't you pray it away?", "a_pray"]
+    ["Anything else troubling you?", "a_unholy"],
+    ["Can't you pray up some more?", "a_pray"]
    ]
   },
   "a_pray": {
-   "text": "I tried. Stood at the gate and chanted 'Wololo' at the road for an hour. Converted nothing. Not even a squirrel.",
+   "text": "I tried. Stood at the gate at dawn and chanted 'Wololo' at the road. Converted nothing. Then the eastern mountains lit up purple, and I stopped.",
    "options": [
-    ["So it's something unholy.", "a_unholy"]
+    ["Lit up purple?", "a_unholy"]
    ]
   },
   "a_unholy": {
-   "text": "The old books speak of devils. Not THE Devil, mind. Lesser ones, with ambitions. They open doors to other places and send servants through.",
+   "text": "At dawn prayers I saw lights in the mountains past Gallowport. The old books speak of devils. Not THE Devil, mind. Lesser ones, who open doors and send servants through.",
    "options": [
     ["Servants?", "a_servants"],
     ["Ambitions?", "a_servants"]
@@ -73,7 +75,8 @@
    "options": [
     ["How did you figure it out?", "s_how"],
     ["That's heresy, Brother.", "s_heresy"]
-   ]
+   ],
+   "recap": "We spoke of it. The creator had a deadline. I've made my peace with that. Mostly."
   },
   "s_heresy": {
    "text": "Is it? Scripture says we were made by a creator. I just think the creator had a deadline.",
