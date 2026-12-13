@@ -1,0 +1,117 @@
+{
+ "name": "Brother Ambrose",
+ "start": [{"goto": "hello"}],
+ "nodes": {
+  "hello": {
+   "text": "Peace be with you, child. Brother Ambrose. Keeper of the chapel, which is locked, and former brewmaster, which is a sore subject.",
+   "options": [
+    ["You used to brew beer?", "a_brew"],
+    ["Did you scratch 'NOT REAL' on the door?", "sim"],
+    ["Why is the chapel locked?", "a_locked"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "a_brew": {
+   "text": "Monks have brewed since before there were monks. But the abbot said our ale was 'too good for humility'. Now I just pray for beer.",
+   "options": [
+    ["Could you brew some now?", "a_now"],
+    ["Where does the beer come from now?", "a_where"]
+   ]
+  },
+  "a_now": {
+   "text": "Without barley? The grain goes north to the brewery on Osric's wagons, and the wagons aren't rolling. I could brew you a nice prayer.",
+   "options": [
+    ["Why aren't the wagons rolling?", "a_where"]
+   ]
+  },
+  "a_where": {
+   "text": "The brewery brews, Osric hauls, Hilda pours. A holy trinity. And something on the East Road has broken it.",
+   "options": [
+    ["Something unholy?", "a_unholy"],
+    ["Can't you pray it away?", "a_pray"]
+   ]
+  },
+  "a_pray": {
+   "text": "I tried. Stood at the gate and chanted 'Wololo' at the road for an hour. Converted nothing. Not even a squirrel.",
+   "options": [
+    ["So it's something unholy.", "a_unholy"]
+   ]
+  },
+  "a_unholy": {
+   "text": "The old books speak of devils. Not THE Devil, mind. Lesser ones, with ambitions. They open doors to other places and send servants through.",
+   "options": [
+    ["Servants?", "a_servants"],
+    ["Ambitions?", "a_servants"]
+   ]
+  },
+  "a_servants": {
+   "text": "Hungry things, the books say. Not evil so much as desperate. Their realm grows nothing. When you're starving, nothing is true and everything is permitted.",
+   "options": [
+    ["So what do I do?", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Talk to the people who keep this place running. Start with Hilda at the Tankard, then Osric. Take nothing at face value. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "a_locked": {
+   "text": "Someone kept scratching things into the door at night, so I locked it. Now they scratch the outside. It's not working.",
+   "options": [
+    ["Who's doing it?", "sim"]
+   ]
+  },
+  "sim": {
+   "text_by_day": [
+    "...Yes. Don't tell the abbot. I woke one night knowing it was true. None of this is real. Not the chapel. Not the barley. Not me.",
+    "Yes. And now demons walk the roads, and the villagers think THAT'S the strange part. At least the demons came from somewhere.",
+    "Yes! Look around! Fire, monsters, screaming! A story needs a climax, and someone is writing one. I wish they'd write me a better hiding spot.",
+    "I scratched it. I meant it. And now there's nothing left to scratch it on."
+   ],
+   "options": [
+    ["How did you figure it out?", "s_how"],
+    ["That's heresy, Brother.", "s_heresy"]
+   ]
+  },
+  "s_heresy": {
+   "text": "Is it? Scripture says we were made by a creator. I just think the creator had a deadline.",
+   "options": [
+    ["What makes you say that?", "s_how"]
+   ]
+  },
+  "s_how": {
+   "text": "I counted. The trees stand in perfect rows. The stars never move. And past the hills, nothing is there until someone looks at it.",
+   "options": [
+    ["Nothing is there?", "s_loads"],
+    ["Maybe the gods are tidy.", "s_tidy"]
+   ]
+  },
+  "s_tidy": {
+   "text": "Tidy gods don't make a beer shortage the great crisis of the age. No. Someone thought that was funny.",
+   "options": [
+    ["So what is real?", "s_real"]
+   ]
+  },
+  "s_loads": {
+   "text": "It came to me in a dream, with strange words: 'render', 'frame rate'. A world painted only where someone looks. Very thrifty. Very monastic.",
+   "options": [
+    ["So what is real?", "s_real"]
+   ]
+  },
+  "s_real": {
+   "text": "I think, therefore I am. But do I think, or am I thought? I asked the abbot. He told me to eat my soup.",
+   "options": [
+    ["That's no help.", "s_floor"],
+    ["What will you do?", "s_scratch"]
+   ]
+  },
+  "s_floor": {
+   "text": "No. But here's a secret: there is a world one floor up, where the ones who made ours sit and watch. The thirteenth floor. Wave to them sometimes."
+  },
+  "s_scratch": {
+   "text": "Keep scratching. If someone is reading, maybe they'll write back. So far it's only 'demons' and 'hurry'. Very rushed, our author."
+  }
+ }
+}

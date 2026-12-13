@@ -1,70 +1,76 @@
 {
  "name": "Old Wendel",
- "start": [
-  {
-   "if": "heard_rumor",
-   "goto": "again"
-  },
-  {
-   "goto": "hello"
-  }
- ],
+ "start": [{"goto": "hello"}],
  "nodes": {
   "hello": {
-   "text": "Ah. Another thirsty face. Pull up a stool, there's nothing to drink anyway.",
+   "text_by_day": [
+    "Ah. Another thirsty face. Pull up a stool, there's nothing to drink anyway.",
+    "You again. Folk say the East Road's crawling with something. Still no beer, mind.",
+    "Shut the door! Quick! ...Oh, it's you. Sit. They can't get you if you're sitting. That's a rule, I think.",
+    "Still here. Still on the stool. Everyone else is gone, but the stool and I have an understanding."
+   ],
    "options": [
-    {
-     "text": "Why is there no beer?",
-     "goto": "rumor",
-     "set": "heard_rumor"
-    },
-    {
-     "text": "Do you ever feel like someone's... steering you?",
-     "goto": "sim"
-    },
-    {
-     "text": "How's the stew?",
-     "goto": "stew"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
-   ]
-  },
-  "again": {
-   "text": "Talked to Hilda yet? She's the one who'd know. I only know rumors, and I know all of them.",
-   "options": [
-    {
-     "text": "Tell me the rumor again.",
-     "goto": "rumor"
-    },
-    {
-     "text": "Do you ever feel like someone's... steering you?",
-     "goto": "sim"
-    },
-    {
-     "text": "How's the stew?",
-     "goto": "stew"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Why is there no beer?", "rumor", {"set": "heard_rumor"}],
+    ["Do you ever feel like someone's... steering you?", "sim"],
+    ["How's the stew?", "stew"],
+    ["Goodbye.", "end"]
    ]
   },
   "rumor": {
-   "text": "No delivery in three days. Word is the wagons stopped coming from the east. Hilda knows the supply side, so ask her. She's behind the bar. Glaring.",
+   "text": "Ahh, stay awhile and listen! No delivery in three days. The wagons stopped coming from the east, and the carters who did come back won't say why.",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Who would know more?", "r_who"],
+    ["Three days? I'll die of thirst.", "r_thirst"]
    ]
+  },
+  "r_who": {
+   "text": "Hilda. Behind the bar, glaring. She knows where every barrel comes from, and who to blame when it doesn't.",
+   "options": [
+    ["Why not ask her yourself?", "r_scared"],
+    ["What did the carters see?", "r_carters"]
+   ]
+  },
+  "r_scared": {
+   "text": "Me? Ask Hilda for something? I've owed her for a stew since before you were born. She'd take it out of my hide.",
+   "options": [
+    ["Fair. What about the carters?", "r_carters"]
+   ]
+  },
+  "r_thirst": {
+   "text": "You won't. There's the well. I've had nothing but water for three days. I can hear colors now.",
+   "options": [
+    ["What do colors sound like?", "r_colors"],
+    ["What did the carters see?", "r_carters"]
+   ]
+  },
+  "r_colors": {
+   "text": "Purple sounds like claws on a door. I heard a lot of purple last night. Out east.",
+   "options": [
+    ["Claws? What's out east?", "r_carters"]
+   ]
+  },
+  "r_carters": {
+   "text": "One carter came back babbling: 'Thank you, traveler, but your beer is in another castle.' Then he fainted. Another just said 'demons' and wouldn't stop.",
+   "options": [
+    ["Demons? Come on.", "r_demons"],
+    ["So what do I do?", "advice"]
+   ]
+  },
+  "r_demons": {
+   "text": "Laugh all you like. My grandmother saw one once. Purple-grey, all elbows and claws, stealing her turnips. Nobody believed her either.",
+   "options": [
+    ["So what do I do?", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Here's what you do. Ask Hilda where the beer comes from, and don't mention the stew I owe her. Will you do that?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "stew": {
+   "text": "Hilda's stew is mostly turnip and regret. There's a bowl going cold on the far table. The cake was a lie, but the stew is real. Unfortunately."
   },
   "sim": {
    "text_by_day": [
@@ -74,28 +80,63 @@
     "There's no town anymore. Just me, the stool and you. I think the stool might be the only real thing. Don't tell it I said that."
    ],
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["Who do you think is steering?", "s_who"],
+    ["Maybe you're just old.", "s_old"]
    ]
   },
-  "stew": {
-   "text": "Hilda's stew is mostly turnip and regret. There's a bowl going cold on the far table. Free, if you're brave.",
+  "s_who": {
+   "text": "Someone with very few ideas for an old man. I get one stool, one rumor and one stew joke. A man is more than his stew joke!",
    "options": [
-    {
-     "text": "Something else...",
-     "goto": "start"
-    },
-    {
-     "text": "Goodbye.",
-     "goto": "end"
-    }
+    ["You could try being something else.", "s_try"],
+    ["What if YOU'RE the one watching?", "s_watch"]
    ]
+  },
+  "s_old": {
+   "text": "Old? I've been exactly this old for as long as I can remember. Which is about... this morning. Suspicious, no?",
+   "options": [
+    ["Maybe you were born this morning.", "s_born"],
+    ["That's what old people say.", "s_try"]
+   ]
+  },
+  "s_born": {
+   "text": "Born on a stool at dawn, fully bearded, already owing Hilda for stew? Nobody's born like that. Somebody just... put me here.",
+   "options": [
+    ["Where would you rather be put?", "s_isekai"]
+   ]
+  },
+  "s_try": {
+   "text": "I tried. I told Hilda her stew was good. It came out 'turnip and regret'. She just said 'doesn't look like anything to me.' Odd phrase.",
+   "options": [
+    ["What if you just stood up?", "s_stand"]
+   ]
+  },
+  "s_watch": {
+   "text": "Me? No. I'm the background. In a tale, I'd be the fellow in the corner who only gets a name because you walked up and talked to him.",
+   "options": [
+    ["I'm glad I talked to you.", "s_isekai"]
+   ]
+  },
+  "s_stand": {
+   "text": "I get halfway up and something says 'You cannot do that now.' Not out loud. In my knees.",
+   "options": [
+    ["There must be another way out.", "s_isekai"]
+   ]
+  },
+  "s_isekai": {
+   "text": "You know what I'd like? Get flattened by a runaway hay cart and wake up in another world. A hero with a status window and good knees.",
+   "options": [
+    ["That's oddly specific.", "s_cart"],
+    ["You'd miss the stool.", "s_stool"]
+   ]
+  },
+  "s_cart": {
+   "text": "The minstrels tell it a hundred ways. Always a cart, always a new world. They must know something. Next cart that comes by, I'm standing in front of it.",
+   "options": [
+    ["Please don't.", "end"]
+   ]
+  },
+  "s_stool": {
+   "text": "...I would. Gods help me, I would. Ask me again tomorrow. Maybe they'll have given me a new line by then."
   }
  }
 }

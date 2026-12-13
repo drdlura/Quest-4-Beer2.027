@@ -89,6 +89,12 @@ func build() -> void:
 		"angry_lines": ["Wrong smith to punch, friend.", "Come here!"]})
 	npc({"id": "osric", "display_name": "Osric Dray", "dialogue_id": "osric", "position": Vector2(780, 486),
 		"temper": "flee", "body_color": Color("2e4a3a"), "flee_lines": ["Not the face!", "I bruise like fruit!"]})
+	npc({"id": "aldous", "display_name": "Corporal Aldous", "dialogue_id": "aldous", "position": Vector2(912, 272),
+		"temper": "fight", "damage": 8.0, "body_color": Color("5a5a6a"),
+		"angry_lines": ["Stop right there, criminal scum!", "You've violated the law!"]})
+	npc({"id": "ambrose", "display_name": "Brother Ambrose", "dialogue_id": "ambrose", "position": Vector2(490, 128),
+		"temper": "flee", "wander_radius": 20.0, "body_color": Color("5a4630"),
+		"flee_lines": ["Wololo!", "Have mercy!"]})
 	# Low-level mobs: rats in the field. Passive until punched.
 	for i in 3:
 		npc({"id": "rat_%d" % i, "kind": Npc.Kind.MOB, "look": "rat", "position": Vector2(740 + i * 60, 140 + i * 30),

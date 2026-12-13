@@ -106,6 +106,22 @@ func _run() -> void:
 	_check(gs.has_flag("knows_distributor"), "barkeep names the distributor")
 	dlg._close()
 
+	# Every dialogue file: options resolve, chains never loop back to "start",
+	# and the smith lends the sword.
+	for file in DirAccess.get_files_at("res://data/dialogue"):
+		if not file.ends_with(".json") or file.begins_with("_"):
+			continue
+		var d: Dictionary = dlg._load(file.get_basename())
+		var ok := not d.is_empty()
+		for node: Dictionary in d.get("nodes", {}).values():
+			for o: Dictionary in node.get("options", []):
+				ok = ok and o.goto != "start" and (o.goto == "end" or d.nodes.has(o.goto))
+		_check(ok, "dialogue %s is well formed and doesn't loop to start" % file)
+	var bram: Dictionary = dlg._load("bram")
+	_check(bram.nodes.b_sword.options[0].get("set") == "has_masters_sword", "smith lends the sword")
+	gs.set_flag("has_masters_sword")
+	_check(gs.carried_items() == ["My master's sword"], "sword shows as carried")
+
 	# Save and load round trip.
 	main._save()
 	gs.reset()

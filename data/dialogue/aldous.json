@@ -1,0 +1,111 @@
+{
+ "name": "Corporal Aldous",
+ "start": [{"goto": "hello"}],
+ "nodes": {
+  "hello": {
+   "text_by_day": [
+    "Halt! Stop right there, criminal scum! ...Oh, it's you. Sorry. I say that to everyone. Only line they taught us at guard school.",
+    "Keep your wits about you. Something's been creeping round the East Road at night.",
+    "Fall back! FALL BACK! ...To where? I don't know! Nobody tells me anything!",
+    "Still standing. Barely. My knee's gone and so is the village."
+   ],
+   "options": [
+    ["Can I take the East Road?", "g_road"],
+    ["Ever feel like a background character?", "sim"],
+    ["What happened to your knee?", "g_knee"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "g_road": {
+   "text": "The road's open, technically. Nobody's closed it. Nobody's come back down it lately either, which is the more interesting part.",
+   "options": [
+    ["What's out there?", "g_out"],
+    ["Why don't you go look?", "g_knee"]
+   ]
+  },
+  "g_knee": {
+   "text": "I used to be an adventurer like you. Then I took an arrow to the knee. Now I stand by signposts and say 'halt'.",
+   "options": [
+    ["Who shot you?", "g_who"],
+    ["You could still fight.", "g_fight"]
+   ]
+  },
+  "g_who": {
+   "text": "Me. Practicing. I've never told anyone that. Don't tell anyone that.",
+   "options": [
+    ["Secret's safe. What's on the road?", "g_out"]
+   ]
+  },
+  "g_fight": {
+   "text": "On this knee? I'd last as long as a cartwheel in a bog. No, fighting's for younger knees.",
+   "options": [
+    ["What's on the road, then?", "g_out"]
+   ]
+  },
+  "g_out": {
+   "text": "Night patrol saw purple lights out past Gallowport. And small grey things carrying sacks east toward the marsh, like ants with a grudge.",
+   "options": [
+    ["Where are they taking it?", "g_marsh"],
+    ["Ants I can handle.", "g_big"]
+   ]
+  },
+  "g_big": {
+   "text": "The little ones, sure. Thump one and it drops its sack. But my cousin saw a big one. Horns, armor, an axe. Didn't drop anything. Didn't need to.",
+   "options": [
+    ["Where are they taking it all?", "g_marsh"]
+   ]
+  },
+  "g_marsh": {
+   "text": "Somewhere past Gallowport. The fishermen talk about a hole in the air out in the marsh. Glowing. If I were braver, or had more knees, I'd look.",
+   "options": [
+    ["I'll look.", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Then here's my advice, free: get a weapon from Bram, follow the East Road to Gallowport and ask the harbor folk about that hole. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "sim": {
+   "text": "Background? I walk between the same two fence posts forty times an hour. I'm not even the background. I'm the trim.",
+   "options": [
+    ["You're more than the trim.", "s_more"],
+    ["Have you tried walking further?", "s_further"]
+   ]
+  },
+  "s_further": {
+   "text": "Once. Got three posts along and a voice in my head said 'Turn back. You are leaving the area.' Then I was here again. Patrolling.",
+   "options": [
+    ["Whose voice?", "s_voice"]
+   ]
+  },
+  "s_more": {
+   "text": "Kind of you. But look at me. No family, no past, one line about criminals. Someone made me in a hurry.",
+   "options": [
+    ["Maybe you've forgotten your past.", "s_voice"]
+   ]
+  },
+  "s_voice": {
+   "text": "Sometimes I dream of a life before this. A grey city. A long hall of desks. Then a great iron cart, horn blaring, and then... Barleyford.",
+   "options": [
+    ["You were reborn here?", "s_reborn"],
+    ["Sounds like a nightmare.", "s_reborn"]
+   ]
+  },
+  "s_reborn": {
+   "text": "Reborn in a world of swords and magic! As a guard. With a bad knee. In the tales the fellow always gets a cheat skill. I shout 'Status open!' Nothing.",
+   "options": [
+    ["Try it now.", "s_status"],
+    ["Maybe your skill is patience.", "s_patience"]
+   ]
+  },
+  "s_status": {
+   "text": "STATUS OPEN! ...Nothing. Wait. Did you see that? A little box, just for a second? Level 3. Knees: 1. ...Never mind."
+  },
+  "s_patience": {
+   "text": "Patience. Standing by a signpost forever without complaint. ...Oh gods. That IS my cheat skill, isn't it."
+  }
+ }
+}

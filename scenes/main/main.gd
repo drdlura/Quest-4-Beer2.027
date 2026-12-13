@@ -121,7 +121,9 @@ func _pause(on: bool) -> void:
 
 
 func _pause_text() -> String:
-	return "PAUSED\n\n%s\n\n[Esc] Resume   [S] Save   [L] Load   [Q] Quit" % objective()
+	var items := GameState.carried_items()
+	var carrying := ("Carrying: %s\n\n" % ", ".join(items)) if items else ""
+	return "PAUSED\n\n%s\n\n%s[Esc] Resume   [S] Save   [L] Load   [Q] Quit" % [objective(), carrying]
 
 
 ## The current main-quest goal, from story flags.
