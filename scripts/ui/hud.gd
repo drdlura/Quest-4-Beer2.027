@@ -1,9 +1,12 @@
 extends Control
 ## Health and stamina bars plus a hint for whatever the player can use.
 ## There is deliberately no clock: the time of day shows only through lighting.
+## Fatigue is hidden too. Colors and frames come from UiSkin.
 
 var player: Player
 var _hint: Label
+var _hp_trail := 1.0
+var _st_trail := 1.0
 
 
 func _ready() -> void:
@@ -13,12 +16,13 @@ func _ready() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.position = Vector2(0, 252)
 	_hint.size = Vector2(480, 14)
+	_hint.add_theme_color_override("font_color", UiSkin.TEXT)
 	_hint.add_theme_constant_override("outline_size", 4)
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	add_child(_hint)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if player == null or not player.is_inside_tree():
 		return
 	var target := player.nearest_interactable() if not (player.dead or get_tree().paused) else null
@@ -28,17 +32,47 @@ func _process(_delta: float) -> void:
 		_hint.text = "[E] Talk to %s" % target.display_name
 	else:
 		_hint.text = "[E] %s" % target.hint()
+	# The amber trail behind each bar shows what was just lost, then drains away.
+	_hp_trail = _follow(_hp_trail, player.hp / player.max_hp, delta)
+	_st_trail = _follow(_st_trail, player.stamina / player.max_stamina, delta)
 	queue_redraw()
+
+
+func _follow(trail: float, value: float, delta: float) -> float:
+	return value if value >= trail else move_toward(trail, value, delta * 0.5)
 
 
 func _draw() -> void:
 	if player == null:
 		return
-	_bar(Vector2(6, 6), 70, 5, player.hp / player.max_hp, Color("b83a3a"))
-	_bar(Vector2(6, 13), 70, 4, player.stamina / player.max_stamina, Color("6aa84a"))
+	var hp_ratio := player.hp / player.max_hp
+	var hp_color := UiSkin.BLOOD
+	if hp_ratio < 0.25:  # low health throbs
+		hp_color = hp_color.lightened(0.25 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 120.0)))
+	_heart(Vector2(5, 5))
+	UiSkin.draw_bar(self, Rect2(16, 6, 72, 5), hp_ratio, _hp_trail, hp_color)
+	_boot(Vector2(6, 15))
+	UiSkin.draw_bar(self, Rect2(16, 16, 56, 3), player.stamina / player.max_stamina, _st_trail, UiSkin.STAMINA)
 
 
-func _bar(pos: Vector2, width: float, height: float, ratio: float, color: Color) -> void:
-	draw_rect(Rect2(pos - Vector2.ONE, Vector2(width + 2, height + 2)), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(pos, Vector2(width * clampf(ratio, 0.0, 1.0), height)), color)
-	draw_rect(Rect2(pos, Vector2(width * clampf(ratio, 0.0, 1.0), 1)), color.lightened(0.3))
+## 8x7 pixel heart.
+func _heart(at: Vector2) -> void:
+	var rows := ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]
+	_pixels(at, rows, UiSkin.BLOOD, UiSkin.FRAME_DARK)
+
+
+## 7x6 pixel boot for stamina.
+func _boot(at: Vector2) -> void:
+	var rows := ["01110", "01110", "01110", "011111", "111111"]
+	_pixels(at, rows, UiSkin.STAMINA, UiSkin.FRAME_DARK)
+
+
+func _pixels(at: Vector2, rows: Array, color: Color, outline: Color) -> void:
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "1":
+				draw_rect(Rect2(at + Vector2(x, y) + Vector2(1, 1), Vector2.ONE), outline)
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "1":
+				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), color if y > 0 else color.lightened(0.3))

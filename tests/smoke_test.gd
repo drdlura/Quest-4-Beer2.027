@@ -171,6 +171,16 @@ func _run() -> void:
 	_check(bram.nodes.b_sword.options[0].get("set") == "has_masters_sword", "smith lends the sword")
 	gs.set_flag("has_masters_sword")
 	_check(gs.carried_items() == ["My master's sword"], "sword shows as carried")
+	var was_paused := get_tree().paused
+	main._state = "play"
+	get_tree().paused = false
+	main._open_inventory()
+	var inv: Control = main._inventory
+	_check(inv.is_open() and get_tree().paused, "the inventory opens and pauses the game")
+	_check(inv._desc.text.contains("Well, that's what it says on the tag"), "the inventory shows the sword's tag text")
+	inv.close()
+	_check(main._state == "play" and not get_tree().paused, "closing the inventory resumes play")
+	get_tree().paused = was_paused
 
 	# Save and load round trip.
 	main._save()
