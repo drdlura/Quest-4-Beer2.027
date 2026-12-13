@@ -25,10 +25,11 @@ var _tint: CanvasModulate
 var _camera: Camera2D
 var _hud: Control
 var _dialogue: Control
+var _inventory: Control
 var _fade: ColorRect
 var _screen: Label  # title, pause and day cards
 var _busy := false  # true during fades
-var _state := "title"  # "title", "play", "paused", "ending"
+var _state := "title"  # "title", "play", "inventory", "paused", "ending"
 var _pending_ending := ""  # decided when the devil's talk closes
 var _deal_after_win := false
 var _last_day := 0
@@ -74,6 +75,11 @@ func _ready() -> void:
 	_screen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_screen.add_theme_constant_override("line_spacing", 2)
 	root.add_child(_screen)
+	_inventory = preload("res://scripts/ui/inventory_screen.gd").new()
+	_inventory.player = player
+	_inventory.main = self
+	_inventory.closed.connect(_close_inventory)
+	root.add_child(_inventory)
 
 	GameState.day_started.connect(_on_day_started)
 	Horde.sealed.connect(func(): _end_game.call_deferred("sealed"))
@@ -95,7 +101,7 @@ func _show_title() -> void:
 	var text := "QUEST FOR BEER 2.027\n\n[Enter] New game"
 	if SaveManager.has_save():
 		text += "\n[C] Continue"
-	text += "\n\n\nMove: WASD / arrows    Run: Shift    Punch: J    Dodge: K\nUse / talk: E or Space    Pause: Esc"
+	text += "\n\n\nMove: WASD / arrows    Run: Shift    Punch: J    Dodge: K\nUse / talk: E or Space    Inventory: I / Tab    Pause: Esc"
 	_screen.text = text
 
 
@@ -116,6 +122,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		"play":
 			if event.is_action("pause") and not _dialogue.is_open():
 				_pause(true)
+			elif event.is_action("inventory") and not _dialogue.is_open() and not player.dead:
+				_open_inventory()
 		"paused":
 			if event.is_action("pause"):
 				_pause(false)
@@ -127,6 +135,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				_start(true)
 			elif event.keycode == KEY_Q:
 				get_tree().quit()
+
+
+func _open_inventory() -> void:
+	_state = "inventory"
+	get_tree().paused = true
+	get_viewport().set_input_as_handled()
+	_inventory.open()
+
+
+func _close_inventory() -> void:
+	if _state == "inventory":
+		_state = "play"
+		get_tree().paused = false
 
 
 func _pause(on: bool) -> void:

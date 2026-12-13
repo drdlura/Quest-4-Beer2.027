@@ -47,16 +47,12 @@ func _ready() -> void:
 	var panel := Panel.new()
 	panel.position = Vector2(8, 146)
 	panel.size = Vector2(464, 120)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.06, 0.08, 0.94)
-	style.border_color = Color("8a7a5a")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(2)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiSkin.panel_style())
+	panel.draw.connect(func(): UiSkin.draw_corners(panel, Rect2(Vector2.ZERO, panel.size)))
 	add_child(panel)
 	_name = Label.new()
 	_name.position = Vector2(8, 3)
-	_name.add_theme_color_override("font_color", Color("e0c070"))
+	_name.add_theme_color_override("font_color", UiSkin.TITLE)
 	panel.add_child(_name)
 	_text = Label.new()
 	_text.position = Vector2(8, 16)
@@ -192,7 +188,7 @@ func _refresh_options() -> void:
 	for i in _options.size():
 		var label := Label.new()
 		label.text = ("> " if i == _selected else "   ") + _options[i].text
-		label.add_theme_color_override("font_color", Color("f0e0b0") if i == _selected else Color("9a9080"))
+		label.add_theme_color_override("font_color", UiSkin.SELECTED if i == _selected else UiSkin.MUTED)
 		_option_box.add_child(label)
 
 
