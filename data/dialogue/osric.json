@@ -66,7 +66,7 @@
    ]
   },
   "advice": {
-   "text": "Get something sharper than your fists from Bram at the smithy, then take the East Road to Gallowport and ask about the demons. Will you go?",
+   "text": "Talk to Bram at the smithy first. Those things took his iron too, and he knows that road. Then take the East Road to Gallowport. Will you go?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
