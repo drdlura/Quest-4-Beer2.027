@@ -62,7 +62,7 @@
    ]
   },
   "advice": {
-   "text": "Then here's my advice, free: get a weapon from Bram, follow the East Road to Gallowport and ask the harbor folk about that hole. Will you?",
+   "text": "Then here's my advice, free: stop by the smithy first. Bram's iron went missing on that road, and he's been muttering about it. Then on to Gallowport. Will you?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
