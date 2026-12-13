@@ -14,12 +14,6 @@
     ["Do you ever feel like someone's... steering you?", "sim"],
     ["How's the stew?", "stew"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "Back again? Still no beer. I checked the drip tray. Twice.",
-    "You again. I told you the east was trouble. Nobody listens to the man on the stool.",
-    "Shut the... oh, it's you again. Sit. Sitting's safe.",
-    "Still here. Me and the stool."
    ]
   },
   "told_you": {
@@ -40,8 +34,7 @@
    "options": [
     ["Who would know more?", "r_who"],
     ["You're still drunk.", "r_thirst"]
-   ],
-   "recap": "Same as I said: Osric's off fetching more, he'll come back empty, and Hilda knows the when of it. Mark me."
+   ]
   },
   "r_who": {
    "text": "Hilda. Behind the bar, glaring. She knows where every barrel comes from, and when the next one's due.",
@@ -102,8 +95,7 @@
    "options": [
     ["Who do you think is steering?", "s_who"],
     ["Maybe you're just old.", "s_old"]
-   ],
-   "recap": "I told you already. Same stool, same words, every morning. Still haven't decided any of it."
+   ]
   },
   "s_who": {
    "text": "Someone with very few ideas for an old man. I get one stool, one rumor and one stew joke. A man is more than his stew joke!",

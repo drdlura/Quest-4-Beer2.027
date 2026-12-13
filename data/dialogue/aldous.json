@@ -14,12 +14,6 @@
     ["Ever feel like a background character?", "sim"],
     ["What happened to your knee?", "g_knee"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "Halt! ...You again. Still you. Carry on.",
-    "You again. Wits about you.",
-    "Still alive? Good. Me too, mostly.",
-    "Still standing."
    ]
   },
   "g_road": {
@@ -27,7 +21,6 @@
     "The road's open, technically. Osric took it at midnight with an empty wagon and a face like thunder. Said your name a lot.",
     "The road's open, technically. Nobody's closed it. Nobody who goes down it lately comes back happy, though."
    ],
-   "recap": "Lights in the mountains past Gallowport, a hole in the air, say the shepherds. See Bram first, then the road.",
    "options": [
     ["What's out there?", "g_out"],
     ["Why don't you go look?", "g_knee"]
@@ -83,8 +76,7 @@
    "options": [
     ["You're more than the trim.", "s_more"],
     ["Have you tried walking further?", "s_further"]
-   ],
-   "recap": "Two fence posts, forty times an hour. Nothing's changed. That's rather the point."
+   ]
   },
   "s_further": {
    "text": "Once. Got three posts along and a voice in my head said 'Turn back. You are leaving the area.' Then I was here again. Patrolling.",

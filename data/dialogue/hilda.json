@@ -7,10 +7,9 @@
    "options": [
     ["When's the beer coming back?", "ask_wendel"],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
-    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Something to drink? Anything?", "water", {"action": "drink", "repeat": true}],
     ["Goodbye.", "end"]
-   ],
-   "text_again": "Back again. Still out of beer. Still your fault."
+   ]
   },
   "ask_wendel": {
    "text": "Ask your drinking partner. Window table. He's been 'having visions' since he woke up, and I'm not hearing them twice.",
@@ -44,18 +43,16 @@
     ["When's the beer coming back?", "supply", {"set": "knows_distributor", "unless": "porter_back"}],
     ["When's the beer coming back?", "supply_back", {"set": "knows_distributor", "if": "porter_back"}],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
-    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Something to drink? Anything?", "water", {"action": "drink", "repeat": true}],
     ["Goodbye.", "end"]
-   ],
-   "text_again": "Go on, ask. I haven't got all day. Well. I have, but still."
+   ]
   },
   "wait": {
    "text": "Osric's not back yet. Midday, he said. Go and do something useful. Or something useless somewhere else.",
-   "text_again": "Still not back. Staring at me won't make him faster.",
    "options": [
     ["Tell me about Osric again.", "h_osric"],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
-    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Something to drink? Anything?", "water", {"action": "drink", "repeat": true}],
     ["Goodbye.", "end"]
    ]
   },
@@ -69,14 +66,8 @@
    "options": [
     ["What did Osric say?", "supply_back"],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
-    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Something to drink? Anything?", "water", {"action": "drink", "repeat": true}],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "Still here? Osric's yard. Southeast. Go.",
-    "Still here? The road won't clear itself.",
-    "Still here? Stay low and stay out of the cellar.",
-    "Still here. So am I."
    ]
   },
   "supply": {
@@ -84,12 +75,10 @@
    "options": [
     ["Why not go to the brewery yourself?", "h_brewery"],
     ["What's Osric like?", "h_osric"]
-   ],
-   "recap": "Osric's fetching more from Gallowport. Back around midday. Meet him at his yard, southeast of the square."
+   ]
   },
   "supply_back": {
    "text": "Osric Dray hauls it from Gallowport. He went out at midnight for more, thanks to you two, and came back white as milk with an empty wagon. Ask him why. I did. He swore at me.",
-   "recap": "Osric's back with an empty wagon. Go ask him why.",
    "options": [
     ["Where do I find him?", "advice_back"]
    ]
@@ -160,8 +149,7 @@
    "options": [
     ["What happens if you stop wiping?", "s_stop"],
     ["Maybe it's just habit.", "s_habit"]
-   ],
-   "recap": "We've been over it. Same spot, same rag, every day. I'm still wiping."
+   ]
   },
   "s_stop": {
    "text": "I tried once. The whole tavern froze. Wendel mid-word, the fire mid-flicker. Then I was wiping again, like nothing happened.",

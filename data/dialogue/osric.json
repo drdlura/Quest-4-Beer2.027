@@ -9,8 +9,7 @@
     ["Do your mules ever seem... scripted to you?", "sim"],
     ["Nice wagon.", "wagon"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": "Still breathing. Still not going back out there."
+   ]
   },
   "again": {
    "text_by_day": [
@@ -24,12 +23,6 @@
     ["Do your mules ever seem... scripted to you?", "sim"],
     ["Nice wagon.", "wagon"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "You again. Still here, still not driving.",
-    "Still here. The mules voted. We stay.",
-    "Yard's barred. Talk fast.",
-    "Still with the mules."
    ]
   },
   "refuse": {
@@ -37,8 +30,7 @@
    "options": [
     ["Demons aren't real.", "o_real"],
     ["Somebody has to do it.", "o_somebody"]
-   ],
-   "recap": "Short version: demons in the forest took my barrels. Gallowport's hiding. The mountains glow. I'm not going back. The long version has more screaming."
+   ]
   },
   "o_real": {
    "text": "Tell that to my wagon. One walked right up, took a barrel, said 'sorry' and walked off. SAID SORRY. That's worse!",
@@ -99,8 +91,7 @@
    "options": [
     ["What do the mules think?", "s_mules"],
     ["Have you ever tried leaving?", "s_leave"]
-   ],
-   "recap": "Same yard, same mules, same loop. You've heard it. So have they."
+   ]
   },
   "s_mules": {
    "text": "I asked Bess to pull left once. She looked right at me and said, plain as day, 'I'm afraid I can't do that, Osric.' Then she ate a hat.",

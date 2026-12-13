@@ -14,12 +14,6 @@
     ["Do the fish ever seem... fake to you?", "sim"],
     ["Why the crate?", "d_crate"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "Shh! ...Oh, you again. Get in, there's room in the crate.",
-    "You again. Still crate-watching.",
-    "You again! Half the warehouse is gone!",
-    "You again. Still here. Still in the crate."
    ]
   },
   "d_who": {
@@ -27,8 +21,7 @@
    "options": [
     ["A devil with a clipboard?", "d_clip"],
     ["Where do the sacks go?", "d_sacks"]
-   ],
-   "recap": "Gorvax. End of the docks. Clipboard. When he charges, he can't turn. Hit him after."
+   ]
   },
   "d_clip": {
    "text": "He's management. Shouts 'Get over here!' and the little ones scurry. Saw him charge clean through a stack of barrels once.",
@@ -110,8 +103,7 @@
    "options": [
     ["Maybe it's a different fish.", "s_diff"],
     ["Why Douglas?", "s_douglas"]
-   ],
-   "recap": "Douglas came back again this morning. Same fish. Forty-two. Towel. You know the rest."
+   ]
   },
   "s_douglas": {
    "text": "After the old sailors' farewell: 'So long, and thanks for all the fish.' Nobody knows where it comes from. Nobody knows where anything here comes from.",

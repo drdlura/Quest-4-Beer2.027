@@ -1,10 +1,15 @@
 extends Control
 ## Health and stamina bars plus a hint for whatever the player can use.
-## There is deliberately no clock: the time of day shows only through lighting.
-## Fatigue is hidden too. Colors and frames come from UiSkin.
+## In the finished game the time of day shows only through lighting. For playtesting,
+## a debug clock (day and in-game time) sits in the top-right corner: F3 toggles it,
+## and SHOW_CLOCK sets whether it starts on. Fatigue is hidden. Colors come from UiSkin.
+
+## Turn off for release builds.
+const SHOW_CLOCK := true
 
 var player: Player
 var _hint: Label
+var _clock: Label
 var _hp_trail := 1.0
 var _st_trail := 1.0
 
@@ -20,11 +25,35 @@ func _ready() -> void:
 	_hint.add_theme_constant_override("outline_size", 4)
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	add_child(_hint)
+	_clock = Label.new()
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_clock.position = Vector2(300, 3)
+	_clock.size = Vector2(176, 12)
+	_clock.add_theme_font_size_override("font_size", 8)
+	_clock.add_theme_color_override("font_color", UiSkin.TEXT)
+	_clock.add_theme_constant_override("outline_size", 3)
+	_clock.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_clock.visible = SHOW_CLOCK
+	add_child(_clock)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.pressed and not event.echo and event.keycode == KEY_F3:
+		_clock.visible = not _clock.visible
+
+
+## "Day 1  09:41  Morning"
+static func clock_text() -> String:
+	var h := GameState.clock_hour()
+	var phase: String = ["Morning", "Day", "Evening", "Night"][GameState.phase()]
+	return "Day %d  %02d:%02d  %s" % [GameState.day, int(h), int(fmod(h, 1.0) * 60.0), phase]
 
 
 func _process(delta: float) -> void:
 	if player == null or not player.is_inside_tree():
 		return
+	if _clock.visible:
+		_clock.text = clock_text()
 	var target := player.nearest_interactable() if not (player.dead or get_tree().paused) else null
 	if target == null:
 		_hint.text = ""
