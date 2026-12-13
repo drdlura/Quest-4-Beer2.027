@@ -16,10 +16,15 @@ const STOCKPILE := Vector2(560, 392)
 const FIRE_SPOTS := [Vector2(128, 172), Vector2(300, 345), Vector2(710, 352), Vector2(508, 532), Vector2(904, 172)]
 const TAVERN := "res://assets/world/tavern.png"
 const COTTAGE := "res://assets/world/cottage.png"
+## Osric's spot outside his yard once he is back from Gallowport.
+const OSRIC_HOME := Vector2(560, 425)
+
+var _town := Vector2.ZERO  # Barleyford's offset in the overworld
 
 
 func build() -> void:
 	level_id = "village"
+	_town = origin
 	size = SIZE
 	outdoor = true
 	spawns = {
@@ -45,6 +50,11 @@ func build() -> void:
 	art_building(COTTAGE, Vector2(871, 495), 76)  # shed
 	block(Rect2(357, 360, 20, 12), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, "invisible")  # well
 
+	if GameState.has_flag("porter_back"):
+		_wagon()
+	else:
+		GameState.porter_returned.connect(_porter_arrives)
+
 	# The stream: solid except at the two bridges.
 	for r in [Rect2(793, 0, 28, 176), Rect2(793, 223, 28, 126), Rect2(793, 396, 28, 171)]:
 		wall(r)
@@ -68,8 +78,8 @@ func build() -> void:
 	npc({"id": "bram", "display_name": "Bram the Smith", "dialogue_id": "bram", "position": Vector2(760, 356),
 		"temper": "fight", "damage": 9.0, "max_hp": 60.0, "body_color": Color("4a4a4a"),
 		"angry_lines": ["Wrong smith to punch, friend.", "Come here!"]})
-	npc({"id": "osric", "display_name": "Osric Dray", "dialogue_id": "osric", "position": Vector2(560, 425),
-		"temper": "flee", "body_color": Color("2e4a3a"), "flee_lines": ["Not the face!", "I bruise like fruit!"]})
+	if GameState.has_flag("porter_back"):
+		_osric(OSRIC_HOME)
 	npc({"id": "aldous", "display_name": "Corporal Aldous", "dialogue_id": "aldous", "position": Vector2(970, 382),
 		"temper": "fight", "damage": 8.0, "body_color": Color("5a5a6a"),
 		"angry_lines": ["Stop right there, criminal scum!", "You've violated the law!"]})
@@ -81,3 +91,27 @@ func build() -> void:
 		npc({"id": "rat_%d" % i, "kind": Npc.Kind.MOB, "look": "rat", "position": Vector2(240 + i * 40, 80 + i * 25),
 			"max_hp": 20.0, "damage": 4.0, "speed": 22.0, "chase_speed": 66.0, "wander_radius": 30.0,
 			"body_size": Vector2(9, 5), "body_color": Color("5a4a3e"), "head_color": Color("7a6656")})
+
+
+# --- The porter -------------------------------------------------------------------
+## Osric starts the game away on an extra run to Gallowport (the hero and Wendel
+## drank the Tankard dry) and comes back at midday, empty-handed and rattled.
+
+func _osric(pos: Vector2) -> Npc:
+	return npc({"id": "osric", "display_name": "Osric Dray", "dialogue_id": "osric", "position": pos,
+		"temper": "flee", "body_color": Color("2e4a3a"), "flee_lines": ["Not the face!", "I bruise like fruit!"]})
+
+
+func _wagon() -> void:
+	block(Rect2(580, 538, 44, 16), Color("5a3c22"), Color("7a5432"), 8)
+
+
+## Runs while this area is loaded: he hurries in off the East Road and home to his yard.
+func _porter_arrives() -> void:
+	var saved := origin
+	origin = _town
+	_wagon()
+	var osric := _osric(Vector2(995, EAST_ROAD_Y))
+	osric.path = [Vector2(OSRIC_HOME.x, EAST_ROAD_Y) + _town, OSRIC_HOME + _town]
+	origin = saved
+	osric.say("Make way! MAKE WAY!", 3.0)

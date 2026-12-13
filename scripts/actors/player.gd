@@ -30,6 +30,14 @@ const REGEN_DELAY := 0.6  # pause after spending stamina before regen starts
 const FATIGUE_FULL := 2000.0
 const FATIGUE_MAX_MULT := 10.0
 
+## Base stats. Demon soul points (hidden, GameState.soul_points) add to both.
+const BASE_HP := 100.0
+const BASE_STAMINA := 100.0
+const HP_PER_SOUL := 2.0
+const STAMINA_PER_SOUL := 1.0
+const SOUL_HP_CAP := 100.0       # at most double health
+const SOUL_STAMINA_CAP := 60.0
+
 var max_stamina := 100.0
 var stamina := 100.0
 ## Hidden. Total (multiplied) stamina spent since the last sleep.
@@ -57,6 +65,20 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	add_to_group("player")
+	GameState.souls_changed.connect(apply_souls)
+	apply_souls(GameState.soul_points)
+
+
+## Recomputes max health and stamina from soul points. Gains also top up the
+## current values by the same amount, so a kill mid-fight is felt at once.
+func apply_souls(points: int) -> void:
+	var new_hp := BASE_HP + minf(points * HP_PER_SOUL, SOUL_HP_CAP)
+	var new_st := BASE_STAMINA + minf(points * STAMINA_PER_SOUL, SOUL_STAMINA_CAP)
+	hp = clampf(hp + maxf(new_hp - max_hp, 0.0), 0.0, new_hp)
+	stamina = clampf(stamina + maxf(new_st - max_stamina, 0.0), 0.0, new_st)
+	max_hp = new_hp
+	max_stamina = new_st
+	stats_changed.emit()
 
 
 func fatigue_multiplier() -> float:

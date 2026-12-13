@@ -82,6 +82,7 @@ func _ready() -> void:
 	root.add_child(_inventory)
 
 	GameState.day_started.connect(_on_day_started)
+	GameState.porter_returned.connect(_on_porter_returned)
 	Horde.sealed.connect(func(): _end_game.call_deferred("sealed"))
 	_show_title()
 
@@ -166,14 +167,16 @@ func _pause_text() -> String:
 ## The current main-quest goal, from story flags.
 func objective() -> String:
 	if GameState.has_flag("lesser_devil_defeated"):
-		return "Gorvax spilled it: the Baron runs the raids from a portal in the marsh, south of the crossroads. End it."
+		return "Gorvax spilled it: the Baron runs the raids from a portal in the mountains north of Gallowport. End it."
 	if GameState.has_flag("met_distributor"):
 		return "Osric won't drive the East Road until it's safe. Follow the road east toward Gallowport and find out who is behind the raids."
+	if GameState.has_flag("porter_back"):
+		return "Osric is back from Gallowport, and in a state. Find him in his yard, southeast of the square."
 	if GameState.has_flag("knows_distributor"):
-		return "Find Osric Dray, the distributor. His yard is southeast of the square."
+		return "Osric Dray went to Gallowport for more beer. He should be back around midday, at his yard southeast of the square."
 	if GameState.has_flag("heard_rumor"):
-		return "Ask Hilda the barkeep where the beer comes from."
-	return "The Empty Tankard is out of beer. Find out why."
+		return "Ask Hilda the barkeep when the beer is coming back."
+	return "You and Wendel drank the Empty Tankard dry. Find out when there will be more."
 
 
 func _start(continue_game: bool) -> void:
@@ -189,13 +192,16 @@ func _start(continue_game: bool) -> void:
 	player.hp = player.max_hp
 	player.stamina = player.max_stamina
 	player.fatigue = 0.0
-	_load_level(data.get("level", "village"), "start")
+	_load_level(data.get("level", "home"), "start" if data else "bed")  # a new game wakes in bed
 	if not saved_player.is_empty():
 		player.from_dict(saved_player)
 		_camera.reset_smoothing()
 	player.stats_changed.emit()
 	_last_day = GameState.day
-	_fade_to(0.0)
+	await _fade_to(0.0)
+	if saved_player.is_empty() and _state == "play":
+		_dialogue.message("You wake with a head like a kicked bucket. Last night comes back in pieces: Wendel, " +
+			"the Empty Tankard, every last barrel. Your journal may remember the rest. (Press I)")
 
 
 # --- Areas ----------------------------------------------------------------------
@@ -295,6 +301,13 @@ func _on_day_started(day: int) -> void:
 	_last_day = day
 	_screen.text = "DAY %d" % day
 	get_tree().create_timer(2.5).timeout.connect(func(): if _screen.text == "DAY %d" % day: _screen.text = "")
+
+
+## Osric is back. Outdoors in Barleyford he can be seen arriving; indoors, you hear it.
+func _on_porter_returned() -> void:
+	if _state == "play" and level and level.level_id in ["tavern", "home"]:
+		_dialogue.message("Outside, a wagon clatters into town far too fast. Someone is shouting at the mules. " +
+			"Sounds like Osric is back.")
 
 
 # --- Demons, devils and endings ------------------------------------------------------

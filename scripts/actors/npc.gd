@@ -19,6 +19,8 @@ var speed := 34.0
 var chase_speed := 58.0
 var damage := 6.0
 var wander_radius := 0.0
+## Waypoints to walk, in order (e.g. the porter coming home). The last one becomes home.
+var path: Array = []
 var hurt_lines: Array = ["Ow!", "Hey!"]
 var angry_lines: Array = ["You'll pay for that!"]
 var flee_lines: Array = ["Help!", "Guards!"]
@@ -149,6 +151,9 @@ func _chase(player: Player) -> void:
 
 
 func _wander(delta: float) -> void:
+	if not path.is_empty():
+		_walk_path()
+		return
 	if wander_radius <= 0.0:
 		return
 	_think -= delta
@@ -163,6 +168,16 @@ func _wander(delta: float) -> void:
 		facing = _snap_dir(to_target)
 		if get_slide_collision_count() > 0 and get_last_slide_collision().get_collider() is Actor:
 			_think = minf(_think, 0.3)  # someone is in the way: pick another spot soon
+
+
+func _walk_path() -> void:
+	var to_point: Vector2 = path[0] - position
+	if to_point.length() < 3.0:
+		_home = path.pop_front()
+		_target = _home
+		return
+	velocity = to_point.normalized() * chase_speed
+	facing = _snap_dir(to_point)
 
 
 func _draw() -> void:

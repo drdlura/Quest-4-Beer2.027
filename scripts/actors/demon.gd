@@ -135,6 +135,8 @@ func _on_hit(from: Node2D) -> void:
 
 
 func _on_died() -> void:
+	if not GameState.killed_demons.has(id):  # a beaten major already paid out
+		GameState.add_souls("major" if major else "lesser")
 	GameState.killed_demons[id] = true
 	GameState.add_threat(-2)
 	if rec.get("carrying", false):
@@ -163,6 +165,8 @@ func _engage() -> void:
 
 
 func _defeat_major() -> void:
+	if not GameState.killed_demons.has(id):
+		GameState.add_souls("major")
 	GameState.killed_demons[id] = true
 	GameState.add_threat(-3)
 	_fight = ""
