@@ -1,0 +1,88 @@
+extends Node
+## Global game state: the 4-day clock, demon threat, and story flags.
+## Autoloaded as `GameState`. Everything here is saved by SaveManager.
+
+signal time_changed(day: int, hour: float)
+signal day_started(day: int)
+signal threat_changed(level: int)
+
+const FINAL_DAY := 4
+const REAL_SECONDS_PER_DAY := 30.0 * 60.0  # one in-game day = 30 real minutes
+const DAY_START_HOUR := 6.0                # days run 06:00 -> 06:00 next day
+const HOURS_PER_DAY := 24.0
+
+## Town state per day (see docs/DESIGN.md, "Day and demon progression").
+enum TownState { NORMAL, ALARMED, OVERRUN, DESTROYED }
+
+var day := 1
+var hour := DAY_START_HOUR
+var clock_running := true
+## 0..100. Rises with time and portal activity, falls when the player
+## kills demons or completes main quest steps. Crossing a threshold
+## advances the town state even if the clock has not.
+var threat := 0
+## Story flags, e.g. flags["talked_to_barkeep"] = true.
+var flags: Dictionary = {}
+## Ids of persistent demons the player has killed, so they stay dead.
+var killed_demons: Dictionary = {}
+
+
+func _process(delta: float) -> void:
+	if not clock_running:
+		return
+	hour += delta * HOURS_PER_DAY / REAL_SECONDS_PER_DAY
+	if hour >= DAY_START_HOUR + HOURS_PER_DAY:
+		advance_day()
+	time_changed.emit(day, fmod(hour, HOURS_PER_DAY))
+
+
+func advance_day() -> void:
+	if day >= FINAL_DAY:
+		hour = DAY_START_HOUR + HOURS_PER_DAY - 0.01
+		clock_running = false  # day 4 never ends on its own; the ending triggers instead
+		return
+	day += 1
+	hour = DAY_START_HOUR
+	day_started.emit(day)
+
+
+func town_state() -> TownState:
+	# The later of clock day and threat level wins.
+	var from_threat := TownState.NORMAL
+	if threat >= 90:
+		from_threat = TownState.DESTROYED
+	elif threat >= 60:
+		from_threat = TownState.OVERRUN
+	elif threat >= 30:
+		from_threat = TownState.ALARMED
+	return maxi(day - 1, from_threat) as TownState
+
+
+func add_threat(amount: int) -> void:
+	threat = clampi(threat + amount, 0, 100)
+	threat_changed.emit(threat)
+
+
+func set_flag(flag: String, value: Variant = true) -> void:
+	flags[flag] = value
+
+
+func has_flag(flag: String) -> bool:
+	return flags.get(flag, false)
+
+
+func to_dict() -> Dictionary:
+	return {
+		"day": day, "hour": hour, "threat": threat,
+		"flags": flags, "killed_demons": killed_demons,
+	}
+
+
+func from_dict(data: Dictionary) -> void:
+	day = int(data.get("day", 1))
+	hour = float(data.get("hour", DAY_START_HOUR))
+	threat = int(data.get("threat", 0))
+	flags = data.get("flags", {})
+	killed_demons = data.get("killed_demons", {})
+	clock_running = true
+	day_started.emit(day)
