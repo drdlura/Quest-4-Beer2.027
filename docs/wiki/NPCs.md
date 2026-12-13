@@ -19,13 +19,12 @@ Every NPC has a main-quest option first and a "simulation" option second (see `d
 
 All three are built in `overworld.gd` `_build_gallowport()`.
 
-| Name | Dialogue | Role | Temper / stats | Art |
-|---|---|---|---|---|
-| Tam the Dockhand | `gallow_dockhand.json` | Witness at the docks; Gorvax news. | flee | placeholder |
-| Widow Kettle | `gallow_widow.json` | Frightened local. | flee | placeholder |
-| Sergeant Brask (guard) | `gallow_guard.json` | The one guard still outside. | fight, 50 HP, 8 dmg | placeholder |
+| Name | Dialogue | Where | Role | Temper / stats | Art |
+|---|---|---|---|---|---|
+| Tam the Dockhand | `gallow_dockhand.json` | Quay, west end (3150, 1730) | Witness at the docks; Gorvax news. | flee | placeholder |
+| Widow Kettle | `gallow_widow.json` | High street (3500, 1214) | Frightened local. | flee | placeholder |
+| Sergeant Brask (guard) | `gallow_guard.json` | Outside the guard post (3080, 1192) | The one guard still outside. | fight, 50 HP, 8 dmg | placeholder |
 
-> **Known issue:** their positions, (4250,660), (3520,340) and (3240,290), are far north of Gallowport (town is x 2800-4000, y 1040-1760). Two of them land inside mountain rects. They probably need moving into town.
 
 ## Shared
 

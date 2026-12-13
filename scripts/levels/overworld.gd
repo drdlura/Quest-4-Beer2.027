@@ -167,12 +167,13 @@ func _build_gallowport(town: int) -> void:
 	if town >= GameState.TownState.ALARMED:
 		for p in [Vector2(2900, 1180), Vector2(3200, 1250), Vector2(3540, 1180), Vector2(3250, 1560)]:
 			_prop("fire", p)
-	# A few frightened locals.
-	npc({"id": "gallow_dockhand", "dialogue_id": "gallow_dockhand", "display_name": "Dockhand", "position": Vector2(4250, 660),
+	# A few frightened locals: the dockhand on the quay, the widow on the high street,
+	# the guard outside the guard post.
+	npc({"id": "gallow_dockhand", "dialogue_id": "gallow_dockhand", "display_name": "Dockhand", "position": Vector2(3150, 1730),
 		"temper": "flee", "wander_radius": 40.0, "body_color": Color("3a4a5a")})
-	npc({"id": "gallow_widow", "dialogue_id": "gallow_widow", "display_name": "Widow Kettle", "position": Vector2(3520, 340),
+	npc({"id": "gallow_widow", "dialogue_id": "gallow_widow", "display_name": "Widow Kettle", "position": Vector2(3500, 1214),
 		"temper": "flee", "wander_radius": 30.0, "body_color": Color("4a3a4a")})
-	npc({"id": "gallow_guard", "dialogue_id": "gallow_guard", "display_name": "Gallowport guard", "position": Vector2(3240, 290),
+	npc({"id": "gallow_guard", "dialogue_id": "gallow_guard", "display_name": "Gallowport guard", "position": Vector2(3080, 1192),
 		"temper": "fight", "damage": 8.0, "max_hp": 50.0, "body_color": Color("5a5a62")})
 	if not GameState.has_flag("lesser_devil_defeated"):
 		var gorvax := Devil.new().setup(false)
