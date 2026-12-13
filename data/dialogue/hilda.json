@@ -1,0 +1,142 @@
+{
+ "name": "Hilda the Barkeep",
+ "start": [
+  {
+   "if": "knows_distributor",
+   "goto": "again"
+  },
+  {
+   "if": "heard_rumor",
+   "goto": "hello_rumor"
+  },
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "If you're here for beer, we're out. If you're here to ask ABOUT the beer, Wendel's been moaning about it all morning.",
+   "options": [
+    {
+     "text": "Where's the beer?",
+     "goto": "ask_wendel"
+    },
+    {
+     "text": "Do you ever feel like you're stuck in a loop?",
+     "goto": "sim"
+    },
+    {
+     "text": "Something to drink? Anything?",
+     "goto": "water",
+     "action": "drink"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "ask_wendel": {
+   "text": "Ask Wendel. Table by the window. He's got a rumor, and I'm not hearing it twice.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "hello_rumor": {
+   "text": "Wendel's been talking, hasn't he. Go on then. Ask.",
+   "options": [
+    {
+     "text": "Where does your beer come from?",
+     "goto": "supply",
+     "set": "knows_distributor"
+    },
+    {
+     "text": "Do you ever feel like you're stuck in a loop?",
+     "goto": "sim"
+    },
+    {
+     "text": "Something to drink? Anything?",
+     "goto": "water",
+     "action": "drink"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "again": {
+   "text": "Talked to Osric yet? No? Then why are you still in my tavern not buying anything?",
+   "options": [
+    {
+     "text": "Where's Osric's yard again?",
+     "goto": "supply"
+    },
+    {
+     "text": "Do you ever feel like you're stuck in a loop?",
+     "goto": "sim"
+    },
+    {
+     "text": "Something to drink? Anything?",
+     "goto": "water",
+     "action": "drink"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "supply": {
+   "text": "The brewery up north brews it. Osric Dray hauls it, and his yard's southeast of the square. If the barrels aren't moving, that's on him. Go shake him. Gently. He bruises.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "water": {
+   "text": "Water. Lovingly drawn from the well. That'll be nothing, which is also what I've earned this week.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "sim": {
+   "text_by_day": [
+    "I wipe this same spot on the bar all day. It's been clean for years. I can't stop, and I don't remember deciding to start.",
+    "Everyone says the same thing when you walk in. I counted. I say 'If you're here for beer' forty times a day. I hate that line.",
+    "Folk are running past screaming and I'm still wiping the bar. If something's writing us, it thinks I'm a rag with arms.",
+    "Whoever's watching: I quit. Write me a different job. Write me a beach."
+   ],
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

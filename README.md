@@ -9,7 +9,15 @@ Built with **Godot 4 (standard GDScript, not .NET)**.
 2. In Godot, choose **Import** and pick `project.godot` in this folder.
 3. Press **F5**.
 
-Controls: WASD or arrow keys to move, E or Space to interact, J or Enter to attack, K or Shift to dodge, Esc to pause.
+Controls: WASD or arrow keys to move, hold Shift to run, J or Enter to punch, E or Space to talk or use things, Esc to pause (save, load, quit).
+
+## Test
+
+Headless smoke test (needs Godot 4.6 on your PATH; it overwrites save slot 0):
+
+```
+godot --headless --path . res://tests/smoke_test.tscn
+```
 
 ## Export builds
 

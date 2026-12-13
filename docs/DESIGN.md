@@ -1,7 +1,7 @@
 # Quest for Beer 2.027 — Design Doc
 
 A remake of Derek's RPG Maker game *Quest for Beer 1.0*, rebuilt in Godot 4.
-Status: **draft v0.1**. Names marked *(placeholder)* are easy to change.
+Status: **draft v0.2** (vertical slice). Names marked *(placeholder)* are easy to change.
 
 ## 1. Pitch
 
@@ -40,7 +40,7 @@ ending later, but that is a stretch goal and kept separate from the easter eggs.
 
 One continuous overworld. The only scene changes are into and out of buildings.
 Crossing the map end to end takes about 5–6 real minutes of walking, so one
-in-game day is enough to make the trip and do things along the way.
+in-game day (about 15 real minutes) is enough to make the trip and do things along the way.
 
 ```
  WEST                                                          EAST
@@ -63,7 +63,7 @@ in-game day is enough to make the trip and do things along the way.
 
 ## 4. Day and demon progression
 
-There are 4 days, each about 30 real minutes long (06:00 to 06:00). There is no hard
+There are 4 days, each about 15 real minutes long (06:00 to 06:00). There is no hard
 time limit. Instead the demons advance. The town state is the later of the clock day
 and the threat level (`GameState.town_state()`).
 
@@ -81,18 +81,52 @@ and the threat level (`GameState.town_state()`).
   `GameState.killed_demons`). New waves spawn from the portal at the start of each
   day and walk outward, so cleared areas only refill if the player lets them.
 - Each NPC has state per day (position, dialogue set, alive/fled), defined in data.
-- Sleeping at a bed skips to the next morning, which is a deliberate trade-off.
+- Sleeping at a bed takes 8 in-game hours, which is a deliberate trade-off.
+
+### Time of day (hidden clock)
+
+There is **no clock in the UI**. The time of day shows only through the world's
+brightness (and, later, what NPCs do). A day has four phases of 6 in-game hours each.
+The clock runs at a steady rate, so each phase is about 3¾ real minutes.
+
+| Phase | Hours | Look |
+|-------|-------|------|
+| Morning, early half | 06–09 | Dark blue-grey, but clearly visible without lights |
+| Morning, late half | 09–12 | Brightening |
+| Day | 12–18 | Full brightness |
+| Evening, golden half | 18–21 | Warm and golden |
+| Evening, dusk half | 21–24 | Purple dusk, dimming |
+| Night | 00–06 | Darkest, cold blue, still playable |
+
+Morning and Evening are split in halves so the change from dark to bright reads
+clearly. Each half holds a steady tint with a short crossfade (`scripts/systems/daylight.gd`).
+The player is expected to go to bed during the night (8 hours) and wake in the early
+morning, for example bed at 22:00 and up at 06:00. Interiors are lamp-lit and only dim a little at night.
 
 ## 5. Core mechanics
 
-**Movement.** 8-direction walking (WASD or arrows) plus a short dodge roll (Shift or K)
-with brief invincibility. Camera follows the player with limits per area.
+**Movement.** 8-direction walking (WASD or arrows) and running (hold Shift), which
+costs stamina. A dodge roll may come later. Camera follows the player with limits per area.
 
-**Combat.** Real-time melee, Zelda-like. The sword swing (J or Enter) has a short hitbox
-and knockback.
-- Player: health in hearts, a stamina bar for dodge and heavy attacks.
-- Healing: food and, of course, ale (ale heals but briefly wobbles your controls).
-- Gear: 3–4 weapon upgrades found or bought, one ranged option (holy water flasks).
+**Combat.** Real-time melee, Zelda-like, with knockback.
+- The hero starts with an **unarmed punch** (J or Enter) that does a base amount of damage.
+- **Anyone can be attacked**, and some objects (crates, barrels) break and may drop food.
+  Broken objects come back the next day.
+- **Human NPCs** are never hostile at first. When hit, each one either **runs away** or
+  **turns aggressive**, depending on the character. Townsfolk forgive you the next day.
+- **Low-level mobs** (rats, later wolves) start passive and only fight back once attacked.
+  **Higher-level mobs** (demons) are aggressive from the start.
+- Getting knocked out is not game over: you black out, lose 8 hours and wake up at home
+  with low health.
+- Gear: 3–4 weapon upgrades found or bought later, one ranged option (holy water flasks).
+
+**Survival stats.**
+- **Health** and **stamina** are shown as bars. **Fatigue** is hidden.
+- Stamina is spent by running and attacking. It regenerates slowly while walking,
+  moderately while standing still, and very fast while eating or drinking.
+- Fatigue builds with the total stamina spent that day and makes every action cost more,
+  up to 10x the base cost. Sleeping (8 in-game hours) resets it.
+- Healing: food and drink. Ale will heal but briefly wobble your controls, once there is ale.
 - Demons (4–5 types): imp (fast, weak), hound (charges), brute (slow, tanky),
   caster (ranged), plus the devil boss with 2–3 phases.
 
@@ -109,7 +143,7 @@ Portraits are optional (bust images in `assets/portraits/`).
 entering or leaving a building, plus a manual save at beds. 3 slots. The save holds
 the day, hour, threat, flags, killed demons, player position, inventory and current scene.
 
-**UI.** Title screen, HUD (hearts, stamina, day and clock dial), dialogue box,
+**UI.** Title screen, HUD (health and stamina bars, no clock), dialogue box,
 inventory and quest log, and a pause menu with save, load, settings and quit.
 
 ## 6. Art and audio
@@ -171,9 +205,18 @@ docs/     DESIGN.md
 - Easter eggs. These wait until the basic mechanics and map layout are done.
 - Controller support polish, localization, and achievements.
 
-## 10. Next phase: vertical slice
+## 10. Vertical slice (current)
 
-Player movement and combat, Barleyford plus the tavern interior, beats 1–3 with
-working dialogue (including the simulation option), one demon type, the day clock
-with a visible town-state change, and save and load. All with placeholder art,
-exported to Web and Windows for a first look.
+Built with placeholder art drawn in code:
+- Barleyford's center (tavern, the hero's house, smithy, chapel, the distributor's yard,
+  fields, the start of the East Road), the tavern interior and the hero's house.
+- Beats 1–3: Old Wendel (patron) → Hilda (barkeep) → Osric Dray (distributor), plus two
+  villagers. Every NPC has a main-quest option first and a simulation option second,
+  whose lines escalate by town state.
+- Punch combat, NPC and mob reactions, breakable crates and barrels, food and drink.
+- Health, stamina, hidden fatigue, sleeping, blacking out.
+- Hidden clock with the lighting phases above, a "Day N" card each morning.
+- Save and load (autosave on doors and beds, manual save in the pause menu).
+- One demon type (imp) near the East Road, persistent once killed.
+
+Next: real art pass, the East Road and Gallowport, demon waves by day, NPC schedules.

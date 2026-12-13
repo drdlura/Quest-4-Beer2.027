@@ -1,0 +1,75 @@
+{
+ "name": "Bram the Smith",
+ "start": [
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Smithy's open. Not buying, not selling, not fixing. Just open.",
+   "options": [
+    {
+     "text": "Know anything about the beer?",
+     "goto": "beer"
+    },
+    {
+     "text": "Ever feel like you're not the one swinging the hammer?",
+     "goto": "sim"
+    },
+    {
+     "text": "Could you make me a weapon?",
+     "goto": "weapon"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "beer": {
+   "text": "I know the tavern's dry and I'm in a mood about it. Wendel's got an ear in every gossip pot. Try the Tankard.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "weapon": {
+   "text": "With what? My iron's on a wagon somewhere east, same as the beer. Use your fists for now. You've got two.",
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "sim": {
+   "text_by_day": [
+    "I hammer the same horseshoe every day and never finish it. If I finish it, I think the day ends. Don't ask me how I know.",
+    "Someone asked me for a sword today. I said 'Smithy's open' and nothing else. Couldn't get any other words out.",
+    "Demons at the fence and I'm still at the anvil. If I had a choice, I'd have run. I don't think I was built to run.",
+    "...the horseshoe's finished. Look at that. Doesn't help."
+   ],
+   "options": [
+    {
+     "text": "Something else...",
+     "goto": "start"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

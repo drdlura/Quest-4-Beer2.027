@@ -7,9 +7,15 @@ signal day_started(day: int)
 signal threat_changed(level: int)
 
 const FINAL_DAY := 4
-const REAL_SECONDS_PER_DAY := 30.0 * 60.0  # one in-game day = 30 real minutes
-const DAY_START_HOUR := 6.0                # days run 06:00 -> 06:00 next day
+const DAY_START_HOUR := 6.0   # days run 06:00 -> 06:00 next day
 const HOURS_PER_DAY := 24.0
+## One in-game day (24 hours) is about 15 real minutes. It has four 6-hour phases:
+## Morning 06-12, Day 12-18, Evening 18-24, Night 00-06. The player is expected
+## to sleep (8 hours) through the night and wake in the early morning.
+const REAL_SECONDS_PER_DAY := 15.0 * 60.0
+const PHASE_HOURS := 6.0
+
+enum Phase { MORNING, DAY, EVENING, NIGHT }
 
 ## Town state per day (see docs/DESIGN.md, "Day and demon progression").
 enum TownState { NORMAL, ALARMED, OVERRUN, DESTROYED }
@@ -25,6 +31,11 @@ var threat := 0
 var flags: Dictionary = {}
 ## Ids of persistent demons the player has killed, so they stay dead.
 var killed_demons: Dictionary = {}
+## Per-NPC state that must survive scene changes and saves,
+## e.g. npc_states["patron"] = {"hp": 20, "mood": "hostile"}.
+var npc_states: Dictionary = {}
+## Ids of broken objects (crates, barrels) and taken pickups. Reset each day.
+var broken_objects: Dictionary = {}
 
 
 func _process(delta: float) -> void:
@@ -33,7 +44,7 @@ func _process(delta: float) -> void:
 	hour += delta * HOURS_PER_DAY / REAL_SECONDS_PER_DAY
 	if hour >= DAY_START_HOUR + HOURS_PER_DAY:
 		advance_day()
-	time_changed.emit(day, fmod(hour, HOURS_PER_DAY))
+	time_changed.emit(day, clock_hour())
 
 
 func advance_day() -> void:
@@ -43,7 +54,28 @@ func advance_day() -> void:
 		return
 	day += 1
 	hour = DAY_START_HOUR
+	broken_objects.clear()
 	day_started.emit(day)
+
+
+## Skips time forward (sleeping, blacking out). Crossing 06:00 starts the next day.
+func advance_hours(hours: float) -> void:
+	var end := hour + hours
+	while end >= DAY_START_HOUR + HOURS_PER_DAY and day < FINAL_DAY:
+		end -= HOURS_PER_DAY
+		advance_day()
+	hour = minf(end, DAY_START_HOUR + HOURS_PER_DAY - 0.01)
+	time_changed.emit(day, clock_hour())
+
+
+## Current phase of the day. Never shown as a clock, only through lighting and NPCs.
+func phase() -> Phase:
+	return mini(int((hour - DAY_START_HOUR) / PHASE_HOURS), Phase.NIGHT) as Phase
+
+
+## Hour of the day on a 0..24 dial.
+func clock_hour() -> float:
+	return fmod(hour, HOURS_PER_DAY)
 
 
 func town_state() -> TownState:
@@ -75,6 +107,7 @@ func to_dict() -> Dictionary:
 	return {
 		"day": day, "hour": hour, "threat": threat,
 		"flags": flags, "killed_demons": killed_demons,
+		"npc_states": npc_states, "broken_objects": broken_objects,
 	}
 
 
@@ -84,5 +117,12 @@ func from_dict(data: Dictionary) -> void:
 	threat = int(data.get("threat", 0))
 	flags = data.get("flags", {})
 	killed_demons = data.get("killed_demons", {})
+	npc_states = data.get("npc_states", {})
+	broken_objects = data.get("broken_objects", {})
 	clock_running = true
 	day_started.emit(day)
+
+
+## Fresh state for a new game.
+func reset() -> void:
+	from_dict({})
