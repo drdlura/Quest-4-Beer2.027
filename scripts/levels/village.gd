@@ -18,8 +18,12 @@ const TAVERN := "res://assets/world/tavern.png"
 const COTTAGE := "res://assets/world/cottage.png"
 const SMITHY := "res://assets/world/smithy.png"
 const PORTER_HOUSE := "res://assets/world/porter_house.png"
-## Osric's spot outside his yard once he is back from Gallowport.
+## Osric's spot outside his yard once he is back from Gallowport. Keep it below his
+## house's base line (y 492), or y-sorting draws him behind the painted house.
 const OSRIC_HOME := Vector2(519, 510)
+## His walk in: off the road, down the lane past the square, round to his yard gate
+## on the south side.
+const OSRIC_PATH := [Vector2(367, EAST_ROAD_Y), Vector2(367, 556), Vector2(OSRIC_HOME.x, 556), OSRIC_HOME]
 
 var _town := Vector2.ZERO  # Barleyford's offset in the overworld
 
@@ -113,8 +117,6 @@ func _porter_arrives() -> void:
 	origin = _town
 	_wagon()
 	var osric := _osric(Vector2(995, EAST_ROAD_Y))
-	# Off the road, down the lane past the square, round to his yard gate on the south side.
-	osric.path = [Vector2(367, EAST_ROAD_Y) + _town, Vector2(367, 556) + _town,
-		Vector2(OSRIC_HOME.x, 556) + _town, OSRIC_HOME + _town]
+	osric.path = OSRIC_PATH.map(func(p): return p + _town)
 	origin = saved
 	osric.say("Make way! MAKE WAY!", 3.0)

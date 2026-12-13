@@ -24,7 +24,7 @@ Main quest chain. The first dialogue option with each key NPC always moves this 
 | 0 | **Opening.** The hero wakes in the cottage they inherited from their grandfather (no land, no tools). Last night the hero and Wendel drank the Tankard dry, so **Osric** (the porter/distributor) left at midnight for an extra run to Gallowport. The journal in the pack tells the backstory. | Hero's cottage | — |
 | 1 | The tavern is out of beer. **Wendel** (the drunkard, oddly prophetic) says Osric will come back empty and sends the hero to the barkeep. Only Wendel talks about demons; other townsfolk only saw strange lights in the eastern mountains at dawn. | Barleyford tavern | Barkeep dialogue |
 | 2 | The **barkeep** says Osric is due back around midday. | Tavern | Osric's yard |
-| 3 | **Midday, day 1:** Osric rolls back in, empty-handed. Demons hit him in the forest; Wendel was right. He won't drive the road until it's safe, and sends the hero to Bram (who lends the sword once Osric is back). | Distributor's yard | The East Road |
+| 3 | **Midday, day 1** (12:00 on the debug clock): Osric rolls back in, empty-handed. Demons hit him in the forest; Wendel was right. He won't drive the road until it's safe, and sends the hero to Bram. Bram lends the sword at any time, even before Osric is back. | Distributor's yard | The East Road |
 | 4 | On the road, the hero meets the first demons and finds wagon wreckage. | East Road / forest | Port town |
 | 5 | **Gallowport**: the town is being raided. Talking to demons reveals they are scavengers from the Ashen Reach, and that **Gorvax**, a lesser devil, runs the stores at the docks. | Port town | Gorvax fight |
 | 6 | Beat **Gorvax** (sub-boss). He reveals that **Baron Malgrith**, a devil but not THE Devil, runs the raids from a portal in the mountains north of Gallowport, and that his ward on the Baron is now broken. | Gallowport docks | Portal |
@@ -205,16 +205,18 @@ day and flags. Each conversation has:
 Demons speak too: when one is low on health, or as non-hostile named demons.
 
 **NPC memory.** Townsfolk remember talking to you (`GameState.npc_memory`, saved), with
-almost no extra writing per NPC:
-- **Repeat greetings:** an optional one-line `text_again` on a greeting replaces it once
-  heard (same day only for day-escalating greetings). When the story moves on, the
-  `start` rules pick a new greeting, which is always heard in full first.
-- **Recaps:** an optional `recap` on the head of a chain gives the short version when
-  you ask again, with "Tell me the whole thing again" for the full chain. Leave it off
-  chains that hand out an item or flag at the end.
+no extra writing per NPC (Derek's spec):
+- **No repeats:** a greeting never offers a branch you've already been down. Mark an
+  option `"repeat": true` to keep it (asking Hilda for a drink).
+- **"You're back?":** returning to a greeting you've heard (day-escalating greetings: heard
+  today) shows "You're back?" plus the last main-quest line that NPC gave, with OK (ends
+  the talk) and any unused branches. Once every branch is used it's OK or NO, and NO loops
+  on "But thou must!".
+- **Story moves on:** when `start` picks a new greeting (the porter is back, and so on), it
+  plays in full first, minus used branches.
 - **Resume:** walking away mid-chain is remembered and the next greeting offers
   "About what you were saying before...".
-- **Already asked:** options that lead somewhere you have heard are drawn dimmer.
+- Inside a chain, options you've already heard are drawn dimmer.
 Portraits are optional (bust images in `assets/portraits/`).
 
 **Saving.** JSON in `user://` (`SaveManager`). Autosave at the start of each day and on

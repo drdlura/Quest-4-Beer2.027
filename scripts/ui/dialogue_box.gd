@@ -22,15 +22,16 @@ extends Control
 ## Writing rules: chains go forward and end the talk; they don't loop back to "start".
 ##
 ## NPC memory (townsfolk only, kept in GameState.npc_memory and saved):
-## - Every node the player has seen is remembered. Options that lead somewhere
-##   already heard are drawn dimmer.
-## - "text_again" on a greeting node (string, or a list by town state) replaces its
-##   text once the player has heard that greeting: always for plain greetings, and
-##   later the same day for text_by_day greetings (the first talk each day still gets
-##   the day's line). A new greeting picked by "start" (the story moved on) is always
-##   heard in full first.
-## - "recap" on the head of a chain: picking it again gives the short version, with
-##   an option to hear the whole thing again.
+## - Every node the player has seen is remembered. A greeting never offers a branch
+##   the player has already been down (mark an option "repeat": true to keep it, e.g.
+##   asking for a drink). Inside a chain, options already heard are drawn dimmer.
+## - Coming back to a greeting you've heard (text_by_day greetings: heard today) gives
+##   "You're back?" plus the last main-quest line this NPC said under this greeting
+##   (the last node with a NO -> "must" option), or else the last thing they said. Its options are OK (ends
+##   the talk) and the branches not yet used. Once every branch is used: OK or NO,
+##   and NO is the "But thou must!" loop.
+## - A greeting picked by "start" that you haven't heard (the story moved on) plays
+##   in full, minus the branches already used.
 ## - Leaving mid-chain (Esc) is remembered, and the next greeting offers to pick up
 ##   where you left off.
 
@@ -50,6 +51,7 @@ var _npc: Npc
 var _mem := {}          # this NPC's memory (empty for demons, devils and messages)
 var _greeting := false  # the next node shown is the opening line
 var _resume := ""       # node to offer picking up from
+var _greeting_id := ""  # the greeting this talk opened with
 
 var _name: Label
 var _text: Label
@@ -181,7 +183,7 @@ func _apply(effects: Dictionary) -> void:
 			get_tree().call_group("main", "on_dialogue_action", other, _npc)
 
 
-func _goto(node_id: String, full := false) -> void:
+func _goto(node_id: String) -> void:
 	if node_id == "start":  # re-pick the opening node from the "start" rules
 		for entry in _data.get("start", [{"goto": "hello"}]):
 			if _passes(entry):
@@ -193,26 +195,23 @@ func _goto(node_id: String, full := false) -> void:
 	var node: Dictionary = _data.nodes[node_id]
 	var greeting := _greeting
 	_greeting = false
-	var seen: Dictionary = _mem.get("seen", {})
-	if not full and not greeting and node.has("recap") and seen.has(node_id):
-		_show_node({"text": node.recap, "options": [
-			{"text": "Tell me the whole thing again.", "goto": node_id, "full": true},
-			{"text": "Right. Thanks.", "goto": "end"}]})
-		return
 	if not _mem.is_empty():
-		if not greeting:  # remember a chain left halfway, forget it once one is finished
-			if _mid_chain(node):
+		var seen: Dictionary = _mem.get("seen", {})
+		if greeting:
+			_greeting_id = node_id
+			node = _greeting_node(node_id, node, seen)
+		else:
+			if _mid_chain(node):  # remember a chain left halfway, forget it once one is finished
 				_mem.resume = node_id
 			else:
 				_mem.erase("resume")
-		var again := greeting and node.has("text_again") and seen.has(node_id) \
-			and (not node.has("text_by_day") or int(_mem.get("day", 0)) == GameState.day)
+			if node_id != "must":
+				_mem.last = node_id
+				if node.get("options", []).any(func(o): return o.goto == "must"):
+					_mem.last_main = node_id
+					_mem.last_main_greeting = _greeting_id
 		seen[node_id] = true
 		_mem.seen = seen
-		if again:
-			node = node.duplicate()
-			node.text = _by_day(node.text_again)
-			node.erase("text_by_day")
 	_apply(node)
 	_show_node(node)
 	if greeting and _resume != "" and _resume != node_id and _data.nodes.has(_resume) and _options.size() > 1:
@@ -220,11 +219,37 @@ func _goto(node_id: String, full := false) -> void:
 		_refresh_options()
 
 
+## The opening line for someone the player has talked to before (see the header).
+func _greeting_node(node_id: String, node: Dictionary, seen: Dictionary) -> Dictionary:
+	var greeted: Dictionary = _mem.get("greeted", {})
+	var heard := greeted.has(node_id) and (not node.has("text_by_day") or int(greeted[node_id]) == GameState.day)
+	greeted[node_id] = GameState.day
+	_mem.greeted = greeted
+	var options: Array = node.get("options", [])
+	var unused := options.filter(func(o): return o.goto != "end" and o.goto != "must" \
+		and not o.get("repeat", false) and not seen.has(o.goto))
+	var repeat := options.filter(func(o): return o.get("repeat", false))
+	# The last main-quest line, if it was said since the story last moved on
+	# (same greeting); else the last thing said; else the greeting itself.
+	var last: String = _mem.get("last", node_id)
+	if _mem.get("last_main_greeting", "") == node_id:
+		last = _mem.last_main
+	if not heard or not _data.nodes.has(last):
+		var fresh := node.duplicate()
+		fresh.options = options.filter(func(o): return o.goto == "end" or o.get("repeat", false) or not seen.has(o.goto))
+		return fresh
+	var back := [{"text": "OK", "goto": "end"}] + unused + repeat
+	if unused.filter(_passes).is_empty():
+		back.append({"text": "NO", "goto": "must"})
+	return {"text": "You're back? " + _node_text(_data.nodes[last]), "options": back}
+
+
+static func _node_text(node: Dictionary) -> String:
+	return _by_day(node.text_by_day) if node.has("text_by_day") else str(node.get("text", ""))
+
+
 func _show_node(node: Dictionary) -> void:
-	var text: String = node.get("text", "")
-	if node.has("text_by_day"):
-		text = _by_day(node.text_by_day)
-	_text.text = text
+	_text.text = _node_text(node)
 	_text.visible_ratio = 0.0
 	_typing = true
 	_options = node.get("options", [{"text": "Goodbye.", "goto": "end"}]).filter(_passes)
@@ -298,6 +323,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("interact") or event.is_action("ui_accept"):
 		var choice: Dictionary = _options[_selected]
 		_apply(choice)
-		_goto(choice.get("goto", "end"), choice.get("full", false))
+		_goto(choice.get("goto", "end"))
 	elif event.is_action("pause"):
 		_close()

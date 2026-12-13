@@ -11,8 +11,7 @@
     ["Could you make me a weapon?", "weapon_wait", {"unless": "porter_back"}],
     ["Could you make me a weapon?", "weapon", {"if": "porter_back"}],
     ["Goodbye.", "end"]
-   ],
-   "text_again": "Still open. Still not fixing anything."
+   ]
   },
   "beer_wait": {
    "text": "Only that you drank it all. My iron's coming on Osric's wagon with the next load. Odd thing, though. When I lit the forge this morning, the mountains out east were glowing.",
@@ -21,10 +20,17 @@
    ]
   },
   "beer_wait2": {
-   "text": "Purple. Forges glow orange. Ask me again when Osric's back. If he's carrying my iron, I'll sleep easier."
+   "text": "Purple. Forges glow orange. Something's wrong out east, and if you go poking at it you'll want more than knuckles.",
+   "options": [
+    ["I might go and look.", "b_go"],
+    ["Got anything I could use?", "b_go"]
+   ]
   },
   "weapon_wait": {
-   "text": "With what? My iron's on Osric's wagon, out east with your beer. Come back when he's rolled in."
+   "text": "With what? My iron's on Osric's wagon, out east with your beer. ...Though there is one blade in the back I never sell.",
+   "options": [
+    ["Which blade?", "b_go"]
+   ]
   },
   "beer": {
    "text": "Osric's back without your beer and without my iron. I'm in a mood about it.",
@@ -97,7 +103,7 @@
    ]
   },
   "b_advice": {
-   "text": "Now. Take the East Road to Gallowport and find whatever's stealing my iron. And bring that sword back without notches. Will you?",
+   "text": "Now. Whatever's out east, beer or lights or both, go and find it. And bring that sword back without notches. Will you?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
@@ -114,12 +120,6 @@
     ["Any advice for fighting?", "b_tips"],
     ["Ever feel like you're not the one swinging the hammer?", "sim"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "Back again? Sword still sharp? Good.",
-    "Back again. Shutters are coming along.",
-    "Back again! Mind the fence!",
-    "Back again. Forge is still hot."
    ]
   },
   "b_tips": {
@@ -151,8 +151,7 @@
    "options": [
     ["Who's swinging the hammer, then?", "s_who"],
     ["You just need a holiday.", "s_holiday"]
-   ],
-   "recap": "Same horseshoe, same hand on my shoulders. Nothing new. That's the trouble."
+   ]
   },
   "s_who": {
    "text": "Some great hand. I feel it in my shoulders. Up, down, clang. When you walk away, I swear the whole smithy goes dark.",

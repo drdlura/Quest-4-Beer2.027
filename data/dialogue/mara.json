@@ -9,16 +9,14 @@
     ["Do you ever forget why you're walking somewhere?", "sim"],
     ["What chickens?", "chickens"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": "Oh! It's you again. Mind the chickens."
+   ]
   },
   "beer": {
    "text": "Only that the tavern's dry and my husband's unbearable. Didn't you drink it? Everyone's saying you drank it.",
    "options": [
     ["Why's your husband unbearable?", "m_husband"],
     ["What kind of theories?", "m_theory"]
-   ],
-   "recap": "Tavern's dry, husband's unbearable, lights in the east. Ask Wendel. I've said, dear."
+   ]
   },
   "m_husband": {
    "text": "No beer, so he's taken up 'talking about his feelings'. Did you know he has eleven feelings? I do. I've heard all eleven.",
@@ -57,8 +55,7 @@
    "text": "Exactly. There used to be chickens. Then one morning there weren't, and everyone acts like there never were.",
    "options": [
     ["What happened to them?", "c_what"]
-   ],
-   "recap": "Never kick a chicken, dear. I've told you."
+   ]
   },
   "c_what": {
    "text": "Somebody kicked one. Just once. The rest came back. Dozens. Hundreds. Screaming. Then poof, gone, the lot. Never kick a chicken, dear.",
@@ -86,8 +83,7 @@
    "options": [
     ["Where would you go if you could?", "s_where"],
     ["Maybe your feet know something.", "s_feet"]
-   ],
-   "recap": "Little circles, dear. My feet still only know little circles."
+   ]
   },
   "s_feet": {
    "text": "My feet know one thing: little circles. If I ever leave, I think I'd hit a wall nobody can see. I'm scared I'd find it.",

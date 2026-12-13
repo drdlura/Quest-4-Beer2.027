@@ -36,6 +36,8 @@ func _run() -> void:
 	main._go_through_door("village", "home_door")
 	await _frames(60)
 	_check(main.level.level_id == "village", "the cottage door leads out into the village")
+	await _frames(2)
+	_check(main._hud._clock.visible and main._hud._clock.text.begins_with("Day 1  06:"), "the debug clock shows the day and time")
 	var osric_here := func() -> bool:
 		return main.level.entities.get_children().any(func(n): return n is Npc and n.id == "osric")
 	_check(not gs.has_flag("porter_back") and not osric_here.call(), "the porter is out of town at the start")
@@ -147,10 +149,14 @@ func _run() -> void:
 		if n is Npc and n.id == "osric":
 			osric = n
 	_check(gs.has_flag("porter_back") and osric != null and not osric.path.is_empty(), "the porter comes home at midday")
-	osric.position = osric.path[-1] + Vector2(2, 0)
-	osric.path = [osric.path[-1]]
-	await _frames(5)
-	_check(osric.path.is_empty(), "the porter stops at his yard")
+	for i in 2400:
+		if osric.path.is_empty():
+			break
+		await _frames(1)
+	var home: Vector2 = lvl.OSRIC_HOME + lvl._town
+	_check(osric.path.is_empty() and osric.position.distance_to(home) < 12.0,
+		"the porter walks all the way to his yard (ended %.0f px away)" % osric.position.distance_to(home))
+	_check(osric.position.y > lvl._town.y + 492.0, "the porter stands in front of his house, not hidden behind it")
 	gs.flags.erase("porter_back")
 	for file in ["demon_lesser_1", "demon_lesser_2", "demon_lesser_3", "demon_major_1", "demon_major_2",
 			"devil_gorvax", "devil_baron"]:
@@ -183,20 +189,29 @@ func _run() -> void:
 	_check(gs.has_flag("knows_distributor"), "barkeep names the distributor")
 	dlg._close()
 
-	# NPC memory: repeat greetings, recaps, and picking up a talk left halfway.
+	# NPC memory: "You're back?", no repeated branches, resume, then "But thou must!".
 	dlg.open(wendel)
-	_check(dlg._text.text == dlg._data.nodes.hello.text_again[0], "Wendel greets you differently the second time today")
-	dlg._goto("rumor")
-	_check(dlg._text.text == dlg._data.nodes.rumor.recap and dlg._options[0].get("full"), "asking again gets the short version")
-	dlg._goto("rumor", true)
+	_check(dlg._text.text.begins_with("You're back?") and dlg._options[0].text == "OK", "coming back gives \"You're back?\" and OK")
+	_check(not dlg._options.any(func(o): return o.text == "When's the beer coming back?") and dlg._options.any(func(o): return o.goto == "sim"),
+		"used branches aren't offered again, unused ones are")
 	dlg._goto("r_who")
 	dlg._close()  # walked off mid-chain
 	_check(gs.npc_memory.wendel.get("resume") == "r_who", "a talk left halfway is remembered")
 	dlg.open(wendel)
-	dlg._finish_typing()
 	_check(dlg._options.any(func(o): return o.goto == "r_who"), "the next greeting offers to pick up where you left off")
 	dlg._goto("advice")
 	_check(not gs.npc_memory.wendel.has("resume"), "finishing a chain forgets the resume point")
+	dlg._close()
+	dlg.open(wendel)
+	_check(dlg._text.text == "You're back? " + dlg._data.nodes.advice.text, "the return line repeats the last main-quest answer")
+	_check(not dlg._options.any(func(o): return o.goto == "must"), "no NO option while branches are left")
+	dlg._close()
+	gs.npc_memory.wendel.seen.sim = true
+	gs.npc_memory.wendel.seen.stew = true
+	dlg.open(wendel)
+	_check(dlg._options.map(func(o): return o.text) == ["OK", "NO"], "with every branch used it's OK or NO")
+	dlg._goto("must")
+	_check(dlg._text.text == "But thou must!", "NO loops on \"But thou must!\"")
 	dlg._close()
 	for n in main.level.entities.get_children():
 		if n is Npc and n.id == "hilda":
@@ -225,6 +240,8 @@ func _run() -> void:
 				ok = ok and o.goto != "start" and (o.goto == "end" or d.nodes.has(o.goto))
 		_check(ok, "dialogue %s is well formed and doesn't loop to start" % file)
 	var bram: Dictionary = dlg._load("bram")
+	_check(bram.nodes.beer_wait2.options[0].goto == "b_go" and bram.nodes.weapon_wait.options[0].goto == "b_go",
+		"the smith lends the sword before the porter is back")
 	_check(bram.nodes.b_sword.options[0].get("set") == "has_masters_sword", "smith lends the sword")
 	gs.set_flag("has_masters_sword")
 	_check(gs.carried_items() == ["My master's sword"], "sword shows as carried")

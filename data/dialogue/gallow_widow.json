@@ -14,12 +14,6 @@
     ["Ever feel you've lived this day before?", "sim"],
     ["Is there a Mister Kettle?", "w_husband"],
     ["Goodbye.", "end"]
-   ],
-   "text_again": [
-    "Back again, dearie? Mind the step.",
-    "Back again, dearie? Still no washing.",
-    "Back again! Mind the fire, dearie.",
-    "Back again, dearie."
    ]
   },
   "w_what": {
@@ -27,8 +21,7 @@
    "options": [
     ["Has anyone fought back?", "w_fought"],
     ["Why the docks?", "w_docks"]
-   ],
-   "recap": "Raiders from the mountains, Gorvax on the docks. Go knock him off his crate, dearie."
+   ]
   },
   "w_fought": {
    "text": "The guard post locked its own door. The innkeeper's barricaded in with the last barrel. The right man in the wrong place could make all the difference. We haven't got one.",
@@ -95,8 +88,7 @@
    "options": [
     ["How do you know?", "s_know"],
     ["Maybe it's just age.", "s_age"]
-   ],
-   "recap": "Four hundred times, dearie. Four hundred and one, now."
+   ]
   },
   "s_age": {
    "text": "Age forgets. This doesn't. I remember every time you've walked up and asked me that. You always ask in the same order.",

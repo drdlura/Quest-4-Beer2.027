@@ -172,7 +172,8 @@ func _wander(delta: float) -> void:
 
 func _walk_path() -> void:
 	var to_point: Vector2 = path[0] - position
-	if to_point.length() < 3.0:
+	# Arrived, or blocked a few steps short (made no progress since last frame).
+	if to_point.length() < 3.0 or (to_point.length() < 24.0 and get_slide_collision_count() > 0):
 		_home = path.pop_front()
 		_target = _home
 		return
