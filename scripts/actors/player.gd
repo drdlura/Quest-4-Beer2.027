@@ -11,6 +11,11 @@ const RUN_SPEED := 108.0
 const PUNCH_DAMAGE := 10.0
 const SWORD_DAMAGE := 22.0  # with Bram's loaned sword
 const PUNCH_COOLDOWN := 0.35
+## Dodge roll (K or Ctrl): a quick dash with no damage taken while it lasts.
+const DODGE_SPEED := 230.0
+const DODGE_TIME := 0.25
+const DODGE_COOLDOWN := 0.5
+const DODGE_COST := 10.0
 
 ## Base stamina costs, before the fatigue multiplier.
 const PUNCH_COST := 6.0
@@ -30,11 +35,16 @@ var stamina := 100.0
 ## Hidden. Total (multiplied) stamina spent since the last sleep.
 var fatigue := 0.0
 var controls_locked := false
+## Whoever hit the player last (the endings care whether it was a devil).
+var last_attacker: Node2D
 
 var _punch_cd := 0.0
 var _regen_wait := 0.0
 var _eat_time := 0.0
 var _eat_heal_per_sec := 0.0
+var _dodge := 0.0
+var _dodge_cd := 0.0
+var _dodge_dir := Vector2.DOWN
 
 
 func _init() -> void:
@@ -97,6 +107,11 @@ func _physics_process(delta: float) -> void:
 				running = true
 	velocity = input * (RUN_SPEED if running else WALK_SPEED)
 	_punch_cd -= delta
+	_dodge_cd -= delta
+	if _dodge > 0.0:
+		_dodge -= delta
+		velocity = _dodge_dir * DODGE_SPEED
+	modulate.a = 0.55 if _dodge > 0.0 else 1.0
 	_update_regen(delta, moving, running)
 	move(delta)
 	queue_redraw()
@@ -125,6 +140,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if spend(PUNCH_COST):
 			_punch_cd = PUNCH_COOLDOWN
 			strike(SWORD_DAMAGE if GameState.has_flag("has_masters_sword") else PUNCH_DAMAGE)
+	elif event.is_action_pressed("dodge") and _dodge_cd <= 0.0:
+		get_viewport().set_input_as_handled()
+		if spend(DODGE_COST):
+			var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+			_dodge_dir = input.normalized() if input != Vector2.ZERO else facing
+			_dodge = DODGE_TIME
+			_dodge_cd = DODGE_TIME + DODGE_COOLDOWN
 	elif event.is_action_pressed("interact"):
 		var target := nearest_interactable()
 		if target:
@@ -151,6 +173,9 @@ func nearest_interactable() -> Node2D:
 
 
 func take_hit(damage: float, from: Node2D) -> void:
+	if _dodge > 0.0:
+		return  # rolled through it
+	last_attacker = from
 	super.take_hit(damage, from)
 	stats_changed.emit()
 

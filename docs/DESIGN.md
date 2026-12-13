@@ -1,7 +1,7 @@
 # Quest for Beer 2.027 — Design Doc
 
 A remake of Derek's RPG Maker game *Quest for Beer 1.0*, rebuilt in Godot 4.
-Status: **draft v0.2** (vertical slice). Names marked *(placeholder)* are easy to change.
+Status: **draft v0.3** (open world, demons and endings). Names marked *(placeholder)* are easy to change.
 
 ## 1. Pitch
 
@@ -25,10 +25,10 @@ Main quest chain. The first dialogue option with each key NPC always moves this 
 | 2 | The **barkeep** explains supply. Beer comes from the brewery, but the **distributor** handles delivery. | Tavern | Distributor location |
 | 3 | The **distributor** refuses to travel. There are rumors of demons on the road to the port. | Distributor's yard, edge of Barleyford | The East Road |
 | 4 | On the road, the hero meets the first demons and finds wagon wreckage. | East Road / forest | Port town |
-| 5 | **Gallowport** *(placeholder)*: townsfolk describe the portal in the marsh and a robed figure at night. | Port town | Marsh |
-| 6 | The hero learns the summoner is **a devil, not THE Devil**: a mid-ranking fiend *(name TBD)* who wants a new territory. | Marsh camp / cultist notes | Portal |
-| 7 | Close the portal: destroy its anchors (2–3 mini objectives), then fight the devil. | Portal site | Ending |
-| 8 | Ending: roads are safe, the distributor delivers, and the tavern pours the first pint. The ending varies with the day and town state reached. | Barleyford tavern | Credits |
+| 5 | **Gallowport**: the town is being raided. Talking to demons reveals they are scavengers from the Ashen Reach, and that **Gorvax**, a lesser devil, runs the stores at the docks. | Port town | Gorvax fight |
+| 6 | Beat **Gorvax** (sub-boss). He reveals that **Baron Malgrith**, a devil but not THE Devil, runs the raids from a portal in the marsh, and that his ward on the Baron is now broken. | Gallowport docks | Portal |
+| 7 | Fight the **Baron** by the portal. Beaten, he offers to make the hero a devil. | Portal site | Ending |
+| 8 | Ending: refuse and the portal closes, the roads are safe, the distributor delivers and the tavern pours the first pint. The other endings are in 4b. | Barleyford tavern | Credits |
 
 **Simulation thread (secondary option).** Every NPC and demon has an extra dialogue
 option where they quietly reveal they suspect none of them have free will. These
@@ -38,28 +38,28 @@ ending later, but that is a stretch goal and kept separate from the easter eggs.
 
 ## 3. Map layout
 
-One continuous overworld. The only scene changes are into and out of buildings.
-Crossing the map end to end takes about 5–6 real minutes of walking, so one
-in-game day (about 15 real minutes) is enough to make the trip and do things along the way.
+One continuous open world (`scripts/levels/overworld.gd`, 4800×1440 px, about 300×90
+tiles). The only scene changes are into and out of buildings. Demons walk freely
+between the portal and both towns. Walking end to end takes about 1½ real minutes,
+so the scale can grow later if the world feels too small.
 
 ```
- WEST                                                          EAST
- +-----------------------------------------------------------------+
- |  [Brewery]       Hills / old chapel ruin          Cliffs   [Sea] |
- |      |                                                     ~~~~  |
- |  BARLEYFORD ----- East Road ----- Crossroads ----- GALLOWPORT ~~ |
- | (home village)   (farms, mill)   (shrine, inn?)   (port town) ~~  |
- |      |                 \                              |      ~~~  |
- |  Distributor's yard     Dark forest (bandits?)     The Marsh      |
- |                                                   [PORTAL] *      |
- +-----------------------------------------------------------------+
+ 0 --------- 960 ------------------ 2400 -------------- 3200 ---------- 4440 ~~~
+ | BARLEYFORD |---- East Road -------- X --------------- | GALLOWPORT    | docks |
+ | (home)     | farms, wrecked wagon   | crossroads shrine| high street   | Gorvax|
+ | forest     | dense forest           | south road       |               | ~sea~ |
+ |            |            marsh ---- [PORTAL] ---- marsh |               |       |
+ |            |                        Baron Malgrith     |               |       |
 ```
 
-- **Barleyford** (west): tavern, distributor's yard, homes, chapel, smithy. About 10 enterable buildings.
-- **East Road**: the main route, with optional detours (forest, hills) for loot and side NPCs.
-- **Gallowport** (east): docks, guard post, inn, merchant. Demons spawn in the marsh just outside it.
-- **Portal**: southeast marsh. The demons' front line spreads west from here each day.
-- Map size target: about 300×120 tiles at 16×16 px. Built with one TileMapLayer set per layer (ground, detail, walls).
+- **Barleyford** (northwest, `village.gd`): tavern, home, smithy, chapel, the
+  distributor's yard, and the town stockpile by the yard gate.
+- **East Road**: farmland, a boarded-up farmhouse, a wrecked beer wagon, then forest.
+- **Crossroads**: shrine and signpost. The south road leads to the marsh.
+- **Gallowport** (east): high street, guard post, the Drowned Rat inn, harbour stores
+  (the town stockpile), docks with the lesser devil, and the sea.
+- **Marsh and portal** (south): bog, ash, the portal and Baron Malgrith.
+- Fires and barricades appear as the town state worsens (Gallowport one stage early).
 
 ## 4. Day and demon progression
 
@@ -69,18 +69,20 @@ and the threat level (`GameState.town_state()`).
 
 | Day | Barleyford | Gallowport | Demons |
 |-----|------------|------------|--------|
-| 1 | Normal life, no beer | Uneasy, a few sightings | Spawn only around the portal and marsh |
-| 2 | **Reacts**: barricades, rumors, guards posted, some NPCs pack up | Under attack, gates shut | Patrols on the east half of the road |
-| 3 | **Overrun**: fires, fleeing NPCs, demons in the streets | Mostly fallen | Roam the whole map, stronger types appear |
-| 4 | **Destroyed** if the player does nothing | Ruins | Boss guards the portal, the endgame is forced |
+| 1 | Normal life, no beer | Uneasy, raiders on the docks | Raiders go to Gallowport only. Majors at the crossroads and marsh |
+| 2 | **Reacts**: barricade at the east gate | Fires, gates shut | Raiders hit both towns. Majors on the road and at Gallowport's gate |
+| 3 | **Overrun**: fires in town | Burning | More raiders, majors at Barleyford's edge |
+| 4 | **Destroyed** if the player does nothing | Ruins | Majors in both town squares. The stores are sealed around now |
 
-- **Threat** (0–100) rises over time and when the portal is left alone. It falls when
-  the player clears demons and finishes quest steps. A fast player can keep the town
-  at day 1–2 state, and a slow one sees it burn.
-- **Persistent demons**: every demon has an id. Killed ones stay dead (saved in
-  `GameState.killed_demons`). New waves spawn from the portal at the start of each
-  day and walk outward, so cleared areas only refill if the player lets them.
-- Each NPC has state per day (position, dialogue set, alive/fled), defined in data.
+- **Threat** (0–100) drives the town state with the clock. Each load the demons
+  deliver adds 1. Each demon killed or beaten takes 2–3 off, and each load returned takes 1 off.
+- **Plunder** (0–100, `Horde.plunder`) is the real timer. Each load of supplies a raider
+  carries back through the portal adds 2. At 100 the devils seal the stores and the
+  game ends ("Last call"). Unopposed this lands around day 4. Every raider the player
+  beats, scares off or talks down pushes it back, so a player who keeps fighting can stretch it.
+- **Raids keep going off-screen.** Demons are records in the `Horde` autoload. While the
+  player is indoors or asleep they move along their routes in the background, so sleeping
+  8 hours costs about 13 raider-minutes.
 - Sleeping at a bed takes 8 in-game hours, which is a deliberate trade-off.
 
 ### Time of day (hidden clock)
@@ -103,10 +105,63 @@ clearly. Each half holds a steady tint with a short crossfade (`scripts/systems/
 The player is expected to go to bed during the night (8 hours) and wake in the early
 morning, for example bed at 22:00 and up at 06:00. Interiors are lamp-lit and only dim a little at night.
 
+## 4b. Demons, devils and endings
+
+**Lore.** The demons come from the Ashen Reach, a realm so hostile (burning soil,
+boiling rivers) that nothing can be farmed. They survive by scavenging other realms
+through portals. Baron Malgrith (a devil, not THE Devil) runs this raid, and his
+lieutenant Gorvax keeps the stores at the Gallowport docks. Every demon who will talk
+explains some of this.
+
+**Lesser demons (raiders).** Humanoid, thin, in tattered rags, with purple, grey or
+green skin and long clawed hands. They spawn at the portal (every 4 min on day 1, down
+to every 30 s on day 4, at most 12 at once), walk the road to a town stockpile, take a
+load, and carry it back. They ignore the player unless hit. When hit they drop the load
+(the player can carry it back to the town) and fight. Below 35% health they run for the
+portal. They can be talked to while raiding or running, and talked into dropping the
+load and going home. Three personalities: Skulk, Grubb and Nettle.
+
+**Major demons.** Bigger, horned, armed with a cleaver or glaive. Each holds a post
+(more posts fill each day) and attacks on sight. Fight loop: the demon winds up (red
+area on the ground), the player dodges, then punches while it recovers (stars over its
+head). Punches outside the opening do a quarter damage. At 25% health it drops its
+weapon (a trophy) and runs for the portal, and can be talked to. Two personalities:
+Korrag and Hessa.
+
+**Devils** (wings and tail to set them apart). Neither one dies: beaten, they kneel and talk.
+- **Gorvax, lesser devil** (Gallowport docks): glares (a red aim line), then dashes
+  along it. He is dazed after each dash, and for longer if he hits a wall. At half
+  health he calls two raiders. Beating him breaks the Baron's ward.
+- **Baron Malgrith** (by the portal): tail sweep (ring around him), then he flies (can't
+  be hit) and drops fire on the player's position, then slams down on their last spot and
+  is winded. Immune until Gorvax is beaten. At half health he calls a major demon and two
+  raiders, and his attacks speed up.
+
+**Dodge roll** (K or Ctrl): a quick dash with no damage taken, 10 stamina.
+
+**Endings** (`ENDINGS` in `scenes/main/main.gd`):
+
+| Ending | How |
+|--------|-----|
+| You died | Killed by a demon, or killed by a devil and refusing its deal |
+| Last call | Plunder reaches 100: the devils seal the stores |
+| Middle management (bad-bad) | Killed by a devil and accepting its deal: you serve the Baron |
+| A devil, not the Devil (bad-good) | Beat the Baron and accept his offer: you become a devil and raid worlds |
+| A winner is you (hero) | Beat the Baron and refuse: the portal closes and the beer flows |
+
+Getting knocked out by townsfolk or rats still just blacks you out at home.
+The ending screen offers the title screen or loading the last save (autosaves happen on
+doors, beds and every morning).
+
+**Easter eggs.** Main-quest lines lean on video game references ("All your barrels are
+belong to us", "Stay a while and listen", "Your beer is in another realm", "But thou must!"),
+and the simulation lines on science fiction and isekai (reincarnated by a hay cart,
+the missing logout button, waypoints, the save file, the holodeck, green rain).
+
 ## 5. Core mechanics
 
 **Movement.** 8-direction walking (WASD or arrows) and running (hold Shift), which
-costs stamina. A dodge roll may come later. Camera follows the player with limits per area.
+costs stamina. Dodge roll on K or Ctrl. Camera follows the player with limits per area.
 
 **Combat.** Real-time melee, Zelda-like, with knockback.
 - The hero starts with an **unarmed punch** (J or Enter) that does a base amount of damage.
@@ -115,9 +170,9 @@ costs stamina. A dodge roll may come later. Camera follows the player with limit
 - **Human NPCs** are never hostile at first. When hit, each one either **runs away** or
   **turns aggressive**, depending on the character. Townsfolk forgive you the next day.
 - **Low-level mobs** (rats, later wolves) start passive and only fight back once attacked.
-  **Higher-level mobs** (demons) are aggressive from the start.
-- Getting knocked out is not game over: you black out, lose 8 hours and wake up at home
-  with low health.
+  Lesser demons fight back only when attacked; major demons and devils attack on sight (see 4b).
+- Getting knocked out by townsfolk or animals is not game over: you black out, lose 8
+  hours and wake up at home with low health. Dying to demons or devils is an ending (see 4b).
 - Gear: 3–4 weapon upgrades found or bought later, one ranged option (holy water flasks).
 
 **Survival stats.**
@@ -127,8 +182,7 @@ costs stamina. A dodge roll may come later. Camera follows the player with limit
 - Fatigue builds with the total stamina spent that day and makes every action cost more,
   up to 10x the base cost. Sleeping (8 in-game hours) resets it.
 - Healing: food and drink. Ale will heal but briefly wobble your controls, once there is ale.
-- Demons (4–5 types): imp (fast, weak), hound (charges), brute (slow, tanky),
-  caster (ranged), plus the devil boss with 2–3 phases.
+- Demons: lesser demons (raiders), major demons (brute, reaver), and two devil bosses (see 4b).
 
 **Dialogue.** Data-driven JSON files in `data/dialogue/`, one per character, keyed by
 day and flags. Each conversation has:
@@ -217,6 +271,6 @@ Built with placeholder art drawn in code:
 - Health, stamina, hidden fatigue, sleeping, blacking out.
 - Hidden clock with the lighting phases above, a "Day N" card each morning.
 - Save and load (autosave on doors and beds, manual save in the pause menu).
-- One demon type (imp) near the East Road, persistent once killed.
+- The open world, raids, major demons, both devils and all five endings (see 3, 4 and 4b).
 
-Next: real art pass, the East Road and Gallowport, demon waves by day, NPC schedules.
+Next: real art pass, Gallowport townsfolk dialogue and interiors, NPC schedules, a weapon system for trophies.

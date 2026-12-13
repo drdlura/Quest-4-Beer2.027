@@ -1,0 +1,182 @@
+{
+ "name": "Hessa, demon reaver",
+ "start": [
+  {
+   "goto": "flee"
+  }
+ ],
+ "nodes": {
+  "flee": {
+   "text": "Yield! I yield. Keep the glaive, it was a loaner anyway. And learn to do a barrel roll, it was embarrassing watching you just stand there.",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like nothing here is real?",
+     "goto": "s1"
+    },
+    {
+     "text": "Go.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Because we are hungry, little one, and you are not. The Reach is a furnace. Our grandmothers tried to farm it. The furnace ate the farms.",
+   "options": [
+    {
+     "text": "So you turned to raiding.",
+     "goto": "m2"
+    },
+    {
+     "text": "There must be another way.",
+     "goto": "m2b"
+    }
+   ]
+  },
+  "m2": {
+   "text": "Raiding, scavenging, 'requisitioning'. The Baron has many words. The portal hops from realm to realm, and every realm we visit ends up empty.",
+   "options": [
+    {
+     "text": "Who is this Baron?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m2b": {
+   "text": "Tell that to the Baron. He believes in quotas. And pits.",
+   "options": [
+    {
+     "text": "Who is this Baron?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m3": {
+   "text": "Baron Malgrith. A devil, though not THE Devil. Like being a duke, not the king. He is very bitter about it.",
+   "options": [
+    {
+     "text": "How do I get to him?",
+     "goto": "m4"
+    },
+    {
+     "text": "What's his weakness?",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "South of the crossroads, through the marsh. But his lieutenant's ward protects him. Gorvax is in Gallowport. Break Gorvax, break the ward.",
+   "options": [
+    {
+     "text": "What should I do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "Pride. When he's beaten, he'll offer you a deal. Every devil does. The cake is a lie, little one. So is the deal. Probably.",
+   "options": [
+    {
+     "text": "What should I do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "s1": {
+   "text": "The red pill or the blue one, you mean? I took both. Now I see green numbers falling like rain. Also, indigestion.",
+   "options": [
+    {
+     "text": "Green numbers?",
+     "goto": "s2"
+    },
+    {
+     "text": "That doesn't sound healthy.",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "Little symbols, raining on everything. On you too. You're mostly made of them. Don't be offended, so am I.",
+   "options": [
+    {
+     "text": "What do they say?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "Health is just a red bar to the ones watching. I can see yours, top left. It's lower than you think.",
+   "options": [
+    {
+     "text": "What else do you see?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s3": {
+   "text": "That there is no glaive. There is only the idea of a glaive, and a button that swings it.",
+   "options": [
+    {
+     "text": "Who presses the button?",
+     "goto": "s4"
+    },
+    {
+     "text": "You're making that up.",
+     "goto": "s4b"
+    }
+   ]
+  },
+  "s4": {
+   "text": "Someone very far away, eating snacks. I hope they are enjoying this. I hope they let me retire to a beach in the next update.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s4b": {
+   "text": "Of course I am. Someone wrote it. Someone writes all of it. Off you go, little one.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5": {
+   "text": "Go to Gallowport and deal with Gorvax. Then the Baron. Then maybe the portal shuts and I can stop pretending to be fierce. Yes?",
+   "options": [
+    {
+     "text": "OK.",
+     "goto": "m5_ok"
+    },
+    {
+     "text": "NO.",
+     "goto": "m5_no"
+    }
+   ]
+  },
+  "m5_ok": {
+   "text": "Good. Go. And roll, little one. Always roll.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5_no": {
+   "text": "But thou must!",
+   "options": [
+    {
+     "text": "...OK.",
+     "goto": "m5_ok"
+    }
+   ]
+  }
+ }
+}

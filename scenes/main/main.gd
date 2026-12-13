@@ -4,12 +4,19 @@ extends Node2D
 ## Everything is built in code with placeholder art for the vertical slice.
 
 const LEVELS := {
-	"village": preload("res://scripts/levels/village.gd"),
+	"village": preload("res://scripts/levels/overworld.gd"),  # the whole open world, Barleyford included
 	"tavern": preload("res://scripts/levels/tavern.gd"),
 	"home": preload("res://scripts/levels/home.gd"),
 }
 const FONT := preload("res://assets/fonts/PixelifySans.ttf")
 const VIEW := Vector2(480, 270)
+const ENDINGS := {
+	"death": "YOU DIED\n\nThe demons carried off Barleyford's last barrels, and you with them.\nSomewhere a bonfire flickers. It is not for you.",
+	"sealed": "LAST CALL\n\nThe devils sealed every stolen barrel and sack behind the portal.\nBarleyford and Gallowport are empty. The Empty Tankard finally lives up to its name.\nThe demons eat well this winter.",
+	"servant": "MIDDLE MANAGEMENT\n\nYou signed. You now oversee Forward Depot 7: twelve raiders, one quota, no beer.\nThe paperwork is eternal. Literally.",
+	"devil": "A DEVIL, NOT THE DEVIL\n\nYou took the horns. You raid a new world every week, and every week\nyou bring back the beer first. Your subordinates call you 'the Thirsty One'.",
+	"hero": "A WINNER IS YOU\n\nThe portal is dark. Osric rolls the first wagon down a safe East Road,\nand Hilda pours the first pint in days. It is the best beer you have ever had.\nThe demons, you hear, have started trying to farm.",
+}
 
 var level: Level
 var player: Player
@@ -21,7 +28,10 @@ var _dialogue: Control
 var _fade: ColorRect
 var _screen: Label  # title, pause and day cards
 var _busy := false  # true during fades
-var _state := "title"  # "title", "play", "paused"
+var _state := "title"  # "title", "play", "paused", "ending"
+var _pending_ending := ""  # decided when the devil's talk closes
+var _deal_after_win := false
+var _last_day := 0
 
 
 func _ready() -> void:
@@ -66,6 +76,7 @@ func _ready() -> void:
 	root.add_child(_screen)
 
 	GameState.day_started.connect(_on_day_started)
+	Horde.sealed.connect(func(): _end_game.call_deferred("sealed"))
 	_show_title()
 
 
@@ -84,7 +95,7 @@ func _show_title() -> void:
 	var text := "QUEST FOR BEER 2.027\n\n[Enter] New game"
 	if SaveManager.has_save():
 		text += "\n[C] Continue"
-	text += "\n\n\nMove: WASD / arrows    Run: Shift    Punch: J\nUse / talk: E or Space    Pause: Esc"
+	text += "\n\n\nMove: WASD / arrows    Run: Shift    Punch: J    Dodge: K\nUse / talk: E or Space    Pause: Esc"
 	_screen.text = text
 
 
@@ -92,6 +103,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or _busy:
 		return
 	match _state:
+		"ending":
+			if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+				_show_title()
+			elif event.keycode == KEY_C and SaveManager.has_save():
+				_start(true)
 		"title":
 			if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
 				_start(false)
@@ -128,8 +144,10 @@ func _pause_text() -> String:
 
 ## The current main-quest goal, from story flags.
 func objective() -> String:
+	if GameState.has_flag("lesser_devil_defeated"):
+		return "Gorvax spilled it: the Baron runs the raids from a portal in the marsh, south of the crossroads. End it."
 	if GameState.has_flag("met_distributor"):
-		return "Osric won't drive the East Road until the demon rumors are dealt with. (The road opens in a later build.)"
+		return "Osric won't drive the East Road until it's safe. Follow the road east toward Gallowport and find out who is behind the raids."
 	if GameState.has_flag("knows_distributor"):
 		return "Find Osric Dray, the distributor. His yard is southeast of the square."
 	if GameState.has_flag("heard_rumor"):
@@ -140,7 +158,9 @@ func objective() -> String:
 func _start(continue_game: bool) -> void:
 	_screen.text = ""
 	_state = "play"
+	_busy = false
 	get_tree().paused = false
+	player.controls_locked = false
 	GameState.reset()
 	var data := SaveManager.load_game() if continue_game else {}
 	var saved_player: Dictionary = data.get("player", {})
@@ -153,6 +173,7 @@ func _start(continue_game: bool) -> void:
 		player.from_dict(saved_player)
 		_camera.reset_smoothing()
 	player.stats_changed.emit()
+	_last_day = GameState.day
 	_fade_to(0.0)
 
 
@@ -204,6 +225,8 @@ func _sleep() -> void:
 	await _fade_to(1.0)
 	var day_before := GameState.day
 	GameState.advance_hours(8.0)
+	if _state == "ending":
+		return
 	player.rest()
 	_save()
 	if GameState.day == day_before:
@@ -216,6 +239,13 @@ func _sleep() -> void:
 
 
 func _on_player_died(_actor: Actor) -> void:
+	var killer: Node2D = player.last_attacker if is_instance_valid(player.last_attacker) else null
+	if killer is Devil:
+		_devil_talk(killer, "death")  # the devil offers a deal over your body
+		return
+	if killer is Demon:
+		_end_game.call_deferred("death")
+		return
 	_busy = true
 	player.controls_locked = true
 	await _fade_to(1.0)
@@ -223,6 +253,8 @@ func _on_player_died(_actor: Actor) -> void:
 	await get_tree().create_timer(1.5).timeout
 	_screen.text = ""
 	GameState.advance_hours(8.0)
+	if _state == "ending":
+		return
 	_load_level("home", "bed")
 	player.dead = false
 	player.hp = player.max_hp * 0.4
@@ -237,8 +269,52 @@ func _on_player_died(_actor: Actor) -> void:
 func _on_day_started(day: int) -> void:
 	if _state != "play":
 		return
+	if day > _last_day and level and not _busy:
+		_save.call_deferred()  # autosave every morning (not when a save is loaded)
+	_last_day = day
 	_screen.text = "DAY %d" % day
 	get_tree().create_timer(2.5).timeout.connect(func(): if _screen.text == "DAY %d" % day: _screen.text = "")
+
+
+# --- Demons, devils and endings ------------------------------------------------------
+
+## Story actions from dialogue files.
+func on_dialogue_action(action: String, npc: Npc) -> void:
+	match action:
+		"demon_drop":
+			if npc is Demon:
+				npc.drop_and_leave()
+		"deal_accept":
+			_pending_ending = "devil" if _deal_after_win else "servant"
+
+
+## The Baron is beaten. He kneels and offers a deal: refusing makes you the hero.
+func on_devil_beaten(devil: Devil) -> void:
+	_devil_talk(devil, "hero")
+
+
+func _devil_talk(devil: Devil, default_ending: String) -> void:
+	_pending_ending = default_ending
+	_deal_after_win = default_ending == "hero"
+	player.controls_locked = true
+	GameState.set_flag("_player_down", default_ending == "death")
+	_dialogue.open(devil)
+	await _dialogue.closed
+	GameState.set_flag("_player_down", false)
+	_end_game(_pending_ending)
+
+
+func _end_game(ending: String) -> void:
+	if _state == "ending":
+		return
+	_state = "ending"
+	_busy = false
+	get_tree().paused = true
+	await _fade_to(1.0)
+	var text: String = ENDINGS[ending] + "\n\n\n[Enter] Title screen"
+	if SaveManager.has_save():
+		text += "    [C] Load last save"
+	_screen.text = text
 
 
 func _save() -> void:

@@ -51,11 +51,11 @@ func die() -> void:
 
 
 ## Hits whatever is in front of the actor. Returns true if anything was hit.
-func strike(damage: float, reach := 11.0) -> bool:
+func strike(damage: float, reach := 11.0, box := Vector2(14, 16)) -> bool:
 	_swing = 0.15
 	queue_redraw()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(14, 16)
+	shape.size = box
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, global_position + Vector2(0, -6) + facing * reach)

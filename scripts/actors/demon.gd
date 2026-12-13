@@ -1,0 +1,340 @@
+class_name Demon
+extends Npc
+## A lesser or major demon in the overworld, driving a Horde record.
+##
+## Lesser demons (raiders): thin, ragged, long claws, purple, grey or green skin.
+## They walk to a town stockpile, take supplies and carry them to the portal.
+## They ignore the player unless attacked. When hit they drop their load and fight,
+## and below 35% health they run home. They can be talked to unless fighting.
+##
+## Major demons: big, armed, hostile on sight. Their swing is telegraphed (red area):
+## dodge it, then punch them while they recover. Punches outside the recovery
+## window mostly glance off. At 25% health they drop their weapon and run, and
+## can be talked to while running.
+
+const LESSER_SKINS := [Color("6a4a7a"), Color("5e6066"), Color("4a6a44")]
+const MAJOR_NAMES := ["Demon brute", "Demon reaver"]
+const MAJOR_WEAPONS := ["cleaver", "glaive"]
+const AGGRO_RANGE := 110.0
+const LEASH_RANGE := 280.0
+
+var rec: Dictionary
+var major := false
+
+var _fight := ""        # major: "", "chase", "windup", "swing", "recover"
+var _fight_time := 0.0
+var _stuck := 0.0
+var _detour := 0.0
+var _detour_dir := Vector2.ZERO
+var _last_pos := Vector2.ZERO
+
+
+func setup(r: Dictionary) -> Demon:
+	rec = r
+	id = r.id
+	kind = Kind.HUMAN  # set to DEMON in _ready: the Horde record decides if it exists
+	major = r.type == "major"
+	position = r.pos
+	if major:
+		look = "major"
+		max_hp = 90.0
+		damage = 18.0
+		speed = 24.0
+		chase_speed = 46.0
+		wander_radius = 36.0
+		body_size = Vector2(14, 22)
+		display_name = MAJOR_NAMES[r.persona]
+		dialogue_id = "demon_major_%d" % (r.persona + 1)
+		body_color = [Color("4a2626"), Color("2e2e3a")][r.persona]
+		head_color = [Color("8a3030"), Color("6a3a6a")][r.persona]
+	else:
+		look = "lesser"
+		max_hp = 30.0
+		damage = 6.0
+		speed = Horde.LESSER_SPEED
+		chase_speed = 56.0
+		body_size = Vector2(9, 15)
+		display_name = "Lesser demon"
+		dialogue_id = "demon_lesser_%d" % (r.persona + 1)
+		body_color = Color("4a3c30")  # rags
+		head_color = LESSER_SKINS[r.persona]
+	return self
+
+
+func _ready() -> void:
+	super._ready()
+	kind = Kind.DEMON
+	hp = rec.hp
+	_home = rec.get("post", position)
+	mood = "flee" if rec.state == "flee" else ("hostile" if rec.state == "hostile" else "calm")
+	_last_pos = position
+
+
+func _enter_tree() -> void:
+	Horde.live[id] = true
+
+
+func _exit_tree() -> void:
+	Horde.live.erase(id)
+
+
+func can_interact() -> bool:
+	if dead:
+		return false
+	return rec.state == "flee" or (not major and rec.state in ["raid", "return"])
+
+
+func interact(player: Player) -> void:
+	GameState.set_flag("_talk_fleeing", rec.state == "flee")
+	GameState.set_flag("_talk_carrying", rec.get("carrying", false))
+	super.interact(player)
+
+
+## Dialogue action: the raider hands over its load and goes home.
+func drop_and_leave() -> void:
+	if rec.get("carrying", false):
+		_drop_load()
+		Horde.send_home(rec, "flee")
+	elif rec.state == "raid":
+		Horde.send_home(rec, "flee")
+	mood = "flee"
+
+
+func take_hit(amount: float, from: Node2D) -> void:
+	var glancing: bool = major and rec.state != "flee" and _fight != "recover" and from is Player
+	if glancing:
+		amount *= 0.25
+		if randf() < 0.35:
+			say(["*CLANG*", "Hah!", "Too slow."].pick_random(), 1.0)
+	super.take_hit(amount, from)
+	if major and rec.state != "flee":
+		_knock *= 0.25  # big demons barely budge
+
+
+func _on_hit(from: Node2D) -> void:
+	rec.hp = hp
+	if hp <= 0.0:
+		return
+	if major:
+		if rec.state != "flee" and hp <= max_hp * 0.25:
+			_defeat_major()
+		elif _fight == "":
+			_engage()
+		return
+	if rec.get("carrying", false):
+		_drop_load()
+	if hp <= max_hp * 0.35:
+		if rec.state != "flee":
+			say(["Not the face!", "I yield! I yield!", "Mum!"].pick_random())
+			Horde.send_home(rec, "flee")
+			mood = "flee"
+	elif rec.state != "hostile" and rec.state != "flee" and from is Player:
+		say(["Mine!", "Hands off!", "Oi!"].pick_random())
+		rec.state = "hostile"
+		mood = "hostile"
+
+
+func _on_died() -> void:
+	GameState.killed_demons[id] = true
+	GameState.add_threat(-2)
+	if rec.get("carrying", false):
+		_drop_load()
+	Horde.remove(id)
+	queue_free()
+
+
+func _save() -> void:
+	pass  # the Horde record is the saved state
+
+
+func _drop_load() -> void:
+	rec.carrying = false
+	var loot := Loot.new()
+	loot.kind = "supplies"
+	loot.town = rec.route
+	loot.position = position + Vector2(6, 2)
+	get_parent().add_child.call_deferred(loot)
+
+
+func _engage() -> void:
+	_fight = "chase"
+	mood = "hostile"
+	say(["RRAAAGH!", "Fresh meat!", "You'll do."].pick_random())
+
+
+func _defeat_major() -> void:
+	GameState.killed_demons[id] = true
+	GameState.add_threat(-3)
+	_fight = ""
+	mood = "flee"
+	Horde.send_home(rec, "flee")
+	say(["Enough! ENOUGH!", "Keep it! Keep the stupid thing!"].pick_random(), 2.5)
+	var loot := Loot.new()
+	loot.kind = "weapon"
+	loot.weapon_name = MAJOR_WEAPONS[rec.persona]
+	loot.position = position + Vector2(-8, 2)
+	get_parent().add_child.call_deferred(loot)
+
+
+# --- Movement and fighting ------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	_attack_cd -= delta
+	velocity = Vector2.ZERO
+	if rec.get("wait", 0.0) > 0.0:
+		rec.wait -= delta
+	elif major:
+		_major_ai(delta, player)
+	else:
+		_lesser_ai(player)
+	move(delta)
+	rec.pos = position
+	queue_redraw()
+
+
+func _lesser_ai(player: Player) -> void:
+	match rec.state:
+		"hostile":
+			if player == null or player.dead or player.global_position.distance_to(global_position) > LEASH_RANGE:
+				Horde.send_home(rec, "return")
+				mood = "calm"
+			else:
+				_chase(player)
+		"flee":
+			_follow(chase_speed)
+		_:
+			_follow(speed)
+
+
+func _major_ai(delta: float, player: Player) -> void:
+	if rec.state == "flee":
+		_follow(chase_speed)
+		return
+	var alive := player != null and not player.dead
+	var dist := player.global_position.distance_to(global_position) if alive else 9999.0
+	if _fight == "":
+		if dist < AGGRO_RANGE:
+			_engage()
+		else:
+			_wander(delta)
+		return
+	_fight_time -= delta
+	match _fight:
+		"chase":
+			if dist > LEASH_RANGE:
+				_fight = ""
+				mood = "calm"
+				return
+			face_toward(player.global_position)
+			if dist > 20.0:
+				velocity = (player.global_position - global_position).normalized() * chase_speed
+			elif _attack_cd <= 0.0:
+				_fight = "windup"
+				_fight_time = 0.65
+		"windup":
+			if _fight_time <= 0.0:
+				_fight = "swing"
+				_fight_time = 0.15
+				strike(damage, 16.0, Vector2(28, 24))
+		"swing":
+			if _fight_time <= 0.0:
+				_fight = "recover"
+				_fight_time = 1.1
+		"recover":
+			if _fight_time <= 0.0:
+				_fight = "chase"
+				_attack_cd = 0.4
+
+
+## Walks the record's route. Sidesteps for a moment if something blocks the way.
+func _follow(spd: float) -> void:
+	var to := Horde.waypoint(rec) - position
+	if to.length() < 6.0:
+		Horde.reached(rec)
+		return
+	var dir := to.normalized()
+	if _detour > 0.0:
+		_detour -= get_physics_process_delta_time()
+		dir = (dir + _detour_dir * 1.5).normalized()
+	velocity = dir * spd
+	facing = _snap_dir(dir)
+	if position.distance_to(_last_pos) < spd * get_physics_process_delta_time() * 0.3:
+		_stuck += get_physics_process_delta_time()
+		if _stuck > 0.6:
+			_stuck = 0.0
+			_detour = 0.8
+			_detour_dir = dir.orthogonal() * (1.0 if randf() < 0.5 else -1.0)
+	else:
+		_stuck = 0.0
+	_last_pos = position
+
+
+# --- Placeholder art -----------------------------------------------------------------
+
+func _draw() -> void:
+	var w := body_size.x
+	var h := body_size.y
+	var white := _flash > 0.0
+	draw_rect(Rect2(-w / 2 - 1, -2, w + 2, 3), Color(0, 0, 0, 0.35))
+	if major:
+		_draw_major(w, h, white)
+	else:
+		_draw_lesser(w, h, white)
+
+
+func _draw_lesser(w: float, h: float, white: bool) -> void:
+	var skin := Color.WHITE if white else head_color
+	var rag := Color.WHITE if white else body_color
+	draw_rect(Rect2(-w / 2 + 1, -4, 2, 4), skin.darkened(0.3))  # legs
+	draw_rect(Rect2(w / 2 - 3, -4, 2, 4), skin.darkened(0.3))
+	draw_rect(Rect2(-w / 2, -h + 6, w, h - 9), rag)  # tattered tunic
+	for x in range(int(-w / 2), int(w / 2), 3):
+		draw_rect(Rect2(x, -4, 2, 2), rag)
+	draw_rect(Rect2(-w / 2 + 2, -h + 9, 2, 2), rag.darkened(0.4))  # holes
+	draw_rect(Rect2(1, -h + 12, 2, 1), rag.darkened(0.4))
+	for side in [-1.0, 1.0]:  # long arms and claws
+		var x: float = side * (w / 2 + 1)
+		draw_rect(Rect2(x - 1, -h + 7, 2, 8), skin)
+		draw_line(Vector2(x, -h + 15), Vector2(x + side * 2, -h + 19), Color("e8e0c8"), 1.0)
+		draw_line(Vector2(x - side, -h + 15), Vector2(x - side, -h + 19), Color("e8e0c8"), 1.0)
+	draw_rect(Rect2(-3, -h, 6, 6), skin)  # head and pointed ears
+	draw_rect(Rect2(-5, -h + 1, 2, 2), skin)
+	draw_rect(Rect2(3, -h + 1, 2, 2), skin)
+	if facing.y >= 0.0:
+		draw_rect(Rect2(facing.x * 2 - 2, -h + 2, 1, 1), Color("f0d040"))
+		draw_rect(Rect2(facing.x * 2 + 1, -h + 2, 1, 1), Color("f0d040"))
+	if rec.get("carrying", false):  # sack over the shoulder
+		draw_circle(Vector2(-facing.x * 4 - 2, -h + 4), 4.0, Color("a08458"))
+		draw_rect(Rect2(-facing.x * 4 - 3, -h, 2, 2), Color("6a5438"))
+
+
+func _draw_major(w: float, h: float, white: bool) -> void:
+	var body := Color.WHITE if white else body_color
+	var skin := Color.WHITE if white else head_color
+	if _fight == "windup":  # telegraph: where the swing will land
+		var center := Vector2(0, -6) + facing * 16.0
+		var pulse := 0.25 + 0.25 * sin(Time.get_ticks_msec() / 40.0)
+		draw_rect(Rect2(center - Vector2(14, 12), Vector2(28, 24)), Color(0.9, 0.1, 0.1, pulse))
+	draw_rect(Rect2(-w / 2 + 1, -5, 4, 5), skin.darkened(0.3))
+	draw_rect(Rect2(w / 2 - 5, -5, 4, 5), skin.darkened(0.3))
+	draw_rect(Rect2(-w / 2, -h + 7, w, h - 11), body)  # armour
+	draw_rect(Rect2(-w / 2, -h + 13, w, 2), body.lightened(0.2))
+	draw_rect(Rect2(-w / 2 - 3, -h + 8, 3, 9), skin)  # arms
+	draw_rect(Rect2(w / 2, -h + 8, 3, 9), skin)
+	draw_rect(Rect2(-4, -h, 8, 8), skin)  # head and horns
+	draw_rect(Rect2(-6, -h - 3, 2, 4), Color("e8d8a0"))
+	draw_rect(Rect2(4, -h - 3, 2, 4), Color("e8d8a0"))
+	if facing.y >= 0.0:
+		draw_rect(Rect2(facing.x * 2 - 3, -h + 3, 2, 1), Color("ffb030"))
+		draw_rect(Rect2(facing.x * 2 + 1, -h + 3, 2, 1), Color("ffb030"))
+	if rec.state != "flee":  # weapon, raised while winding up
+		var hand := Vector2((w / 2 + 2) * (facing.x if facing.x != 0.0 else 1.0), -h + 14)
+		var tip := hand + (Vector2(0, -14) if _fight == "windup" else facing * 12.0 + Vector2(0, -2))
+		draw_line(hand, tip, Color("5a4030"), 2.0)
+		draw_rect(Rect2(tip - Vector2(3, 3), Vector2(6, 6)), Color("9a9aa8"))
+	if _fight == "recover":  # winded: an opening
+		draw_rect(Rect2(-1, -h - 9, 2, 2), Color("f0f0a0"))
+		draw_rect(Rect2(3, -h - 11, 2, 2), Color("f0f0a0"))

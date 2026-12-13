@@ -64,6 +64,7 @@ func advance_day() -> void:
 
 ## Skips time forward (sleeping, blacking out). Crossing 06:00 starts the next day.
 func advance_hours(hours: float) -> void:
+	Horde.fast_forward(hours * REAL_SECONDS_PER_DAY / HOURS_PER_DAY)  # raids go on while you sleep
 	var end := hour + hours
 	while end >= DAY_START_HOUR + HOURS_PER_DAY and day < FINAL_DAY:
 		end -= HOURS_PER_DAY
@@ -117,6 +118,7 @@ func to_dict() -> Dictionary:
 		"day": day, "hour": hour, "threat": threat,
 		"flags": flags, "killed_demons": killed_demons,
 		"npc_states": npc_states, "broken_objects": broken_objects,
+		"horde": Horde.to_dict(),
 	}
 
 
@@ -128,6 +130,7 @@ func from_dict(data: Dictionary) -> void:
 	killed_demons = data.get("killed_demons", {})
 	npc_states = data.get("npc_states", {})
 	broken_objects = data.get("broken_objects", {})
+	Horde.from_dict(data.get("horde", {}))
 	clock_running = true
 	day_started.emit(day)
 

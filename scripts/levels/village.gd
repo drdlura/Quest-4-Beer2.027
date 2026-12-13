@@ -1,5 +1,6 @@
 extends Level
-## Barleyford, the home village (vertical-slice section of the overworld).
+## Barleyford, the home village: the northwest corner of the overworld
+## (scripts/levels/overworld.gd builds the rest on top of this).
 ## Placeholder layout: tavern and square in the middle, the hero's house to the
 ## west, the smithy and fields to the east, the distributor's yard to the southeast,
 ## and the East Road leaving the map on the right.
@@ -53,7 +54,7 @@ func build() -> void:
 	block(Rect2(452, 332, 16, 12), Color("4a4a50"), Color("22303a"), 6)  # well
 	block(Rect2(790, 500, 44, 16), Color("5a3c22"), Color("7a5432"), 8)  # wagon
 	trigger(Vector2(930, 296), "read", "Read the signpost", {"text":
-		"EAST ROAD - Gallowport, a day's walk.\n(The road beyond this point is not built yet in this test build.)"})
+		"EAST ROAD - Gallowport, a day's walk.\nBelow, freshly painted: 'BEWARE OF DEMONS. And bandits. Mostly demons.'"})
 	trigger(Vector2(420, 296), "read", "Read the notice board", {"text":
 		"NOTICE: The beer delivery is LATE. Complaints to the distributor, not the barkeep. - Management"})
 
@@ -100,9 +101,3 @@ func build() -> void:
 		npc({"id": "rat_%d" % i, "kind": Npc.Kind.MOB, "look": "rat", "position": Vector2(740 + i * 60, 140 + i * 30),
 			"max_hp": 20.0, "damage": 4.0, "speed": 22.0, "chase_speed": 66.0, "wander_radius": 40.0,
 			"body_size": Vector2(9, 5), "body_color": Color("5a4a3e"), "head_color": Color("7a6656")})
-	# Higher-level mob: stray imps by the East Road. Hostile on sight, stay dead once killed.
-	for i in 2:
-		npc({"id": "imp_east_%d" % i, "kind": Npc.Kind.DEMON, "look": "imp",
-			"position": Vector2(900, 230 + i * 160), "max_hp": 30.0, "damage": 7.0, "speed": 30.0,
-			"chase_speed": 52.0, "wander_radius": 30.0, "body_size": Vector2(9, 12),
-			"body_color": Color("8a2a2a"), "head_color": Color("a83a3a")})

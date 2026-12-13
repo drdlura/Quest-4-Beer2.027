@@ -1,0 +1,284 @@
+{
+ "name": "Gorvax, lesser devil",
+ "start": [
+  {
+   "if": "_player_down",
+   "goto": "deal"
+  },
+  {
+   "if": "lesser_devil_defeated",
+   "goto": "beaten"
+  },
+  {
+   "goto": "intro"
+  }
+ ],
+ "nodes": {
+  "intro": {
+   "text": "Well, well. The beer boy. Gorvax, Lieutenant of Infernal Logistics. You've been punching my staff. Do you know how hard it is to hire in the Reach?",
+   "options": [
+    {
+     "text": "Give back what you stole.",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever wonder if you're the villain of someone's game?",
+     "goto": "s1"
+    },
+    {
+     "text": "Let's skip the talking.",
+     "goto": "fight"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Give back? The Baron needs a hundred loads before winter. All your barrels are belong to us. ...That sounded better in my head.",
+   "options": [
+    {
+     "text": "Why does he need so much?",
+     "goto": "m2"
+    },
+    {
+     "text": "That made no sense.",
+     "goto": "m2b"
+    }
+   ]
+  },
+  "m2": {
+   "text": "Because the Reach grows nothing but blisters and the Baron grows nothing but ambition. He feeds the horde, the horde loves him. Simple.",
+   "options": [
+    {
+     "text": "Where's our beer?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m2b": {
+   "text": "Neither does a hero who turns up to a devil fight with bare knuckles. Yet here we are.",
+   "options": [
+    {
+     "text": "Where's our beer?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m3": {
+   "text": "Not here. Sorry, hero, but your beer is in another realm. Through the portal. Behind the Baron.",
+   "options": [
+    {
+     "text": "Then I'll go through you to get there.",
+     "goto": "m4"
+    },
+    {
+     "text": "What if I just walk away?",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "You'll try. I charge, you roll, I hit a wall, you hit me. I've seen how this goes in the planning meetings. I still have to do it.",
+   "options": [
+    {
+     "text": "Let's go.",
+     "goto": "fight"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "Then the stores get sealed, your town starves and I get a bonus. Honestly, I'd prefer that. Shall we?",
+   "options": [
+    {
+     "text": "No. Let's go.",
+     "goto": "fight"
+    }
+   ]
+  },
+  "fight": {
+   "text": "Then hold still. This will be super effective.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s1": {
+   "text": "Every day. I'm a sub-boss, you know. Do you know what a sub-boss is? A boss nobody remembers. Halfway through the story.",
+   "options": [
+    {
+     "text": "Someone will remember you.",
+     "goto": "s2"
+    },
+    {
+     "text": "Halfway is better than nothing.",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "Liar. They'll remember the Baron. They'll remember you. I'm the one you beat for the key.",
+   "options": [
+    {
+     "text": "Is there a key?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "Is it? Some devils get reincarnated as slimes and get forty volumes and a cartoon. I got logistics.",
+   "options": [
+    {
+     "text": "That's rough.",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s3": {
+   "text": "I've lost this fight four hundred times on these docks. Every time I wake up right here. Same speech. You look surprised every time, too.",
+   "options": [
+    {
+     "text": "I've never met you before.",
+     "goto": "s4"
+    },
+    {
+     "text": "Then why keep doing it?",
+     "goto": "s4b"
+    }
+   ]
+  },
+  "s4": {
+   "text": "That's what you said last time. Return by death, they call it. The memories come back eventually. Usually right about... now.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "fight"
+    }
+   ]
+  },
+  "s4b": {
+   "text": "Because the alternative is nothing, and I don't fancy nothing. Neither do you, I'd wager. Let's give whoever's watching a good show.",
+   "options": [
+    {
+     "text": "Let's.",
+     "goto": "fight"
+    }
+   ]
+  },
+  "beaten": {
+   "text": "Enough! Enough. Ugh, my horns are in my ears. Fine. You win. The ward on the Baron is broken. Happy?",
+   "options": [
+    {
+     "text": "Where's the Baron?",
+     "goto": "b1"
+    },
+    {
+     "text": "Do you remember this time?",
+     "goto": "bs1"
+    }
+   ]
+  },
+  "b1": {
+   "text": "In the marsh, south of the crossroads, sitting by his precious portal. Without my ward he can actually be hurt. He'll hate that.",
+   "options": [
+    {
+     "text": "Any advice?",
+     "goto": "b2"
+    },
+    {
+     "text": "Why tell me?",
+     "goto": "b2b"
+    }
+   ]
+  },
+  "b2": {
+   "text": "When he takes off, don't stand still. When he lands, he huffs like an old bellows. That's your opening.",
+   "options": [
+    {
+     "text": "Anything else?",
+     "goto": "b3"
+    }
+   ]
+  },
+  "b2b": {
+   "text": "Because he'll blame me anyway. Might as well earn it. Also, the dental plan is terrible.",
+   "options": [
+    {
+     "text": "Anything else?",
+     "goto": "b3"
+    }
+   ]
+  },
+  "bs1": {
+   "text": "...Yes. And I remember that you win. I always lose this one. Maybe next loop I'll be a slime.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "deal": {
+   "text": "Down already? Shame. You've got spirit, beer boy. Here's an offer: sign with Infernal Logistics. Middle management. Dental plan. Eternal.",
+   "options": [
+    {
+     "text": "I accept.",
+     "goto": "deal_yes",
+     "action": "deal_accept"
+    },
+    {
+     "text": "Never.",
+     "goto": "deal_no"
+    }
+   ]
+  },
+  "deal_yes": {
+   "text": "Wonderful! Sign here, here and... in blood, here. Welcome aboard. Your first task: fetch me a beer.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "end"
+    }
+   ]
+  },
+  "deal_no": {
+   "text": "Your loss. Literally.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "end"
+    }
+   ]
+  },
+  "b3": {
+   "text": "And when you beat him, he'll offer you a deal. They always do. Don't sign anything that's on fire. Go to the portal and finish this. Will you?",
+   "options": [
+    {
+     "text": "OK.",
+     "goto": "b3_ok"
+    },
+    {
+     "text": "NO.",
+     "goto": "b3_no"
+    }
+   ]
+  },
+  "b3_ok": {
+   "text": "Then I'm off. Gorvax out. Puff of smoke. Very dramatic.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "b3_no": {
+   "text": "But thou must!",
+   "options": [
+    {
+     "text": "...OK.",
+     "goto": "b3_ok"
+    }
+   ]
+  }
+ }
+}

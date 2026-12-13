@@ -1,0 +1,270 @@
+{
+ "name": "Grubb, lesser demon",
+ "start": [
+  {
+   "if": "_talk_fleeing",
+   "goto": "flee"
+  },
+  {
+   "if": "_talk_carrying",
+   "goto": "carrying"
+  },
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Grubb. Raider, third grade, Local 13 of the Brotherhood of Lesser Fiends. I'm on the clock, so make it quick.",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like someone else is moving your legs?",
+     "goto": "s1"
+    },
+    {
+     "text": "Turn around and go home.",
+     "goto": "home",
+     "action": "demon_drop"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "carrying": {
+   "text": "Load's signed for, mate. You want it back, file a grievance with Gorvax.",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like someone else is moving your legs?",
+     "goto": "s1"
+    },
+    {
+     "text": "Put the sack down and go home.",
+     "goto": "drop",
+     "action": "demon_drop"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "flee": {
+   "text": "Right, that's an injury on the job. I'm clocking off. Union rules.",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like someone else is moving your legs?",
+     "goto": "s1"
+    },
+    {
+     "text": "Go on, then. Run.",
+     "goto": "end"
+    }
+   ]
+  },
+  "drop": {
+   "text": "Fine. Take it. Put it in my file: 'Achievement unlocked: mugged by a human.'",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "home": {
+   "text": "Walking off the job. First strike in three hundred years. Feels good, actually.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Quota. The Baron wants a hundred loads before the portal seals for winter. Grubb carries what Grubb is told to carry.",
+   "options": [
+    {
+     "text": "A hundred loads of what?",
+     "goto": "m2"
+    },
+    {
+     "text": "And if you don't?",
+     "goto": "m2b"
+    }
+   ]
+  },
+  "m2": {
+   "text": "Grain, salt, cheese, beer. Especially beer. Back home the only thing that ferments is the ground, and you don't want to drink that.",
+   "options": [
+    {
+     "text": "Can't you grow your own?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m2b": {
+   "text": "Then I go in the pit. Not a metaphor. There's a literal pit. It has a waiting list.",
+   "options": [
+    {
+     "text": "Can't you grow your own?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m3": {
+   "text": "In the Ashen Reach? It rains cinders, the rivers boil and the dirt bites. We tried farming once. The farm won.",
+   "options": [
+    {
+     "text": "So who's in charge of all this?",
+     "goto": "m4"
+    },
+    {
+     "text": "That's grim.",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "Gorvax runs the stores at the Gallowport docks. Charges in a straight line at anything that moves. Dodge him and he'll knock himself silly. Didn't hear it from me.",
+   "options": [
+    {
+     "text": "What do you think I should do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "Grim? We're demons. Grim is our cheerful setting. War never changes, mate, but the hours keep getting longer.",
+   "options": [
+    {
+     "text": "So who's in charge?",
+     "goto": "m4"
+    }
+   ]
+  },
+  "m5": {
+   "text": "Me? I'd sort Gorvax out first. Bust the lieutenant and the Baron's ward goes down. Then maybe we all get a day off. Deal?",
+   "options": [
+    {
+     "text": "OK.",
+     "goto": "m5_ok"
+    },
+    {
+     "text": "NO.",
+     "goto": "m5_no"
+    }
+   ]
+  },
+  "m5_ok": {
+   "text": "Solidarity, mate. I'll tell the lads to walk slow.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5_no": {
+   "text": "But thou must!",
+   "options": [
+    {
+     "text": "...OK.",
+     "goto": "m5_ok"
+    }
+   ]
+  },
+  "s1": {
+   "text": "Every shift. Same route, same stones, same stockpile. I've walked this road four hundred times and never once seen the other side of a hill.",
+   "options": [
+    {
+     "text": "Same stones?",
+     "goto": "s2"
+    },
+    {
+     "text": "Have you tried walking off the road?",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "Waypoints, I call them. Little invisible stones. I walk to one, then the next. Something put them there. Something with a plan.",
+   "options": [
+    {
+     "text": "Something like what?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "Tried it once. Walked into a tree for an hour until something 'unstuck' me. Felt like being nudged by a giant finger.",
+   "options": [
+    {
+     "text": "Something like what?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s3": {
+   "text": "I've seen things you people wouldn't believe. Wheat fields that didn't catch fire. Rain that was just water. All those moments, lost in a save file.",
+   "options": [
+    {
+     "text": "A save file?",
+     "goto": "s4"
+    },
+    {
+     "text": "That's oddly poetic.",
+     "goto": "s4b"
+    }
+   ]
+  },
+  "s4": {
+   "text": "That's what the Baron calls his ledger. 'Write it to the save file.' Every load, every raider. And when it's loaded again, we're all back where we were.",
+   "options": [
+    {
+     "text": "That's horrifying.",
+     "goto": "s5"
+    }
+   ]
+  },
+  "s4b": {
+   "text": "Union newsletter. I do the poetry corner. Next issue: 'Do Demons Dream of Electric Goats?'",
+   "options": [
+    {
+     "text": "Do they?",
+     "goto": "s5b"
+    }
+   ]
+  },
+  "s5": {
+   "text": "These violent raids have violent ends, mate. I'd just like to know who's writing mine.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s5b": {
+   "text": "Every night. Same goat. Same dream. Same waypoints.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}
