@@ -8,6 +8,9 @@ var size := Vector2(480, 270)
 var outdoor := true
 var spawns := {}  # name -> Vector2
 var entities: Node2D  # y-sorted: actors, props, buildings
+## Added to every position the helpers below place, so a level's layout can be
+## built in local coordinates and dropped anywhere (Barleyford inside the overworld).
+var origin := Vector2.ZERO
 
 var _ground: Array = []  # [Rect2, Color]
 
@@ -31,7 +34,7 @@ func _draw() -> void:
 
 
 func ground(rect: Rect2, color: Color) -> void:
-	_ground.append([rect, color])
+	_ground.append([Rect2(rect.position + origin, rect.size), color])
 
 
 ## Scatters small darker specks over a rect, so big flat areas read as texture.
@@ -39,13 +42,13 @@ func speckle(rect: Rect2, color: Color, count: int, seed_value := 1) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for i in count:
-		var p := rect.position + Vector2(rng.randf() * rect.size.x, rng.randf() * rect.size.y)
+		var p := origin + rect.position + Vector2(rng.randf() * rect.size.x, rng.randf() * rect.size.y)
 		_ground.append([Rect2(p.floor(), Vector2(2, 1)), color])
 
 
 func block(rect: Rect2, color: Color, top: Color, height := 0.0, style := "box") -> Block:
 	var b := Block.new()
-	b.position = Vector2(rect.position.x, rect.end.y)
+	b.position = origin + Vector2(rect.position.x, rect.end.y)
 	b.size = rect.size
 	b.height = height
 	b.color = color
@@ -74,7 +77,7 @@ func wall(rect: Rect2) -> void:
 
 func trigger(pos: Vector2, action: String, label: String, data := {}) -> Trigger:
 	var t := Trigger.new()
-	t.position = pos
+	t.position = origin + pos
 	t.action = action
 	t.label = label
 	t.data = data
@@ -84,7 +87,7 @@ func trigger(pos: Vector2, action: String, label: String, data := {}) -> Trigger
 
 func crate(pos: Vector2, id: String, drop := "", barrel := false) -> void:
 	var b := Breakable.new()
-	b.position = pos
+	b.position = origin + pos
 	b.id = level_id + ":" + id
 	b.drop = drop
 	if barrel:
@@ -95,7 +98,7 @@ func crate(pos: Vector2, id: String, drop := "", barrel := false) -> void:
 
 func pickup(pos: Vector2, kind: String, id: String) -> void:
 	var p := Pickup.new()
-	p.position = pos
+	p.position = origin + pos
 	p.kind = kind
 	p.id = level_id + ":" + id
 	entities.add_child(p)
@@ -105,11 +108,13 @@ func npc(props: Dictionary) -> Npc:
 	var n := Npc.new()
 	for key in props:
 		n.set(key, props[key])
+	n.position += origin
 	entities.add_child(n)
 	return n
 
 
 func _add_bounds() -> void:
+	origin = Vector2.ZERO
 	wall(Rect2(-16, -16, size.x + 32, 16))
 	wall(Rect2(-16, size.y, size.x + 32, 16))
 	wall(Rect2(-16, 0, 16, size.y))
