@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "assets/art_src", ROOT / "assets/world"
 
 # name: (source file, width in world units)
-OBJECTS = {"tavern": ("tavern.jpeg", 150), "cottage": ("cottage.jpeg", 112)}
+OBJECTS = {"tavern": ("tavern.jpeg", 150), "cottage": ("cottage.jpeg", 112),
+           "porter_house": ("porter_house.jpeg", 170), "smithy": ("smithy.jpeg", 140),
+           "tavern_interior": ("tavern_interior.jpeg", 320)}
 GROUND = {"barleyford_ground": ("barleyford_ground.jpeg", 1008)}
 
 

@@ -16,8 +16,10 @@ const STOCKPILE := Vector2(560, 392)
 const FIRE_SPOTS := [Vector2(128, 172), Vector2(300, 345), Vector2(710, 352), Vector2(508, 532), Vector2(904, 172)]
 const TAVERN := "res://assets/world/tavern.png"
 const COTTAGE := "res://assets/world/cottage.png"
+const SMITHY := "res://assets/world/smithy.png"
+const PORTER_HOUSE := "res://assets/world/porter_house.png"
 ## Osric's spot outside his yard once he is back from Gallowport.
-const OSRIC_HOME := Vector2(560, 425)
+const OSRIC_HOME := Vector2(519, 510)
 
 var _town := Vector2.ZERO  # Barleyford's offset in the overworld
 
@@ -42,11 +44,10 @@ func build() -> void:
 		{"text": "Nobody answers. Someone has scratched 'NOT REAL' into the wood."})
 	art_building(COTTAGE, Vector2(714, 175), 112)
 	art_building(COTTAGE, Vector2(904, 155), 112)
-	art_building(COTTAGE, Vector2(710, 335), 108)  # smithy
-	block(Rect2(752, 340, 20, 10), Color("3a3a3a"), Color("5a5a5a"), 6)  # anvil
+	art_building(SMITHY, Vector2(712, 338), 140)
 	art_building(COTTAGE, Vector2(909, 335), 112)
 	art_building(COTTAGE, Vector2(223, 510), 120)
-	art_building(COTTAGE, Vector2(508, 516), 124)  # Osric's yard
+	art_building(PORTER_HOUSE, Vector2(515, 492), 170, 0, "", {}, 0.7, 43)  # Osric's house, stables and yard
 	art_building(COTTAGE, Vector2(871, 495), 76)  # shed
 	block(Rect2(357, 360, 20, 12), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, "invisible")  # well
 
@@ -65,11 +66,11 @@ func build() -> void:
 		"NOTICE: The beer delivery is LATE. Complaints to the distributor, not the barkeep. - Management"})
 
 	# Breakables.
-	crate(Vector2(470, 540), "crate1", "bread")
-	crate(Vector2(486, 540), "crate2")
-	crate(Vector2(470, 556), "crate3")
-	crate(Vector2(620, 520), "barrel1", "water", true)
-	crate(Vector2(636, 520), "barrel2", "", true)
+	crate(Vector2(450, 505), "crate1", "bread")
+	crate(Vector2(466, 505), "crate2")
+	crate(Vector2(450, 520), "crate3")
+	crate(Vector2(482, 520), "barrel1", "water", true)
+	crate(Vector2(498, 520), "barrel2", "", true)
 	crate(Vector2(176, 152), "home_crate", "bread")
 
 	# People.
@@ -103,7 +104,7 @@ func _osric(pos: Vector2) -> Npc:
 
 
 func _wagon() -> void:
-	block(Rect2(580, 538, 44, 16), Color("5a3c22"), Color("7a5432"), 8)
+	block(Rect2(565, 500, 40, 14), Color("5a3c22"), Color("7a5432"), 8)  # in the yard
 
 
 ## Runs while this area is loaded: he hurries in off the East Road and home to his yard.
@@ -112,6 +113,8 @@ func _porter_arrives() -> void:
 	origin = _town
 	_wagon()
 	var osric := _osric(Vector2(995, EAST_ROAD_Y))
-	osric.path = [Vector2(OSRIC_HOME.x, EAST_ROAD_Y) + _town, OSRIC_HOME + _town]
+	# Off the road, down the lane past the square, round to his yard gate on the south side.
+	osric.path = [Vector2(367, EAST_ROAD_Y) + _town, Vector2(367, 556) + _town,
+		Vector2(OSRIC_HOME.x, 556) + _town, OSRIC_HOME + _town]
 	origin = saved
 	osric.say("Make way! MAKE WAY!", 3.0)
