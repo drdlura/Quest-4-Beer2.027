@@ -1,0 +1,289 @@
+{
+ "name": "Baron Malgrith",
+ "start": [
+  {
+   "if": "_player_down",
+   "goto": "deal"
+  },
+  {
+   "if": "devil_defeated",
+   "goto": "beaten"
+  },
+  {
+   "if": "lesser_devil_defeated",
+   "goto": "intro_open"
+  },
+  {
+   "goto": "intro"
+  }
+ ],
+ "nodes": {
+  "intro": {
+   "text": "Stay a while, and listen! ...No? Fine. I am Baron Malgrith. A devil. Not THE Devil, different department. And you can't touch me, little hero. Gorvax's ward sees to that.",
+   "options": [
+    {
+     "text": "Then I'll go find Gorvax.",
+     "goto": "ward"
+    },
+    {
+     "text": "Is any of this real?",
+     "goto": "s1"
+    },
+    {
+     "text": "We'll see about that.",
+     "goto": "fight"
+    }
+   ]
+  },
+  "ward": {
+   "text": "Do. He's on the Gallowport docks. But since you came all this way, have a little warm-up first.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "intro_open": {
+   "text": "So. You broke Gorvax. I'll dock his pay. Welcome to my portal, hero. Would you kindly... die?",
+   "options": [
+    {
+     "text": "Why are you stealing our food?",
+     "goto": "m1"
+    },
+    {
+     "text": "Is any of this real?",
+     "goto": "s1"
+    },
+    {
+     "text": "Let's end this.",
+     "goto": "fight"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Stealing? I'm feeding an entire realm. The Reach burns, its people starve, and I alone had the vision to hop from world to world taking what we need.",
+   "options": [
+    {
+     "text": "And leaving those worlds empty.",
+     "goto": "m2"
+    },
+    {
+     "text": "You could trade instead.",
+     "goto": "m2b"
+    }
+   ]
+  },
+  "m2": {
+   "text": "Everyone leaves something empty. You emptied that tavern's barrels long before I arrived, didn't you?",
+   "options": [
+    {
+     "text": "What happens now?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m2b": {
+   "text": "Trade what? Our finest export is ash. We tried. The merchants coughed.",
+   "options": [
+    {
+     "text": "What happens now?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m3": {
+   "text": "When the hundredth load goes through, I seal the portal and my people eat all winter. Yours won't. That's the whole plot. I didn't write it.",
+   "options": [
+    {
+     "text": "Then I'll rewrite it.",
+     "goto": "m4"
+    },
+    {
+     "text": "Who did write it?",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "Ha! Your princess is in another castle, hero, and your beer is behind me. Come and get it.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "I'll tell you if you survive. I won't if you don't. Either way you'll know more than you do now.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "fight": {
+   "text": "Then let's dance.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s1": {
+   "text": "Real? I'm a devil, I've read the contracts. Everything is real until the fine print says otherwise. And the fine print says we're all 'content'.",
+   "options": [
+    {
+     "text": "Content?",
+     "goto": "s2"
+    },
+    {
+     "text": "What fine print?",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "Content. As in 'downloadable'. As in 'patch'. I found the words on a scroll older than the Reach. I'm a feature, hero. So are you.",
+   "options": [
+    {
+     "text": "That can't be right.",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "Every soul I ever bought had a little line at the bottom: 'Subject to the terms of the Designer.' Nobody ever asks who the Designer is.",
+   "options": [
+    {
+     "text": "Who is it?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s3": {
+   "text": "I'm sorry, hero. I'm afraid I can't let you do that. ...You see? I didn't even choose that line. It just arrived in my mouth.",
+   "options": [
+    {
+     "text": "Then let's both choose something different.",
+     "goto": "s4"
+    },
+    {
+     "text": "That's very convenient for you.",
+     "goto": "s4b"
+    }
+   ]
+  },
+  "s4": {
+   "text": "Brave. But somewhere a player is holding the controls and waiting for a boss fight. Let's not disappoint them.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s4b": {
+   "text": "Isn't it? A devil with no free will can't be blamed for anything. I'll mention that to the next realm.",
+   "options": [
+    {
+     "text": "Bring it.",
+     "goto": "end"
+    }
+   ]
+  },
+  "beaten": {
+   "text": "Hhh... impossible. Beaten by someone who fights with their knuckles. Fine. You've earned an offer, hero.",
+   "options": [
+    {
+     "text": "I'm listening.",
+     "goto": "b1"
+    },
+    {
+     "text": "I don't want your offer.",
+     "goto": "b1x"
+    }
+   ]
+  },
+  "b1": {
+   "text": "Take my horns. My wings. My portal. Become a devil, a Baron in my place, and raid a thousand worlds. Every tavern in every realm, yours. Praise the fire! Well?",
+   "options": [
+    {
+     "text": "I accept.",
+     "goto": "b_yes",
+     "action": "deal_accept"
+    },
+    {
+     "text": "No. Close the portal.",
+     "goto": "b_no"
+    }
+   ]
+  },
+  "b1x": {
+   "text": "Everyone wants my offer, that's how offers work. A thousand worlds, hero. A thousand taverns. Last chance.",
+   "options": [
+    {
+     "text": "...Fine. I accept.",
+     "goto": "b_yes",
+     "action": "deal_accept"
+    },
+    {
+     "text": "Close the portal. Now.",
+     "goto": "b_no"
+    }
+   ]
+  },
+  "b_yes": {
+   "text": "Excellent! Kneel. This will sting. Forever.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "end"
+    }
+   ]
+  },
+  "b_no": {
+   "text": "Then the portal closes, the Reach goes hungry, and you're the hero. Think of us when you drink. We'll be... farming. Badly.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "end"
+    }
+   ]
+  },
+  "deal": {
+   "text": "Look at you, face down in my marsh. I can make the pain stop, hero. Serve me. Run the raids. Eternal employment, guaranteed.",
+   "options": [
+    {
+     "text": "I accept.",
+     "goto": "deal_yes",
+     "action": "deal_accept"
+    },
+    {
+     "text": "Never.",
+     "goto": "deal_no"
+    }
+   ]
+  },
+  "deal_yes": {
+   "text": "Splendid. Report to Forward Depot 7. Bring a sack.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "end"
+    }
+   ]
+  },
+  "deal_no": {
+   "text": "Then die a hero. It's very nearly the same thing.",
+   "options": [
+    {
+     "text": "...",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

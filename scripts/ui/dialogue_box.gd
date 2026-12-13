@@ -13,8 +13,12 @@ extends Control
 ##   }
 ## }
 ## Conditions on start entries and options: "if" / "unless" (flag names), "min_day".
-## Effects on nodes and options: "set" (flag name), "action" ("drink" or "eat").
+## Effects on nodes and options: "set" (flag name), "action" ("drink", "eat", or a story
+## action Main handles: "demon_drop", "deal_accept").
 ## text_by_day is picked by town state, so lines escalate as the demons advance.
+
+## Emitted when the box closes (after a conversation or a message).
+signal closed
 
 const PATH := "res://data/dialogue/%s.json"
 const CHARS_PER_SEC := 70.0
@@ -24,6 +28,7 @@ var _data := {}
 var _options: Array = []
 var _selected := 0
 var _typing := false
+var _npc: Npc
 
 var _name: Label
 var _text: Label
@@ -61,6 +66,7 @@ func _ready() -> void:
 
 ## Starts the conversation of an NPC.
 func open(npc: Npc) -> void:
+	_npc = npc
 	_data = _load(npc.dialogue_id)
 	if _data.is_empty():
 		return
@@ -89,6 +95,7 @@ func _show() -> void:
 func _close() -> void:
 	hide()
 	get_tree().paused = false
+	closed.emit()
 
 
 func _load(id: String) -> Dictionary:
@@ -119,6 +126,10 @@ func _apply(effects: Dictionary) -> void:
 			player.consume(1.0, 4.0)
 		"eat":
 			player.consume(2.0, 20.0)
+		"":
+			pass
+		var other:  # story actions (demons, devil deals) are handled by Main
+			get_tree().call_group("main", "on_dialogue_action", other, _npc)
 
 
 func _goto(node_id: String) -> void:

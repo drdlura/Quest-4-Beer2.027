@@ -1,0 +1,287 @@
+{
+ "name": "Skulk, lesser demon",
+ "start": [
+  {
+   "if": "_talk_fleeing",
+   "goto": "flee"
+  },
+  {
+   "if": "_talk_carrying",
+   "goto": "carrying"
+  },
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Oh! Evening. Or morning. I'm Skulk. Don't mind me, just passing through to your... storehouse. For reasons.",
+   "options": [
+    {
+     "text": "What do you want with our stores?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like someone else is moving your legs?",
+     "goto": "s1"
+    },
+    {
+     "text": "Turn around and go home.",
+     "goto": "home",
+     "action": "demon_drop"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "carrying": {
+   "text": "This? This is a sack. Of... rocks. Heavy, delicious rocks. Please don't hit me.",
+   "options": [
+    {
+     "text": "What do you want with our stores?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like someone else is moving your legs?",
+     "goto": "s1"
+    },
+    {
+     "text": "Put the sack down and go home.",
+     "goto": "drop",
+     "action": "demon_drop"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "flee": {
+   "text": "I'm going, I'm going! Back to the portal! Please don't hit me again, Mum says I bruise like a plum. Because I'm purple.",
+   "options": [
+    {
+     "text": "What do you want with our stores?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like someone else is moving your legs?",
+     "goto": "s1"
+    },
+    {
+     "text": "Go on, then. Run.",
+     "goto": "end"
+    }
+   ]
+  },
+  "drop": {
+   "text": "Fine. Fine! Take it. Tell the barkeep Skulk says sorry. He doesn't know me, but tell him anyway.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "home": {
+   "text": "Going home empty-handed. The wife will be thrilled. She'll eat my tail.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Where I'm from, the Ashen Reach, the soil is on fire. Not 'hot'. On fire. You plant a turnip, you get a small explosion.",
+   "options": [
+    {
+     "text": "So you steal from us instead?",
+     "goto": "m2"
+    },
+    {
+     "text": "Have you tried fireproof turnips?",
+     "goto": "m2b"
+    }
+   ]
+  },
+  "m2": {
+   "text": "We scavenge. Every realm near a portal gets a visit. It's not personal. Your realm just has really nice barley.",
+   "options": [
+    {
+     "text": "Who sends you?",
+     "goto": "m3"
+    },
+    {
+     "text": "It feels personal.",
+     "goto": "m2c"
+    }
+   ]
+  },
+  "m2b": {
+   "text": "My brother-in-law tried. Lost both eyebrows and a goat. The goat came back, but different.",
+   "options": [
+    {
+     "text": "Who sends you?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m2c": {
+   "text": "Says the man who smashes pots in strangers' houses looking for coins. We're all looting, love. You just call it adventuring.",
+   "options": [
+    {
+     "text": "Who sends you?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m3": {
+   "text": "The Baron. Baron Malgrith. A devil, but not THE Devil, he's very touchy about that. He opened the portal, and his lieutenant Gorvax runs the stores at the Gallowport docks.",
+   "options": [
+    {
+     "text": "What happens to everything you take?",
+     "goto": "m4"
+    },
+    {
+     "text": "Where's this portal?",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "Through the portal it goes. Once the Baron has a hundred loads, he seals it up for the winter. Then your lot starve instead of mine. Like I said. Not personal.",
+   "options": [
+    {
+     "text": "What do you think I should do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "South of the crossroads, in the marsh. Follow the smell of sulphur and paperwork.",
+   "options": [
+    {
+     "text": "What do you think I should do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "m5": {
+   "text": "If I were you? Which I'm glad I'm not? I'd go to Gallowport and have a word with Gorvax. With your fists. Then the Baron's ward drops. Will you?",
+   "options": [
+    {
+     "text": "OK.",
+     "goto": "m5_ok"
+    },
+    {
+     "text": "NO.",
+     "goto": "m5_no"
+    }
+   ]
+  },
+  "m5_ok": {
+   "text": "Brilliant. Don't tell them I told you. I've got a family. Eleven of them. Twelve if the egg hatches.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5_no": {
+   "text": "But thou must!",
+   "options": [
+    {
+     "text": "...OK.",
+     "goto": "m5_ok"
+    }
+   ]
+  },
+  "s1": {
+   "text": "Funny you should ask. I wasn't always a demon. I was a turnip farmer. Then a runaway hay cart hit me, everything went white, and I woke up here. Purple.",
+   "options": [
+    {
+     "text": "That sounds like a story I've heard before.",
+     "goto": "s2"
+    },
+    {
+     "text": "Did you get any special powers?",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "Everyone in the Reach has the same story! Cart, white light, purple. Hundreds of us. You'd think the carts would slow down.",
+   "options": [
+    {
+     "text": "Maybe it's a pattern.",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "I was promised a cheat skill. I got 'Carry Sack, Level 1'. No status window, nothing. I still shout 'Status!' every morning. Nothing.",
+   "options": [
+    {
+     "text": "Maybe it's a pattern.",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s3": {
+   "text": "A pattern. Yes. Like someone writes the same story over and over, and we're the ones living it. 'Reincarnated as a Sack Carrier', volume twelve.",
+   "options": [
+    {
+     "text": "What if you're right?",
+     "goto": "s4"
+    },
+    {
+     "text": "You need some sleep.",
+     "goto": "s4b"
+    }
+   ]
+  },
+  "s4": {
+   "text": "Then somewhere there's a reader. Maybe they're watching you right now, picking what you say next. Do you ever feel that?",
+   "options": [
+    {
+     "text": "...Yes.",
+     "goto": "s5"
+    },
+    {
+     "text": "No. I choose my own words.",
+     "goto": "s5b"
+    }
+   ]
+  },
+  "s4b": {
+   "text": "Demons don't sleep. We 'despawn'. That's the word they use for it. Who says despawn about a person?",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s5": {
+   "text": "Then we're both background characters. Nice to meet you, fellow extra. Mind the carts.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "s5b": {
+   "text": "That's exactly what someone else's words would say. Mind the carts.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

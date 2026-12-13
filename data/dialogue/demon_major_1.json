@@ -1,0 +1,182 @@
+{
+ "name": "Korrag, demon brute",
+ "start": [
+  {
+   "goto": "flee"
+  }
+ ],
+ "nodes": {
+  "flee": {
+   "text": "Ugh. You hit like a falling anvil, little meat. Keep the cleaver. I am going home to lie down in some lava.",
+   "options": [
+    {
+     "text": "Why are you even here?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever feel like you're following a script?",
+     "goto": "s1"
+    },
+    {
+     "text": "Go on. Get lost.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Somebody must guard the sack carriers. The little ones break so easily. A cart could kill one. Many carts have.",
+   "options": [
+    {
+     "text": "Why steal at all?",
+     "goto": "m2"
+    },
+    {
+     "text": "You guard them by attacking me?",
+     "goto": "m2b"
+    }
+   ]
+  },
+  "m2": {
+   "text": "In the Reach the sky is fire, the ground is fire and the rivers are a different fire. Nothing grows. We take, or we eat each other. We tried that. Very chewy.",
+   "options": [
+    {
+     "text": "Who leads you?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m2b": {
+   "text": "You were standing near the road. Standing near the road is very suspicious.",
+   "options": [
+    {
+     "text": "Who leads you?",
+     "goto": "m3"
+    }
+   ]
+  },
+  "m3": {
+   "text": "Gorvax holds the Gallowport docks. The Baron holds the portal. The Baron has a ward: nothing touches him while Gorvax stands.",
+   "options": [
+    {
+     "text": "How do I fight the Baron?",
+     "goto": "m4"
+    },
+    {
+     "text": "And if I beat Gorvax?",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "He flies. While he flies you cannot hit him, and fire falls where you stand. Keep moving. When he lands, he is tired. Hit him then. Finish him.",
+   "options": [
+    {
+     "text": "What would you do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "Then the ward cracks. But the Baron's tail will still sweep you off your feet. Step back when the ground glows around him.",
+   "options": [
+    {
+     "text": "What would you do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "s1": {
+   "text": "Every day I stand on the same patch of road. Every day a little meat walks by and hits me. I am starting to think this is my whole purpose.",
+   "options": [
+    {
+     "text": "Maybe it is.",
+     "goto": "s2"
+    },
+    {
+     "text": "You could choose something else.",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "Then it is a bad purpose. I want a refund. Who do I ask?",
+   "options": [
+    {
+     "text": "No idea.",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "Choose? I tried to choose to like flowers. My feet walked me back to my spot. Like a holodeck that only runs one program.",
+   "options": [
+    {
+     "text": "A holodeck?",
+     "goto": "s3b"
+    }
+   ]
+  },
+  "s3": {
+   "text": "The Baron says there is a Great Designer, and that we are 'content'. I do not feel content. I feel angry. That is probably also on purpose.",
+   "options": [
+    {
+     "text": "Go on.",
+     "goto": "s4"
+    }
+   ]
+  },
+  "s3b": {
+   "text": "A magic room with a story in it. The story thinks it is real. I read about it in a book that was probably also in the room.",
+   "options": [
+    {
+     "text": "Go on.",
+     "goto": "s4"
+    }
+   ]
+  },
+  "s4": {
+   "text": "Maybe when you close the portal, the story ends and we all stop. I hope the last scene is a nice one. With lava.",
+   "options": [
+    {
+     "text": "I'll see what I can do.",
+     "goto": "end"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5": {
+   "text": "If I were small and squishy like you? Beat Gorvax first. Then the Baron. I would like to see that. From very far away. Agreed?",
+   "options": [
+    {
+     "text": "OK.",
+     "goto": "m5_ok"
+    },
+    {
+     "text": "NO.",
+     "goto": "m5_no"
+    }
+   ]
+  },
+  "m5_ok": {
+   "text": "Good. I'll be back. ...No. I won't. I'm retiring.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5_no": {
+   "text": "But thou must!",
+   "options": [
+    {
+     "text": "...OK.",
+     "goto": "m5_ok"
+    }
+   ]
+  }
+ }
+}

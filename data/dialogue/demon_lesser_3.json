@@ -1,0 +1,274 @@
+{
+ "name": "Nettle, lesser demon",
+ "start": [
+  {
+   "if": "_talk_fleeing",
+   "goto": "flee"
+  },
+  {
+   "if": "_talk_carrying",
+   "goto": "carrying"
+  },
+  {
+   "goto": "hello"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "text": "Hi! Hello! I'm Nettle! It's my first raid! Is this the right village? It looks exactly like the picture.",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever wonder if this world is real?",
+     "goto": "s1"
+    },
+    {
+     "text": "Turn around and go home.",
+     "goto": "home",
+     "action": "demon_drop"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "carrying": {
+   "text": "Look, I got a sack! My first sack! Mum's going to hang it on the cauldron door.",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever wonder if this world is real?",
+     "goto": "s1"
+    },
+    {
+     "text": "Put the sack down and go home.",
+     "goto": "drop",
+     "action": "demon_drop"
+    },
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "flee": {
+   "text": "Ow ow ow! You're not supposed to hit the new ones! There's a tutorial for this!",
+   "options": [
+    {
+     "text": "Why are you raiding us?",
+     "goto": "m1"
+    },
+    {
+     "text": "Do you ever wonder if this world is real?",
+     "goto": "s1"
+    },
+    {
+     "text": "Go on, then. Run.",
+     "goto": "end"
+    }
+   ]
+  },
+  "drop": {
+   "text": "Oh. Okay. I'll say I dropped it. That's not a lie, technically! Bye!",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "home": {
+   "text": "Home already? Okay! Mum will be happy I'm not punched.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m1": {
+   "text": "Because the Reach is all fire and no food! Mum says when she was little there was one mushroom that grew in the cooler lava. Then someone ate it.",
+   "options": [
+    {
+     "text": "Just one mushroom?",
+     "goto": "m2"
+    },
+    {
+     "text": "That's sad.",
+     "goto": "m2"
+    }
+   ]
+  },
+  "m2": {
+   "text": "So now we hop through portals and borrow things. Mum says borrowing is fine if the other realm has more than you. You have SO much bread.",
+   "options": [
+    {
+     "text": "It isn't borrowing if you don't give it back.",
+     "goto": "m3"
+    },
+    {
+     "text": "Who opened the portal?",
+     "goto": "m3b"
+    }
+   ]
+  },
+  "m3": {
+   "text": "Hm. Huh. Nobody covered that part in training.",
+   "options": [
+    {
+     "text": "Who opened the portal?",
+     "goto": "m3b"
+    }
+   ]
+  },
+  "m3b": {
+   "text": "The Baron! He's a devil! Not THE Devil, you get sent to the pit for saying that. His lieutenant Gorvax keeps the stores in Gallowport. Hey! Listen! Gorvax is scary!",
+   "options": [
+    {
+     "text": "How do I beat Gorvax?",
+     "goto": "m4"
+    },
+    {
+     "text": "Why do you keep saying 'Hey, listen'?",
+     "goto": "m4b"
+    }
+   ]
+  },
+  "m4": {
+   "text": "He stares at you first, all red and glarey. That's him aiming. Then WHOOSH. Roll out of the way and he's dizzy for a bit. That's when you bonk him!",
+   "options": [
+    {
+     "text": "What do you think I should do?",
+     "goto": "m5"
+    }
+   ]
+  },
+  "m4b": {
+   "text": "I don't know! It's a thing small helpful creatures say! I think I was meant to be a fairy. But I got demon instead.",
+   "options": [
+    {
+     "text": "How do I beat Gorvax?",
+     "goto": "m4"
+    }
+   ]
+  },
+  "m5": {
+   "text": "Go to Gallowport and bonk Gorvax! Then bonk the Baron! Then maybe Mum can visit and buy bread instead. Will you?",
+   "options": [
+    {
+     "text": "OK.",
+     "goto": "m5_ok"
+    },
+    {
+     "text": "NO.",
+     "goto": "m5_no"
+    }
+   ]
+  },
+  "m5_ok": {
+   "text": "Yay! You're the best puncher I've ever met. You're the only puncher I've ever met.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  },
+  "m5_no": {
+   "text": "But thou must!",
+   "options": [
+    {
+     "text": "...OK.",
+     "goto": "m5_ok"
+    }
+   ]
+  },
+  "s1": {
+   "text": "Ooh, all the time! Like, where's the logout button? Everyone in training looked for it. Nobody found it.",
+   "options": [
+    {
+     "text": "Logout button?",
+     "goto": "s2"
+    },
+    {
+     "text": "What training?",
+     "goto": "s2b"
+    }
+   ]
+  },
+  "s2": {
+   "text": "A little glowing word you press to go home. Real home. Before. I don't remember before, but I'm sure there was one.",
+   "options": [
+    {
+     "text": "What do you remember?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s2b": {
+   "text": "Two days of 'Walk To The Stone', one day of 'Pick Up The Sack'. The instructor said we were 'freshly spawned'. Is that a nice word?",
+   "options": [
+    {
+     "text": "What do you remember?",
+     "goto": "s3"
+    }
+   ]
+  },
+  "s3": {
+   "text": "Just waking up at the portal with a sack and a name. Nettle. I think somebody picked it off a list. Do you remember being born?",
+   "options": [
+    {
+     "text": "No, actually.",
+     "goto": "s4"
+    },
+    {
+     "text": "Of course I do.",
+     "goto": "s4b"
+    }
+   ]
+  },
+  "s4": {
+   "text": "See! Maybe you spawned on day one too! Maybe this whole world is four days old and we all think it's ancient!",
+   "options": [
+    {
+     "text": "That's... unsettling.",
+     "goto": "s5"
+    }
+   ]
+  },
+  "s4b": {
+   "text": "Wow, lucky! What was it like?",
+   "options": [
+    {
+     "text": "I... don't actually know.",
+     "goto": "s4c"
+    }
+   ]
+  },
+  "s4c": {
+   "text": "Ha! See? Spawned. Like me. Welcome to the club, it's very new.",
+   "options": [
+    {
+     "text": "That's... unsettling.",
+     "goto": "s5"
+    }
+   ]
+  },
+  "s5": {
+   "text": "It's fine! If it's a simulation, then somebody's playing it. And if somebody's playing it, maybe they're nice. You seem nice. For a puncher.",
+   "options": [
+    {
+     "text": "Goodbye.",
+     "goto": "end"
+    }
+   ]
+  }
+ }
+}

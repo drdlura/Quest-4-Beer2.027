@@ -74,16 +74,48 @@ func _run() -> void:
 		if n is Npc and n.id == "bram":
 			n.take_hit(5.0, player)
 			_check(n.mood == "hostile", "Bram fights back when hit")
-		if n is Npc and n.id == "imp_east_0":
-			_check(n.mood == "hostile", "imps start hostile")
-			n.take_hit(100.0, player)
-	_check(gs.killed_demons.has("imp_east_0"), "killed demon is remembered")
+
+	# Open world, demons and devils.
+	var lvl: Level = main.level
+	_check(lvl.size.x >= 4000.0, "the overworld spans Barleyford to Gallowport")
+	_check(Horde.records.has("major_crossroads"), "day 1 posts a major demon at the crossroads")
+	var devils := lvl.entities.get_children().filter(func(n): return n is Devil)
+	_check(devils.size() == 2, "both devils are in the world")
+	var rec: Dictionary = Horde.spawn_lesser(player.position + Vector2(10, 0), "barleyford", "return")
+	rec.carrying = true
+	await _frames(2)
+	var raider: Demon
+	var brute: Demon
+	for n in lvl.entities.get_children():
+		if n is Demon and n.id == rec.id:
+			raider = n
+		if n is Demon and n.id == "major_crossroads":
+			brute = n
+	_check(raider != null and raider.can_interact(), "a raider walks in the world and can be talked to")
+	raider.take_hit(5.0, player)
+	_check(not rec.carrying and rec.state == "hostile", "a hit raider drops its load and fights")
+	await _frames(2)
+	_check(lvl.entities.get_children().any(func(n): return n is Loot), "the dropped supplies can be picked up")
+	raider.take_hit(15.0, player)
+	_check(rec.state == "flee" and raider.can_interact(), "a badly hurt raider runs and can be talked to")
+	brute.take_hit(10.0, player)
+	_check(is_equal_approx(brute.hp, 87.5), "punches glance off a major demon outside its opening")
+	brute._fight = "recover"
+	brute.take_hit(10.0, player)
+	_check(is_equal_approx(brute.hp, 77.5), "punches land fully while it recovers")
+	brute.take_hit(60.0, player)
+	_check(Horde.records.major_crossroads.state == "flee" and gs.killed_demons.has("major_crossroads")
+		and brute.can_interact(), "a beaten major demon drops its weapon and runs")
+	var dlg: Control = main._dialogue
+	for file in ["demon_lesser_1", "demon_lesser_2", "demon_lesser_3", "demon_major_1", "demon_major_2",
+			"devil_gorvax", "devil_baron"]:
+		_check(not dlg._load(file).is_empty(), "dialogue file %s loads" % file)
+	gs.hour = 8.0
 
 	# Tavern and the main-quest dialogue chain.
 	main._go_through_door("tavern", "door")
 	await _frames(60)
 	_check(main.level.level_id == "tavern", "door leads into the tavern")
-	var dlg: Control = main._dialogue
 	var wendel: Npc
 	for n in main.level.entities.get_children():
 		if n is Npc and n.id == "wendel":
@@ -117,6 +149,31 @@ func _run() -> void:
 	main._sleep()
 	await _frames(120)
 	_check(gs.day == 2 and absf(gs.hour - 7.0) < 0.2, "sleeping at 23:00 wakes on day 2 at 07:00")
+
+	# Raids go on while the player is indoors or asleep.
+	var plunder_before: int = Horde.plunder
+	Horde.fast_forward(900.0)
+	_check(Horde.plunder > plunder_before, "raiders deliver plunder while the player is away")
+
+	# Endings: losing to a devil and taking the deal, then the stores being sealed.
+	main._go_through_door("village", "tavern_door")
+	await _frames(60)
+	var gorvax: Devil
+	for n in main.level.entities.get_children():
+		if n is Devil and not n.greater:
+			gorvax = n
+	main._devil_talk(gorvax, "death")
+	_check(dlg.is_open() and dlg._options.any(func(o): return o.get("action") == "deal_accept"), "losing to a devil brings a deal")
+	dlg._apply(dlg._options.filter(func(o): return o.get("action") == "deal_accept")[0])
+	dlg._close()
+	await _frames(40)
+	_check(main._state == "ending" and main._screen.text.begins_with("MIDDLE MANAGEMENT"), "taking the deal after losing is the servant ending")
+	main._start(false)
+	await _frames(10)
+	Horde.plunder = 98
+	Horde.deliver()
+	await _frames(40)
+	_check(main._state == "ending" and main._screen.text.begins_with("LAST CALL"), "100 plunder seals the stores and ends the game")
 
 	print("\n%s (%d failed)" % ["OK" if _fails == 0 else "FAILED", _fails])
 	get_tree().quit(1 if _fails else 0)
