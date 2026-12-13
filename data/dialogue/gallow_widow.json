@@ -1,0 +1,126 @@
+{
+ "name": "Widow Kettle",
+ "start": [{"if": "lesser_devil_defeated", "goto": "after"}, {"goto": "hello"}],
+ "nodes": {
+  "hello": {
+   "text_by_day": [
+    "Mind the step, dearie. Widow Kettle. Forty years on this street and I've never seen the docks this busy. Or this purple.",
+    "They took my washing! The whole line! What does a demon want with bloomers?",
+    "My street's on fire, dearie. Again. I'm keeping the kettle on. Somebody has to.",
+    "Still here. Still got the kettle. Sit, if there's anywhere left to sit."
+   ],
+   "options": [
+    ["What's happening to Gallowport?", "w_what"],
+    ["Ever feel you've lived this day before?", "sim"],
+    ["Is there a Mister Kettle?", "w_husband"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "w_what": {
+   "text": "Raiders, dearie. Grey and purple, rags and claws. They come up from the marsh, empty the stores and carry it all to the docks.",
+   "options": [
+    ["Has anyone fought back?", "w_fought"],
+    ["Why the docks?", "w_docks"]
+   ]
+  },
+  "w_fought": {
+   "text": "The guard post locked its own door. The innkeeper's barricaded in with the last barrel. The right man in the wrong place could make all the difference. We haven't got one.",
+   "options": [
+    ["You have one now.", "w_now"]
+   ]
+  },
+  "w_docks": {
+   "text": "That's where the big one waits. Gorvax. Counts every sack. My Albert would've given him what for. Albert gave everyone what for.",
+   "options": [
+    ["Who's Albert?", "w_husband"],
+    ["You've got me instead.", "w_now"]
+   ]
+  },
+  "w_husband": {
+   "text": "Albert. Lost at sea, thirty years back. 'What is a man? A miserable little pile of secrets!' he'd shout, then laugh. Never did know what it meant.",
+   "options": [
+    ["I'm sorry.", "w_now"]
+   ]
+  },
+  "w_now": {
+   "text": "Are you, now? You look like you mostly hit things. ...Which is exactly what we need. Here, dearie. Have a biscuit for the road.",
+   "options": [
+    ["Thanks. What now?", "advice"],
+    ["Is the biscuit safe?", "w_biscuit"]
+   ]
+  },
+  "w_biscuit": {
+   "text": "It's been in my apron since the second siege. It's safer than you are.",
+   "options": [
+    ["...What now?", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Go down to the docks and knock that Gorvax off his crate. Then whatever's behind him. Will you, dearie?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "after": {
+   "text": "You did it, dearie! The big one's gone from the docks. But they're still marching south, toward that hum in the marsh.",
+   "options": [
+    ["What's in the marsh?", "w_marsh"],
+    ["Ever feel you've lived this day before?", "sim"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "w_marsh": {
+   "text": "Albert always said: don't go in the marsh, it eats boots. Now it's eating the whole world, a sack at a time.",
+   "options": [
+    ["I'll stop it.", "w_marsh2"]
+   ]
+  },
+  "w_marsh2": {
+   "text": "Then take the south road at the crossroads, and take a lantern. And come back for tea after. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "sim": {
+   "text": "Lived it before? Dearie, I've lived THIS day four hundred times. Same bloomers stolen. Same fire. Same kettle.",
+   "options": [
+    ["How do you know?", "s_know"],
+    ["Maybe it's just age.", "s_age"]
+   ]
+  },
+  "s_age": {
+   "text": "Age forgets. This doesn't. I remember every time you've walked up and asked me that. You always ask in the same order.",
+   "options": [
+    ["...Sorry.", "s_know"]
+   ]
+  },
+  "s_know": {
+   "text": "Albert's why. The sea took him, and a year later he walked back up the pier. Dry. Smiling. Didn't know his own name. The sea made him out of my memories.",
+   "options": [
+    ["That's impossible.", "s_sea"],
+    ["What happened to him?", "s_sea"]
+   ]
+  },
+  "s_sea": {
+   "text": "He lived out his days with me, kind as anything, and never asked a single question. Like someone built him to keep me company. Maybe someone built all of us.",
+   "options": [
+    ["Built you for what?", "s_for"]
+   ]
+  },
+  "s_for": {
+   "text": "To keep YOU company, dearie. You're the only one who walks in from the edge of the world. The rest of us just wait for you.",
+   "options": [
+    ["That's sad.", "s_sad"],
+    ["Then I'll keep coming back.", "s_back"]
+   ]
+  },
+  "s_sad": {
+   "text": "It's a living. Or near enough. Go on now, the kettle's about to boil. It's always about to boil."
+  },
+  "s_back": {
+   "text": "That's sweet. Albert said that too. Then the sea had him again. Mind the water, dearie."
+  }
+ }
+}

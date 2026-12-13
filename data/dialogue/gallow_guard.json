@@ -1,0 +1,133 @@
+{
+ "name": "Sergeant Brask",
+ "start": [{"if": "lesser_devil_defeated", "goto": "after"}, {"goto": "hello"}],
+ "nodes": {
+  "hello": {
+   "text_by_day": [
+    "Halt. Gallowport watch. Well, what's left of it. Sergeant Brask. The rest of the watch is behind that door. Hiding.",
+    "More raiders last night. I held the gate. Alone. Because nobody else will open the door.",
+    "The town's burning and I'm still on gate duty. Nobody relieved me. Nobody ever relieves me.",
+    "Gate's still held. Not much left behind it."
+   ],
+   "options": [
+    ["What's going on in Gallowport?", "g_what"],
+    ["Why are you the only one at your post?", "sim"],
+    ["Why is the watch hiding?", "g_hide"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "g_what": {
+   "text": "Raiders. Little ones come in waves, grab what they can carry and go. Hit one and it drops the sack. Hit it hard and it just runs.",
+   "options": [
+    ["And the big ones?", "g_big"],
+    ["Where do they take it all?", "g_where"]
+   ]
+  },
+  "g_big": {
+   "text": "Horned brutes with cleavers. They swing slow, so step aside, then hit. If you're winded, back off. You must construct additional... no. Sorry. Long night.",
+   "options": [
+    ["Who leads them?", "g_leader"]
+   ]
+  },
+  "g_where": {
+   "text": "Down to the docks. Their boss sits there counting loot. Gorvax. A lesser devil, the little ones say. They never lie. It's unsettling.",
+   "options": [
+    ["A lesser devil?", "g_leader"]
+   ]
+  },
+  "g_leader": {
+   "text": "Wings, tail, horns. He glares, then charges. The last lad who stood in the way got flattened like a pie crust. I'd send the watch, but, well. The door.",
+   "options": [
+    ["I'll handle him.", "g_handle"],
+    ["Why not go yourself?", "g_why"]
+   ]
+  },
+  "g_why": {
+   "text": "Orders. 'Hold the gate.' Nobody's told me to stop. 'Wake me when you need me,' I told the captain once. He never did.",
+   "options": [
+    ["I need you to hold the gate.", "g_handle"]
+   ]
+  },
+  "g_handle": {
+   "text": "...Then I'll hold it. You go and finish the fight. Finish HIM, as they shout down at the pit fights.",
+   "options": [
+    ["Where do I go?", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "The docks. East end of the high street, past the harbour stores. Dodge the charge, then hit him. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "g_hide": {
+   "text": "Last week a raider asked them, very politely, for the armoury key. They handed it over. Now they're too ashamed to come out.",
+   "options": [
+    ["Can't you order them out?", "g_order"]
+   ]
+  },
+  "g_order": {
+   "text": "I'm a sergeant. They're all captains. Gallowport promotes for long service, and nobody's ever done anything else."
+  },
+  "after": {
+   "text": "You flattened Gorvax! The watch still won't come out, but I told them through the door. They cheered. Quietly.",
+   "options": [
+    ["What's left?", "g_after"],
+    ["Why are you the only one at your post?", "sim"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "g_after": {
+   "text": "The little ones are fleeing to the marsh, south of the crossroads. Whatever's down there is the real boss. Big wings, I hear.",
+   "options": [
+    ["Any advice?", "g_after2"]
+   ]
+  },
+  "g_after2": {
+   "text": "When it flies, keep moving. When it lands, it's winded. That's your window. Go finish the fight. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "sim": {
+   "text": "Every day. Same post, same door, same 'halt'. Sometimes I think I was summoned here, one of four heroes, and the other three got the good weapons.",
+   "options": [
+    ["Four heroes?", "s_four"],
+    ["Summoned by who?", "s_who"]
+   ]
+  },
+  "s_four": {
+   "text": "Sword, spear, bow and... gate. I got the gate. The sword hero gets the parades. I get the draughts.",
+   "options": [
+    ["Who summoned you?", "s_who"]
+   ]
+  },
+  "s_who": {
+   "text": "Some king, a glowing circle on the floor. Before that I was in a great tower, at a desk, staring into a glowing window. Then everything went white.",
+   "options": [
+    ["Is that so bad?", "s_bad"],
+    ["Do you want to go back?", "s_back"]
+   ]
+  },
+  "s_bad": {
+   "text": "Here I'm a guard in a world of demons. There I was a guard in a world of spreadsheets. Hard to say which is worse.",
+   "options": [
+    ["What's a spreadsheet?", "s_sheet"]
+   ]
+  },
+  "s_back": {
+   "text": "Sometimes. There's a tale of a skeleton king who stayed in his world after everyone else logged off. Kept running his kingdom alone. I get that.",
+   "options": [
+    ["That's bleak.", "s_bleak"]
+   ]
+  },
+  "s_sheet": {
+   "text": "A grid of little boxes where joy goes to die. Here at least the demons are honest about wanting your stuff."
+  },
+  "s_bleak": {
+   "text": "It's a gate. Someone has to hold it. Even when the world ends, I'll be here saying halt. Halt. See? Still works."
+  }
+ }
+}

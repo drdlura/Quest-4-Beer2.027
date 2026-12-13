@@ -1,0 +1,140 @@
+{
+ "name": "Tam the Dockhand",
+ "start": [{"if": "lesser_devil_defeated", "goto": "after"}, {"goto": "hello"}],
+ "nodes": {
+  "hello": {
+   "text_by_day": [
+    "Shh! Get down! ...Oh. You're not purple. Tam, dockhand. Don't mind the crate. I'm hiding in it. Professionally.",
+    "They came up the pier again last night. Took the salt cod. Who steals salt cod? Desperate things, that's who.",
+    "Half the warehouse is gone. I'd help, but I've got a very important crate to sit in.",
+    "Is it over? It sounds over. I'm staying in the crate."
+   ],
+   "options": [
+    ["Who's running the raids?", "d_who"],
+    ["Do the fish ever seem... fake to you?", "sim"],
+    ["Why the crate?", "d_crate"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "d_who": {
+   "text": "Big red brute at the end of the docks. Horns, wings, tail. Calls himself Gorvax. Has a clipboard. Every sack the little ones bring, he ticks off.",
+   "options": [
+    ["A devil with a clipboard?", "d_clip"],
+    ["Where do the sacks go?", "d_sacks"]
+   ]
+  },
+  "d_clip": {
+   "text": "He's management. Shouts 'Get over here!' and the little ones scurry. Saw him charge clean through a stack of barrels once.",
+   "options": [
+    ["Charge?", "d_charge"]
+   ]
+  },
+  "d_sacks": {
+   "text": "Stacked by the harbour stores, then carried south to the marsh at night. Long line of them, like ants with luggage.",
+   "options": [
+    ["How do I stop it?", "d_charge"]
+   ]
+  },
+  "d_charge": {
+   "text": "When he charges, he can't turn. Glares first, red eyes, then WHAM, straight line. Then he's stuck shaking his horns. That's when you hit him.",
+   "options": [
+    ["Got it. Dodge, then hit.", "advice"],
+    ["Have you tried it?", "d_tried"]
+   ]
+  },
+  "d_tried": {
+   "text": "Me? I watched from the crate. Very carefully. Crate-watching is a skill. Nobody's ever found me.",
+   "options": [
+    ["I found you.", "d_found"]
+   ]
+  },
+  "d_found": {
+   "text": "...Well. You're good. Kept you waiting, huh? Sorry. Always wanted to say that from inside a box.",
+   "options": [
+    ["...", "advice"]
+   ]
+  },
+  "advice": {
+   "text": "Right. Go to the end of the docks, find Gorvax, let him charge, then give him one for the salt cod. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "d_crate": {
+   "text": "Safest place on any dock. Nobody looks in a crate. Unless they're after coins. Then it's every crate, every pot, every barrel.",
+   "options": [
+    ["Who looks for coins in pots?", "d_coins"]
+   ]
+  },
+  "d_coins": {
+   "text": "Heroes. Smash everything, read every bookshelf, kick every chicken. Saw one roll into a crate once looking for a heart."
+  },
+  "after": {
+   "text": "You beat Gorvax! I saw it. Well, I heard it. From the crate. The little ones are all heading south to the marsh now.",
+   "options": [
+    ["What's in the marsh?", "d_marsh"],
+    ["Do the fish ever seem... fake to you?", "sim"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "d_marsh": {
+   "text": "The portal. Fishermen say it hums, and the big one sits beside it. Wings like sails.",
+   "options": [
+    ["The big one?", "d_baron"],
+    ["Any advice?", "d_advice2"]
+   ]
+  },
+  "d_baron": {
+   "text": "Baron Malgrith. The little ones whisper it like a sneeze. One told me he's not THE Devil. Seemed very important to him that I knew.",
+   "options": [
+    ["Any advice?", "d_advice2"]
+   ]
+  },
+  "d_advice2": {
+   "text": "Don't stand still. Things with wings come down hard. Take the south road from the crossroads. Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
+  },
+  "sim": {
+   "text": "Fake? ...Funny. Every morning the same fish on the pier. Same scales, same face. I named him Douglas. Fish shouldn't come back every day.",
+   "options": [
+    ["Maybe it's a different fish.", "s_diff"],
+    ["Why Douglas?", "s_douglas"]
+   ]
+  },
+  "s_douglas": {
+   "text": "After the old sailors' farewell: 'So long, and thanks for all the fish.' Nobody knows where it comes from. Nobody knows where anything here comes from.",
+   "options": [
+    ["Where do YOU come from?", "s_from"]
+   ]
+  },
+  "s_diff": {
+   "text": "Same notch in the fin. I checked. So I asked him straight: what's the answer, Douglas? He said nothing. I think the answer's forty-two.",
+   "options": [
+    ["Forty-two what?", "s_42"]
+   ]
+  },
+  "s_42": {
+   "text": "Don't know. But I've a feeling the question's the problem, not the answer. Like this whole port was built to work something out.",
+   "options": [
+    ["Work what out?", "s_from"]
+   ]
+  },
+  "s_from": {
+   "text": "That's it, isn't it. I don't know. I remember a towel, a grey city, and big yellow ships in the sky. Then I'm on the docks, holding a fish.",
+   "options": [
+    ["Sounds like you were reborn.", "s_reborn"],
+    ["Maybe you hit your head.", "s_head"]
+   ]
+  },
+  "s_reborn": {
+   "text": "Reborn as a dockhand. Not a hero, not a dragon, not even a vending machine. A dockhand. With a fish. Somebody's having a laugh."
+  },
+  "s_head": {
+   "text": "Probably. Still, whatever happens, I'm keeping my towel. A fellow should always know where his towel is."
+  }
+ }
+}
