@@ -1,69 +1,89 @@
 {
  "name": "Old Wendel",
- "start": [{"goto": "hello"}],
+ "start": [{"if": "porter_back", "unless": "wendel_gloated", "goto": "told_you"}, {"goto": "hello"}],
  "nodes": {
   "hello": {
    "text_by_day": [
-    "Ah. Another thirsty face. Pull up a stool, there's nothing to drink anyway.",
+    "Ah, my partner in crime. Sit. There's nothing to drink, and we both know whose fault that is.",
     "You again. Folk say the East Road's crawling with something. Still no beer, mind.",
     "Shut the door! Quick! ...Oh, it's you. Sit. They can't get you if you're sitting. That's a rule, I think.",
     "Still here. Still on the stool. Everyone else is gone, but the stool and I have an understanding."
    ],
    "options": [
-    ["Why is there no beer?", "rumor", {"set": "heard_rumor"}],
+    ["When's the beer coming back?", "rumor", {"set": "heard_rumor"}],
+    ["Do you ever feel like someone's... steering you?", "sim"],
+    ["How's the stew?", "stew"],
+    ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Back again? Still no beer. I checked the drip tray. Twice.",
+    "You again. I told you the east was trouble. Nobody listens to the man on the stool.",
+    "Shut the... oh, it's you again. Sit. Sitting's safe.",
+    "Still here. Me and the stool."
+   ]
+  },
+  "told_you": {
+   "text": "Osric's back, isn't he? Empty wagon. Told you. TOLD you. Nobody listens to the man on the stool, and the man on the stool is always right.",
+   "set": "wendel_gloated",
+   "options": [
+    ["When's the beer coming back?", "rumor", {"set": "heard_rumor"}],
     ["Do you ever feel like someone's... steering you?", "sim"],
     ["How's the stew?", "stew"],
     ["Goodbye.", "end"]
    ]
   },
   "rumor": {
-   "text": "Ahh, stay awhile and listen! No delivery in three days. The wagons stopped coming from the east, and the carters who did come back won't say why.",
+   "text_by_day": [
+    "Ahh, stay awhile and listen! It isn't. Oh, Osric's gone to Gallowport for more after we drank the place dry. But he'll come back empty. I've seen it.",
+    "Ahh, stay awhile and listen! It isn't coming back. Osric came home empty, just like I said. The east is crawling, and the beer's on the wrong side of it."
+   ],
    "options": [
     ["Who would know more?", "r_who"],
-    ["Three days? I'll die of thirst.", "r_thirst"]
-   ]
+    ["You're still drunk.", "r_thirst"]
+   ],
+   "recap": "Same as I said: Osric's off fetching more, he'll come back empty, and Hilda knows the when of it. Mark me."
   },
   "r_who": {
-   "text": "Hilda. Behind the bar, glaring. She knows where every barrel comes from, and who to blame when it doesn't.",
+   "text": "Hilda. Behind the bar, glaring. She knows where every barrel comes from, and when the next one's due.",
    "options": [
     ["Why not ask her yourself?", "r_scared"],
-    ["What did the carters see?", "r_carters"]
+    ["What did you see, then?", "r_carters"]
    ]
   },
   "r_scared": {
    "text": "Me? Ask Hilda for something? I've owed her for a stew since before you were born. She'd take it out of my hide.",
    "options": [
-    ["Fair. What about the carters?", "r_carters"]
+    ["Fair. What did you see?", "r_carters"]
    ]
   },
   "r_thirst": {
-   "text": "You won't. There's the well. I've had nothing but water for three days. I can hear colors now.",
+   "text": "Drunk? I've had nothing since the drip tray. Hours! I can hear colors now.",
    "options": [
     ["What do colors sound like?", "r_colors"],
-    ["What did the carters see?", "r_carters"]
+    ["What did you see?", "r_carters"]
    ]
   },
   "r_colors": {
-   "text": "Purple sounds like claws on a door. I heard a lot of purple last night. Out east.",
+   "text": "Purple sounds like claws on a door. I heard a lot of purple last night. Out east, up in the mountains past the port.",
    "options": [
     ["Claws? What's out east?", "r_carters"]
    ]
   },
   "r_carters": {
-   "text": "One carter came back babbling: 'Thank you, traveler, but your beer is in another castle.' Then he fainted. Another just said 'demons' and wouldn't stop.",
+   "text": "I dreamed it. A carter, white as milk, saying 'Thank you, traveler, but your beer is in another castle.' Then the dream just said 'demons' and wouldn't stop.",
    "options": [
     ["Demons? Come on.", "r_demons"],
     ["So what do I do?", "advice"]
    ]
   },
   "r_demons": {
-   "text": "Laugh all you like. My grandmother saw one once. Purple-grey, all elbows and claws, stealing her turnips. Nobody believed her either.",
+   "text": "Laugh all you like. My grandmother saw one once. Purple-grey, all elbows and claws, stealing her turnips. Nobody believed her either. Nobody believes me. Yet.",
    "options": [
     ["So what do I do?", "advice"]
    ]
   },
   "advice": {
-   "text": "Here's what you do. Ask Hilda where the beer comes from, and don't mention the stew I owe her. Will you do that?",
+   "text": "Here's what you do. Ask Hilda when Osric's due back, and don't mention the stew I owe her. Will you do that?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
@@ -82,7 +102,8 @@
    "options": [
     ["Who do you think is steering?", "s_who"],
     ["Maybe you're just old.", "s_old"]
-   ]
+   ],
+   "recap": "I told you already. Same stool, same words, every morning. Still haven't decided any of it."
   },
   "s_who": {
    "text": "Someone with very few ideas for an old man. I get one stool, one rumor and one stew joke. A man is more than his stew joke!",

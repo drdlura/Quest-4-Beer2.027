@@ -2,10 +2,13 @@ extends Control
 ## The character screen (I or Tab): stats on the left, the pack on the right, and
 ## the selected item's description underneath. The game pauses while it is open.
 ## Fatigue and the clock stay hidden here too. Look and colors come from UiSkin.
+## The hero's journal (data/journal.json) is always in the pack; [E] on it opens
+## a page reader over the screen, [A]/[D] turn pages.
 
 signal closed
 
 const SIZE := Vector2(400, 214)
+const JOURNAL_PATH := "res://data/journal.json"
 
 var player: Player
 var main: Node  # for the current objective
@@ -15,6 +18,13 @@ var _desc: Label
 var _quest: Label
 var _items: Array = []  # [name, description]
 var _selected := 0
+var _journal := {}
+var _reader: Panel
+var _panel: Panel
+var _page_title: Label
+var _page_text: Label
+var _page_no: Label
+var _page := 0
 
 
 func _ready() -> void:
@@ -31,6 +41,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", UiSkin.panel_style())
 	panel.draw.connect(func(): UiSkin.draw_corners(panel, Rect2(Vector2.ZERO, SIZE)))
 	add_child(panel)
+	_panel = panel
 
 	var title := UiSkin.heading("THE HERO")
 	title.position = Vector2(10, 4)
@@ -46,17 +57,60 @@ func _ready() -> void:
 	_quest = _wrapped(panel, Vector2(10, 170), Vector2(SIZE.x - 20, 30))
 	_quest.add_theme_color_override("font_color", UiSkin.MUTED)
 	var keys := Label.new()
-	keys.text = "[W/S] Choose    [I] Close"
+	keys.text = "[W/S] Choose    [E] Read    [I] Close"
 	keys.position = Vector2(10, SIZE.y - 15)
 	keys.size = Vector2(SIZE.x - 20, 12)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	keys.add_theme_font_size_override("font_size", 8)
 	keys.add_theme_color_override("font_color", UiSkin.MUTED)
 	panel.add_child(keys)
+	_build_reader()
+
+
+func _build_reader() -> void:
+	var file := FileAccess.open(JOURNAL_PATH, FileAccess.READ)
+	_journal = JSON.parse_string(file.get_as_text()) if file else {}
+	_reader = Panel.new()
+	_reader.position = (Vector2(480, 270) - SIZE) / 2
+	_reader.size = SIZE
+	_reader.add_theme_stylebox_override("panel", UiSkin.panel_style())
+	_reader.draw.connect(func(): UiSkin.draw_corners(_reader, Rect2(Vector2.ZERO, SIZE)))
+	_reader.hide()
+	add_child(_reader)
+	_page_title = UiSkin.heading("")
+	_page_title.position = Vector2(10, 4)
+	_reader.add_child(_page_title)
+	_reader.add_child(_rule(Vector2(10, 18), SIZE.x - 20))
+	_page_text = _wrapped(_reader, Vector2(10, 22), Vector2(SIZE.x - 20, SIZE.y - 42))
+	_page_no = Label.new()
+	_page_no.position = Vector2(10, SIZE.y - 15)
+	_page_no.size = Vector2(SIZE.x - 20, 12)
+	_page_no.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_page_no.add_theme_font_size_override("font_size", 8)
+	_page_no.add_theme_color_override("font_color", UiSkin.MUTED)
+	_reader.add_child(_page_no)
+
+
+## Opens or closes the journal over the character screen.
+func _read(on: bool) -> void:
+	if on:
+		_show_page()
+	_reader.visible = on
+	_panel.visible = not on
+
+
+func _show_page() -> void:
+	var pages: Array = _journal.get("pages", [])
+	_page_title.text = str(pages[_page][0]).to_upper()
+	_page_text.text = pages[_page][1]
+	_page_no.text = "Page %d of %d    [A/D] Turn page    [E] Close journal" % [_page + 1, pages.size()]
 
 
 func open() -> void:
 	_items.clear()
+	_read(false)
+	if _journal.has("pages"):
+		_items.append([_journal.title, _journal.description, "journal"])
 	for key in GameState.ITEMS:
 		if GameState.has_flag(key):
 			_items.append(GameState.ITEMS[key])
@@ -73,6 +127,7 @@ func open() -> void:
 
 
 func close() -> void:
+	_read(false)
 	hide()
 	closed.emit()
 
@@ -84,6 +139,20 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not event.is_pressed() or event.is_echo():
 		return
+	if _reader.visible:
+		var pages: int = _journal.pages.size()
+		if event.is_action("move_left") or event.is_action("move_up"):
+			_page = maxi(_page - 1, 0)
+			_show_page()
+		elif event.is_action("move_right") or event.is_action("move_down"):
+			_page = mini(_page + 1, pages - 1)
+			_show_page()
+		elif event.is_action("interact") or event.is_action("ui_accept") or event.is_action("pause"):
+			_read(false)
+		elif event.is_action("inventory"):
+			close()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action("inventory") or event.is_action("pause"):
 		close()
 	elif event.is_action("move_up") and _items:
@@ -92,6 +161,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("move_down") and _items:
 		_selected = wrapi(_selected + 1, 0, _items.size())
 		_refresh()
+	elif (event.is_action("interact") or event.is_action("ui_accept")) and _items \
+			and _items[_selected].size() > 2 and _items[_selected][2] == "journal":
+		_read(true)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -106,7 +178,7 @@ func _fill_stats() -> void:
 		["Stamina", "%d / %d" % [int(player.stamina), int(player.max_stamina)]],
 		["Weapon", "Master's sword" if sword else "Bare fists"],
 		["Attack", str(int(Player.SWORD_DAMAGE if sword else Player.PUNCH_DAMAGE))],
-		["Demons bested", str(GameState.killed_demons.size())],
+		["Demons bested", str(GameState.killed_demons.size())],  # soul points stay hidden
 	]
 	for r in rows:
 		var line := HBoxContainer.new()

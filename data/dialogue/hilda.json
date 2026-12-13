@@ -1,18 +1,19 @@
 {
  "name": "Hilda the Barkeep",
- "start": [{"if": "knows_distributor", "goto": "again"}, {"if": "heard_rumor", "goto": "hello_rumor"}, {"goto": "hello"}],
+ "start": [{"if": "knows_distributor", "unless": "porter_back", "goto": "wait"}, {"if": "knows_distributor", "goto": "again"}, {"if": "heard_rumor", "goto": "hello_rumor"}, {"goto": "hello"}],
  "nodes": {
   "hello": {
-   "text": "If you're here for beer, we're out. If you're here to ask ABOUT the beer, Wendel's been moaning about it all morning.",
+   "text": "If you're here for beer, we're out. You know we're out. You were there. You and Wendel drank every drop. And the drip tray.",
    "options": [
-    ["Where's the beer?", "ask_wendel"],
+    ["When's the beer coming back?", "ask_wendel"],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
     ["Something to drink? Anything?", "water", {"action": "drink"}],
     ["Goodbye.", "end"]
-   ]
+   ],
+   "text_again": "Back again. Still out of beer. Still your fault."
   },
   "ask_wendel": {
-   "text": "Ask Wendel. Table by the window. He's got a rumor, and I'm not hearing it twice.",
+   "text": "Ask your drinking partner. Window table. He's been 'having visions' since he woke up, and I'm not hearing them twice.",
    "options": [
     ["Can't you just tell me?", "aw_tell"],
     ["What's so bad about his rumors?", "aw_bad"]
@@ -38,21 +39,19 @@
    ]
   },
   "hello_rumor": {
-   "text": "Wendel's been talking, hasn't he. Go on then. Ask.",
+   "text": "Wendel's been prophesying, hasn't he. Go on then. Ask.",
    "options": [
-    ["Where does your beer come from?", "supply", {"set": "knows_distributor"}],
+    ["When's the beer coming back?", "supply", {"set": "knows_distributor", "unless": "porter_back"}],
+    ["When's the beer coming back?", "supply_back", {"set": "knows_distributor", "if": "porter_back"}],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
     ["Something to drink? Anything?", "water", {"action": "drink"}],
     ["Goodbye.", "end"]
-   ]
-  },
-  "again": {
-   "text_by_day": [
-    "Talked to Osric yet? No? Then why are you still in my tavern not buying anything?",
-    "Folk are boarding up and Osric's still sat on his wagon. You must gather your party before venturing forth. Your party is you. Gather yourself.",
-    "They raided the flour cellar last night. Grey things in rags. Took the turnips and left the stew. Even demons have standards.",
-    "Still pouring water for nobody. If you're going to save us, now would be the time. Not to rush you."
    ],
+   "text_again": "Go on, ask. I haven't got all day. Well. I have, but still."
+  },
+  "wait": {
+   "text": "Osric's not back yet. Midday, he said. Go and do something useful. Or something useless somewhere else.",
+   "text_again": "Still not back. Staring at me won't make him faster.",
    "options": [
     ["Tell me about Osric again.", "h_osric"],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
@@ -60,15 +59,50 @@
     ["Goodbye.", "end"]
    ]
   },
+  "again": {
+   "text_by_day": [
+    "Heard the wagon come in. Osric looked like he'd seen a ghost. Go and find out what, before he drinks my water too.",
+    "Folk are boarding up and Osric's still sat on his wagon. You must gather your party before venturing forth. Your party is you. Gather yourself.",
+    "They raided the flour cellar last night. Grey things in rags. Took the turnips and left the stew. Even demons have standards.",
+    "Still pouring water for nobody. If you're going to save us, now would be the time. Not to rush you."
+   ],
+   "options": [
+    ["What did Osric say?", "supply_back"],
+    ["Do you ever feel like you're stuck in a loop?", "sim"],
+    ["Something to drink? Anything?", "water", {"action": "drink"}],
+    ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Still here? Osric's yard. Southeast. Go.",
+    "Still here? The road won't clear itself.",
+    "Still here? Stay low and stay out of the cellar.",
+    "Still here. So am I."
+   ]
+  },
   "supply": {
-   "text": "The brewery up north brews it. Osric Dray hauls it, and his yard's southeast of the square. If the barrels aren't moving, that's on him.",
+   "text": "Osric Dray hauls it from the Gallowport brewers. He went out at midnight for an extra load, thanks to you two. Back around midday, if his mules don't kill him first.",
    "options": [
     ["Why not go to the brewery yourself?", "h_brewery"],
     ["What's Osric like?", "h_osric"]
+   ],
+   "recap": "Osric's fetching more from Gallowport. Back around midday. Meet him at his yard, southeast of the square."
+  },
+  "supply_back": {
+   "text": "Osric Dray hauls it from Gallowport. He went out at midnight for more, thanks to you two, and came back white as milk with an empty wagon. Ask him why. I did. He swore at me.",
+   "recap": "Osric's back with an empty wagon. Go ask him why.",
+   "options": [
+    ["Where do I find him?", "advice_back"]
+   ]
+  },
+  "advice_back": {
+   "text": "His yard, southeast of the square. Would you kindly find out what happened to my barrels? Will you?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
    ]
   },
   "h_brewery": {
-   "text": "And leave the bar? Who'd glare at Wendel? Besides, brewers only sell to haulers. Guild rules. Don't look at me, I didn't write them.",
+   "text": "And leave the bar? Who'd glare at Wendel? Besides, the brewers only sell to haulers. Guild rules. Don't look at me, I didn't write them.",
    "options": [
     ["Who did write them?", "h_rules"],
     ["So it's Osric or nothing.", "h_osric"]
@@ -81,33 +115,33 @@
    ]
   },
   "h_osric": {
-   "text": "Big, loud, bruises like a peach. Lately he's jumpy. Mutters about the East Road and things with too many elbows.",
+   "text": "Big, loud, bruises like a peach. Furious with you two, by the way. Left in a temper and a hurry, and kept squinting east the whole time.",
    "options": [
-    ["Too many elbows?", "h_elbows"],
-    ["How do I get him moving?", "h_move"]
+    ["Squinting east?", "h_elbows"],
+    ["What do I do till he's back?", "h_move"]
    ]
   },
   "h_elbows": {
-   "text": "His words. Grey skin, long clawed hands, dressed in rags. Pinching grain off wagons. I said that sounds like Wendel. He didn't laugh.",
+   "text": "Folk who were up early saw lights in the mountains, out past the port. Wendel says it's the end of days. Wendel also says that about Mondays.",
    "options": [
-    ["How do I get him moving?", "h_move"]
+    ["What do I do till he's back?", "h_move"]
    ]
   },
   "h_move": {
-   "text": "Remind him a hauler who doesn't haul is just a man with mules. And if he's scared of the road, well. Maybe somebody makes the road less scary.",
+   "text": "Meet him at his yard, southeast of the square, and help him unload. Carry a barrel or two and I might forget about the drip tray.",
    "options": [
-    ["Somebody meaning me.", "advice"],
-    ["Somebody meaning the guard?", "h_guard"]
+    ["Fine. I'll be there.", "advice"],
+    ["Can't the guard help?", "h_guard"]
    ]
   },
   "h_guard": {
-   "text": "Aldous? He's got one good knee and a long speech about the other one. No. I mean you. You've got two knees and nothing to do.",
+   "text": "Aldous? He's got one good knee and a long speech about the other one. No. I mean you. You drank it, you help fetch it.",
    "options": [
     ["...Fair.", "advice"]
    ]
   },
   "advice": {
-   "text": "Would you kindly go to Osric's yard and get my barrels rolling? Southeast of the square. Mind the mules. Will you?",
+   "text": "Would you kindly meet Osric at his yard when he's back and get my barrels rolling? Southeast of the square. Mind the mules. Will you?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
@@ -126,7 +160,8 @@
    "options": [
     ["What happens if you stop wiping?", "s_stop"],
     ["Maybe it's just habit.", "s_habit"]
-   ]
+   ],
+   "recap": "We've been over it. Same spot, same rag, every day. I'm still wiping."
   },
   "s_stop": {
    "text": "I tried once. The whole tavern froze. Wendel mid-word, the fire mid-flicker. Then I was wiping again, like nothing happened.",

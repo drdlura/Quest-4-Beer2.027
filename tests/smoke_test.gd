@@ -30,7 +30,15 @@ func _run() -> void:
 	main._start(false)
 	await _frames(30)
 	var player: Player = main.player
-	_check(main.level.level_id == "village", "new game starts in the village")
+	var dlg: Control = main._dialogue
+	_check(main.level.level_id == "home" and dlg.is_open(), "a new game wakes at home, hungover, with a hint about the journal")
+	dlg._close()
+	main._go_through_door("village", "home_door")
+	await _frames(60)
+	_check(main.level.level_id == "village", "the cottage door leads out into the village")
+	var osric_here := func() -> bool:
+		return main.level.entities.get_children().any(func(n): return n is Npc and n.id == "osric")
+	_check(not gs.has_flag("porter_back") and not osric_here.call(), "the porter is out of town at the start")
 
 	# Day/night: four 6-hour phases and a darker tint at night.
 	gs.hour = 7.0
@@ -124,7 +132,26 @@ func _run() -> void:
 	brute.take_hit(60.0, player)
 	_check(Horde.records.major_pass.state == "flee" and gs.killed_demons.has("major_pass")
 		and brute.can_interact(), "a beaten major demon drops its weapon and runs")
-	var dlg: Control = main._dialogue
+	_check(gs.soul_points == gs.SOULS.major and player.max_hp == Player.BASE_HP + gs.SOULS.major * Player.HP_PER_SOUL
+		and player.max_stamina > Player.BASE_STAMINA, "beating a major demon gives soul points that raise max health and stamina")
+	brute.die()
+	_check(gs.soul_points == gs.SOULS.major, "finishing off a beaten major demon doesn't pay twice")
+	raider.die()
+	_check(gs.soul_points == gs.SOULS.major + gs.SOULS.lesser, "killing a raider gives a soul point")
+
+	# The porter rolls in at midday and walks to his yard.
+	gs.hour = 12.01
+	await _frames(2)
+	var osric: Npc
+	for n in lvl.entities.get_children():
+		if n is Npc and n.id == "osric":
+			osric = n
+	_check(gs.has_flag("porter_back") and osric != null and not osric.path.is_empty(), "the porter comes home at midday")
+	osric.position = osric.path[-1] + Vector2(2, 0)
+	osric.path = [osric.path[-1]]
+	await _frames(5)
+	_check(osric.path.is_empty(), "the porter stops at his yard")
+	gs.flags.erase("porter_back")
 	for file in ["demon_lesser_1", "demon_lesser_2", "demon_lesser_3", "demon_major_1", "demon_major_2",
 			"devil_gorvax", "devil_baron"]:
 		_check(not dlg._load(file).is_empty(), "dialogue file %s loads" % file)
@@ -156,6 +183,36 @@ func _run() -> void:
 	_check(gs.has_flag("knows_distributor"), "barkeep names the distributor")
 	dlg._close()
 
+	# NPC memory: repeat greetings, recaps, and picking up a talk left halfway.
+	dlg.open(wendel)
+	_check(dlg._text.text == dlg._data.nodes.hello.text_again[0], "Wendel greets you differently the second time today")
+	dlg._goto("rumor")
+	_check(dlg._text.text == dlg._data.nodes.rumor.recap and dlg._options[0].get("full"), "asking again gets the short version")
+	dlg._goto("rumor", true)
+	dlg._goto("r_who")
+	dlg._close()  # walked off mid-chain
+	_check(gs.npc_memory.wendel.get("resume") == "r_who", "a talk left halfway is remembered")
+	dlg.open(wendel)
+	dlg._finish_typing()
+	_check(dlg._options.any(func(o): return o.goto == "r_who"), "the next greeting offers to pick up where you left off")
+	dlg._goto("advice")
+	_check(not gs.npc_memory.wendel.has("resume"), "finishing a chain forgets the resume point")
+	dlg._close()
+	for n in main.level.entities.get_children():
+		if n is Npc and n.id == "hilda":
+			dlg.open(n)
+	_check(dlg._text.text.begins_with("Osric's not back yet"), "the barkeep says the porter is due back while he's away")
+	dlg._close()
+	gs.set_flag("porter_back")
+	for n in main.level.entities.get_children():
+		if n is Npc and n.id == "hilda":
+			dlg.open(n)
+	_check(dlg._text.text.begins_with("Heard the wagon"), "the barkeep knows once the porter is back")
+	dlg._close()
+	dlg.open(wendel)
+	_check(dlg._text.text.begins_with("Osric's back, isn't he?"), "the drunkard gloats once the porter is back")
+	dlg._close()
+
 	# Every dialogue file: options resolve, chains never loop back to "start",
 	# and the smith lends the sword.
 	for file in DirAccess.get_files_at("res://data/dialogue"):
@@ -177,7 +234,19 @@ func _run() -> void:
 	main._open_inventory()
 	var inv: Control = main._inventory
 	_check(inv.is_open() and get_tree().paused, "the inventory opens and pauses the game")
+	_check(inv._items[0][2] == "journal", "the journal is always in the pack")
+	_check(inv._items[1][0] == "My master's sword", "the sword is in the pack")
+	inv._selected = 1
+	inv._refresh()
 	_check(inv._desc.text.contains("Well, that's what it says on the tag"), "the inventory shows the sword's tag text")
+	inv._selected = 0
+	inv._read(true)
+	var all_text := ""
+	for page in inv._journal.pages:
+		all_text += page[1]
+	_check(all_text.contains("cottage") and all_text.contains("drank the Tankard dry") and all_text.contains("extra load"),
+		"the journal covers the cottage, the dry Tankard and Osric's extra run")
+	inv._read(false)
 	inv.close()
 	_check(main._state == "play" and not get_tree().paused, "closing the inventory resumes play")
 	get_tree().paused = was_paused
@@ -187,6 +256,7 @@ func _run() -> void:
 	gs.reset()
 	var data: Dictionary = SaveManager.load_game()
 	_check(data.get("level") == "tavern" and gs.has_flag("knows_distributor"), "save and load keep level and flags")
+	_check(gs.soul_points == 5 and gs.npc_memory.has("wendel"), "save and load keep soul points and NPC memory")
 
 	# Sleeping skips 8 hours and crosses into the next day.
 	gs.hour = 23.0

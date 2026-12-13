@@ -131,6 +131,8 @@ func die() -> void:
 	state = "beaten"
 	mood = "calm"
 	_set_flying(false)
+	if not GameState.has_flag(defeated_flag()):
+		GameState.add_souls("greater_devil" if greater else "lesser_devil")
 	GameState.set_flag(defeated_flag())
 	if greater:
 		get_tree().call_group("main", "on_devil_beaten", self)

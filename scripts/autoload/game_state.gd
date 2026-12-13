@@ -5,6 +5,10 @@ extends Node
 signal time_changed(day: int, hour: float)
 signal day_started(day: int)
 signal threat_changed(level: int)
+## Osric the porter rolls back into Barleyford at midday on day 1.
+signal porter_returned
+## Demon soul points changed (hidden stat; raises max health and stamina).
+signal souls_changed(points: int)
 
 const FINAL_DAY := 4
 const DAY_START_HOUR := 6.0   # days run 06:00 -> 06:00 next day
@@ -40,6 +44,16 @@ var killed_demons: Dictionary = {}
 var npc_states: Dictionary = {}
 ## Ids of broken objects (crates, barrels) and taken pickups. Reset each day.
 var broken_objects: Dictionary = {}
+## Hidden. Earned by killing demons (more for big ones and devils).
+var soul_points := 0
+## What each NPC remembers about talking to the player (see dialogue_box.gd):
+## npc_memory["hilda"] = {"seen": {node_id: true}, "talks": 3, "resume": "h_osric"}.
+var npc_memory: Dictionary = {}
+
+## The porter left before dawn for an extra run to Gallowport and is back at this hour on day 1.
+const PORTER_BACK_HOUR := 12.0
+## Soul points per kill.
+const SOULS := {"lesser": 1, "major": 4, "lesser_devil": 12, "greater_devil": 25}
 
 
 func _process(delta: float) -> void:
@@ -49,6 +63,18 @@ func _process(delta: float) -> void:
 	if hour >= DAY_START_HOUR + HOURS_PER_DAY:
 		advance_day()
 	time_changed.emit(day, clock_hour())
+	_check_porter()
+
+
+func _check_porter() -> void:
+	if not has_flag("porter_back") and (day > 1 or hour >= PORTER_BACK_HOUR):
+		set_flag("porter_back")
+		porter_returned.emit()
+
+
+func add_souls(kind: String) -> void:
+	soul_points += SOULS.get(kind, 1)
+	souls_changed.emit(soul_points)
 
 
 func advance_day() -> void:
@@ -71,6 +97,7 @@ func advance_hours(hours: float) -> void:
 		advance_day()
 	hour = minf(end, DAY_START_HOUR + HOURS_PER_DAY - 0.01)
 	time_changed.emit(day, clock_hour())
+	_check_porter()
 
 
 ## Current phase of the day. Never shown as a clock, only through lighting and NPCs.
@@ -119,6 +146,7 @@ func to_dict() -> Dictionary:
 		"flags": flags, "killed_demons": killed_demons,
 		"npc_states": npc_states, "broken_objects": broken_objects,
 		"horde": Horde.to_dict(),
+		"soul_points": soul_points, "npc_memory": npc_memory,
 	}
 
 
@@ -130,6 +158,9 @@ func from_dict(data: Dictionary) -> void:
 	killed_demons = data.get("killed_demons", {})
 	npc_states = data.get("npc_states", {})
 	broken_objects = data.get("broken_objects", {})
+	soul_points = int(data.get("soul_points", 0))
+	npc_memory = data.get("npc_memory", {})
+	souls_changed.emit(soul_points)
 	Horde.from_dict(data.get("horde", {}))
 	clock_running = true
 	day_started.emit(day)

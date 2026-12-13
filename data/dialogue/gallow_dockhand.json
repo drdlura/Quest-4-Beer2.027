@@ -14,6 +14,12 @@
     ["Do the fish ever seem... fake to you?", "sim"],
     ["Why the crate?", "d_crate"],
     ["Goodbye.", "end"]
+   ],
+   "text_again": [
+    "Shh! ...Oh, you again. Get in, there's room in the crate.",
+    "You again. Still crate-watching.",
+    "You again! Half the warehouse is gone!",
+    "You again. Still here. Still in the crate."
    ]
   },
   "d_who": {
@@ -21,7 +27,8 @@
    "options": [
     ["A devil with a clipboard?", "d_clip"],
     ["Where do the sacks go?", "d_sacks"]
-   ]
+   ],
+   "recap": "Gorvax. End of the docks. Clipboard. When he charges, he can't turn. Hit him after."
   },
   "d_clip": {
    "text": "He's management. Shouts 'Get over here!' and the little ones scurry. Saw him charge clean through a stack of barrels once.",
@@ -30,7 +37,7 @@
    ]
   },
   "d_sacks": {
-   "text": "Stacked by the harbour stores, then carried south to the marsh at night. Long line of them, like ants with luggage.",
+   "text": "Stacked by the harbour stores, then carried up the North Road and over the pass at night. Long line of them, like ants with luggage.",
    "options": [
     ["How do I stop it?", "d_charge"]
    ]
@@ -71,7 +78,7 @@
    "text": "Heroes. Smash everything, read every bookshelf, kick every chicken. Saw one roll into a crate once looking for a heart."
   },
   "after": {
-   "text": "You beat Gorvax! I saw it. Well, I heard it. From the crate. The little ones are all heading south to the marsh now.",
+   "text": "You beat Gorvax! I saw it. Well, I heard it. From the crate. The little ones are all heading north into the mountains now.",
    "options": [
     ["What's in the marsh?", "d_marsh"],
     ["Do the fish ever seem... fake to you?", "sim"],
@@ -79,7 +86,7 @@
    ]
   },
   "d_marsh": {
-   "text": "The portal. Fishermen say it hums, and the big one sits beside it. Wings like sails.",
+   "text": "The portal. Up the North Road and over the pass. Fishermen say it hums, and the big one sits beside it. Wings like sails.",
    "options": [
     ["The big one?", "d_baron"],
     ["Any advice?", "d_advice2"]
@@ -92,7 +99,7 @@
    ]
   },
   "d_advice2": {
-   "text": "Don't stand still. Things with wings come down hard. Take the south road from the crossroads. Will you?",
+   "text": "Don't stand still. Things with wings come down hard. Take the North Road from the north gate, up the pass. Will you?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
@@ -103,7 +110,8 @@
    "options": [
     ["Maybe it's a different fish.", "s_diff"],
     ["Why Douglas?", "s_douglas"]
-   ]
+   ],
+   "recap": "Douglas came back again this morning. Same fish. Forty-two. Towel. You know the rest."
   },
   "s_douglas": {
    "text": "After the old sailors' farewell: 'So long, and thanks for all the fish.' Nobody knows where it comes from. Nobody knows where anything here comes from.",

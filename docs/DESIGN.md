@@ -21,9 +21,10 @@ Main quest chain. The first dialogue option with each key NPC always moves this 
 
 | # | Beat | Where | Unlocks |
 |---|------|-------|---------|
-| 1 | The tavern is out of beer. A **bar patron** passes on a rumor and says to ask the barkeep. | Barleyford tavern *(placeholder names)* | Barkeep dialogue |
-| 2 | The **barkeep** explains supply. Beer comes from the brewery, but the **distributor** handles delivery. | Tavern | Distributor location |
-| 3 | The **distributor** refuses to travel. There are rumors of demons on the road to the port. | Distributor's yard, edge of Barleyford | The East Road |
+| 0 | **Opening.** The hero wakes in the cottage they inherited from their grandfather (no land, no tools). Last night the hero and Wendel drank the Tankard dry, so **Osric** (the porter/distributor) left at midnight for an extra run to Gallowport. The journal in the pack tells the backstory. | Hero's cottage | — |
+| 1 | The tavern is out of beer. **Wendel** (the drunkard, oddly prophetic) says Osric will come back empty and sends the hero to the barkeep. Only Wendel talks about demons; other townsfolk only saw strange lights in the eastern mountains at dawn. | Barleyford tavern | Barkeep dialogue |
+| 2 | The **barkeep** says Osric is due back around midday. | Tavern | Osric's yard |
+| 3 | **Midday, day 1:** Osric rolls back in, empty-handed. Demons hit him in the forest; Wendel was right. He won't drive the road until it's safe, and sends the hero to Bram (who lends the sword once Osric is back). | Distributor's yard | The East Road |
 | 4 | On the road, the hero meets the first demons and finds wagon wreckage. | East Road / forest | Port town |
 | 5 | **Gallowport**: the town is being raided. Talking to demons reveals they are scavengers from the Ashen Reach, and that **Gorvax**, a lesser devil, runs the stores at the docks. | Port town | Gorvax fight |
 | 6 | Beat **Gorvax** (sub-boss). He reveals that **Baron Malgrith**, a devil but not THE Devil, runs the raids from a portal in the mountains north of Gallowport, and that his ward on the Baron is now broken. | Gallowport docks | Portal |
@@ -191,6 +192,9 @@ costs stamina. Dodge roll on K or Ctrl. Camera follows the player with limits pe
   up to 10x the base cost. Sleeping (8 in-game hours) resets it.
 - Healing: food and drink. Ale will heal but briefly wobble your controls, once there is ale.
 - Demons: lesser demons (raiders), major demons (brute, reaver), and two devil bosses (see 4b).
+- **Demon soul points** (hidden, `GameState.soul_points`): 1 per lesser demon, 4 per major,
+  12 for Gorvax, 25 for the Baron. Each point adds 2 max health (up to +100) and 1 max
+  stamina (up to +60), and the gain is added to the current values at once.
 
 **Dialogue.** Data-driven JSON files in `data/dialogue/`, one per character, keyed by
 day and flags. Each conversation has:
@@ -199,6 +203,18 @@ day and flags. Each conversation has:
 3. small talk and goodbye.
 
 Demons speak too: when one is low on health, or as non-hostile named demons.
+
+**NPC memory.** Townsfolk remember talking to you (`GameState.npc_memory`, saved), with
+almost no extra writing per NPC:
+- **Repeat greetings:** an optional one-line `text_again` on a greeting replaces it once
+  heard (same day only for day-escalating greetings). When the story moves on, the
+  `start` rules pick a new greeting, which is always heard in full first.
+- **Recaps:** an optional `recap` on the head of a chain gives the short version when
+  you ask again, with "Tell me the whole thing again" for the full chain. Leave it off
+  chains that hand out an item or flag at the end.
+- **Resume:** walking away mid-chain is remembered and the next greeting offers
+  "About what you were saying before...".
+- **Already asked:** options that lead somewhere you have heard are drawn dimmer.
 Portraits are optional (bust images in `assets/portraits/`).
 
 **Saving.** JSON in `user://` (`SaveManager`). Autosave at the start of each day and on
@@ -272,8 +288,8 @@ docs/     DESIGN.md
 Built with placeholder art drawn in code:
 - Barleyford's center (tavern, the hero's house, smithy, chapel, the distributor's yard,
   fields, the start of the East Road), the tavern interior and the hero's house.
-- Beats 1–3: Old Wendel (patron) → Hilda (barkeep) → Osric Dray (distributor), plus two
-  villagers. Every NPC has a main-quest option first and a simulation option second,
+- Beats 0–3: waking in the cottage, Old Wendel (patron) → Hilda (barkeep) → Osric Dray
+  (distributor, back at midday), plus villagers. Every NPC has a main-quest option first and a simulation option second,
   whose lines escalate by town state.
 - Punch combat, NPC and mob reactions, breakable crates and barrels, food and drink.
 - Health, stamina, hidden fatigue, sleeping, blacking out.
