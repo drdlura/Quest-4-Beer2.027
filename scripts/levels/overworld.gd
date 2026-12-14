@@ -49,6 +49,8 @@ func build() -> void:
 		wall(r)
 	var i := 0
 	for r in MapLayout.building_rects():
+		if r.position.x < 4800.0:  # farm homesteads get painted art (_build_homesteads)
+			continue
 		building(r, Color("4a4440"), ROOFS[i % ROOFS.size()], r.size.x / 2)
 		i += 1
 	for r in MapLayout.fence_rects():
@@ -67,6 +69,7 @@ func build() -> void:
 	trigger(Vector2(2972, 1620), "read", "Read the wayside sign", {"text":
 		"WEST: Barleyford.  EAST: Gallowport.\nScratched underneath: 'NORTH: hunters' trail. Shorter. Darker. Don't.'"})
 
+	_build_homesteads()
 	_build_farms()
 	_build_gallowport(town)
 	_build_portal()
@@ -117,15 +120,77 @@ func _build_farms() -> void:
 				_bale(spot.pos + Vector2(0, -14), spot.bale)
 
 
-## A round hay bale. Demons pillage them; the player can punch them apart too.
+## A hay bale. Demons pillage them; the player can punch them apart too.
 func _bale(pos: Vector2, id: String) -> void:
 	var b := Breakable.new()
 	b.position = pos
 	b.id = level_id + ":" + id
-	b.size = Vector2(16, 11)
-	b.color = Color("b8963c")
+	b.texture = load("res://assets/world/farm/%s.png" % ("bale_round" if id.hash() % 2 == 0 else "bale_round_up"))
+	b.size = Vector2(17, 12)
 	b.max_hp = 30.0
 	entities.add_child(b)
+
+
+## The farm homesteads (red blocks west of Gallowport): Osric's style of house with
+## its stable and yard (the abandoned farmhouse is a small cottage), and farm clutter
+## around each yard. Fields get stooks and sheaves from the harvest.
+const HOMESTEAD_W := 110.0
+## [sprite, offset from the house's base centre, solid footprint (zero = walk over)]
+const YARDS := [
+	[["farm/bale_stack3", Vector2(-74, -2), Vector2(24, 8)], ["farm/sheaf_pitchfork", Vector2(-40, 34), Vector2.ZERO],
+		["farm/crate_wheat", Vector2(50, 34), Vector2(14, 6)], ["farm/woodpile_tarp", Vector2(74, -4), Vector2(22, 8)],
+		["farm/grain_sack", Vector2(30, 38), Vector2(10, 5)], ["farm/straw_pile", Vector2(-20, 44), Vector2.ZERO]],
+	[["farm/stook", Vector2(-72, 6), Vector2(16, 6)], ["farm/sheaf_bench", Vector2(-44, 36), Vector2(18, 6)],
+		["farm/crate_stack2", Vector2(70, -2), Vector2(14, 7)], ["farm/crate_pallet", Vector2(52, 38), Vector2(20, 7)],
+		["farm/grain_basket", Vector2(-18, 42), Vector2(10, 5)], ["farm/bale_block", Vector2(-80, 30), Vector2(15, 6)]],
+	[["farm/bale_stack2", Vector2(-70, -2), Vector2(15, 7)], ["farm/bale_block_long", Vector2(-52, 34), Vector2(18, 6)],
+		["farm/crate_stack3", Vector2(72, 0), Vector2(20, 8)], ["farm/grain_pile", Vector2(34, 42), Vector2.ZERO],
+		["farm/grain_sack", Vector2(50, 40), Vector2(10, 5)], ["farm/sheaf_pair", Vector2(-80, 32), Vector2.ZERO]],
+	[["farm/woodpile_tarp", Vector2(-74, -4), Vector2(22, 8)], ["farm/stook", Vector2(74, 4), Vector2(16, 6)],
+		["farm/crate_straw", Vector2(-46, 38), Vector2(14, 6)], ["farm/sheaf_loose", Vector2(40, 40), Vector2.ZERO],
+		["farm/crate_small", Vector2(56, 34), Vector2(10, 5)], ["farm/straw_pile", Vector2(-14, 46), Vector2.ZERO]],
+]
+## The abandoned farmhouse (its note is in build()): the yard has gone to seed.
+const ABANDONED := [["farm/crate_broken", Vector2(-50, 16), Vector2(14, 6)], ["farm/straw_pile", Vector2(44, 20), Vector2.ZERO],
+	["farm/wheat_stubble", Vector2(-30, 40), Vector2.ZERO], ["farm/sheaf_lying3", Vector2(30, 36), Vector2.ZERO]]
+
+
+func _build_homesteads() -> void:
+	var n := 0
+	for r in MapLayout.building_rects():
+		if r.position.x >= 4800.0 or r.size.x < 44.0:
+			continue  # Gallowport, and the small note blocks (shrine, wagon)
+		var base := Vector2(r.get_center().x, r.end.y)
+		_clear.append(Rect2(base - Vector2(95, 100), Vector2(190, 160)))
+		if r.size.x > 56.0:  # the abandoned farmhouse
+			art_building(COTTAGE, base, 80)
+			for it in ABANDONED:
+				art_prop(it[0], base + it[1], it[2])
+			continue
+		art_building(PORTER_HOUSE, base, HOMESTEAD_W, 0, "", {}, 0.7, 43.0 * HOMESTEAD_W / 170.0)
+		for it in YARDS[n % YARDS.size()]:
+			art_prop(it[0], base + it[1], it[2], 0.0, n % 2 == 1)
+		n += 1
+	_field_harvest()
+
+
+## Stooks and sheaves standing on the fields, away from their edges.
+func _field_harvest() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	var kinds := ["stook", "stook", "sheaf", "sheaf_pair", "sheaf_lying", "wheat_patch_full", "wheat_patch"]
+	for gx in range(0, int(size.x), 52):
+		for gy in range(0, int(size.y), 48):
+			var p := Vector2(gx + rng.randf() * 20.0, gy + rng.randf() * 20.0)
+			if rng.randf() > 0.22:
+				continue
+			var ok := true
+			for d in [Vector2(-16, -16), Vector2(16, -16), Vector2(-16, 12), Vector2(16, 12)]:
+				if MapLayout.terrain_at(p + d) != MapLayout.FIELD:
+					ok = false
+			if ok:
+				var k: String = kinds[rng.randi() % kinds.size()]
+				art_prop("farm/" + k, p, Vector2(12, 5) if k == "stook" else Vector2.ZERO, 0.0, rng.randf() < 0.5)
 
 
 func _build_gallowport(town: int) -> void:
@@ -175,19 +240,80 @@ func _build_portal() -> void:
 	trigger(Horde.PORTAL + Vector2(-60, 60), "read", "Read the scorched stake", {"text":
 		"A sign burned into the stake: 'INFERNAL REQUISITIONS, FORWARD DEPOT 7. All loads to be signed for.'"})
 	for p in [Vector2(7790, 220), Vector2(8060, 230), Vector2(7800, 400), Vector2(8040, 390)]:
-		tree(p, Color("2e2a2a"))  # dead trees
+		tree(p, "tree_dead")
 
 
 ## Scatters trees by the layout: dense in forest and black tree blocks, sparse on
 ## grass, none near roads, fields, water, towns, buildings or yellow zones.
+## What grows follows the altitude (MapLayout.altitude: distance from the sea):
+## bushes, crooked pines and flowers by the shore and farms, thick fir forest in the
+## middle, then thinner, taller and darker firs, snow and dead wood up by the portal.
+## Grass and flowers go on a flat layer under everything (no y-sorting, no collision).
 func _forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2027
 	for gx in range(0, int(size.x), 44):
 		for gy in range(0, int(size.y), 40):
 			var p := Vector2(gx + rng.randf() * 30.0, gy + rng.randf() * 30.0)
-			if rng.randf() < MapLayout.tree_chance(p):
-				tree(p, Color("3c5a32").darkened(rng.randf() * 0.25))
+			var alt := MapLayout.altitude(p)
+			var density := 0.7 if alt < 0.25 else 1.0 if alt < 0.55 else 0.85 if alt < 0.8 else 0.55
+			if rng.randf() < MapLayout.tree_chance(p) * density and not _no_trees(p):
+				tree(p, _tree_kind(p, alt, rng))
+	var flat := Node2D.new()
+	add_child(flat)
+	move_child(flat, entities.get_index())
+	for gx in range(0, int(size.x), 36):
+		for gy in range(0, int(size.y), 36):
+			var p := Vector2(gx + rng.randf() * 30.0, gy + rng.randf() * 30.0)
+			if MapLayout.tree_chance(p) <= 0.0 or _no_trees(p):
+				continue
+			var alt := MapLayout.altitude(p)
+			if rng.randf() < (0.16 if alt < 0.35 else 0.09 if alt < 0.75 else 0.05):
+				var s := Sprite2D.new()
+				s.texture = load("res://assets/world/plants/%s.png" % _plant_kind(alt, rng))
+				s.scale = Vector2.ONE / ART_PX
+				s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+				s.flip_h = rng.randf() < 0.5
+				s.position = p
+				flat.add_child(s)
+
+
+const LOW_TREES := ["bush_round", "bush_leafy", "bush_dense", "bush_flower", "bush_flower", "bush_moss",
+	"pine_crooked", "pine_crooked", "bush_leafy", "fir_small", "fir_sapling"]
+const MID_TREES := ["fir_full", "fir_full2", "fir_wide", "fir_mid", "fir_tall2", "fir_group", "fir_small2",
+	"fir_full", "fir_wide", "bush_dense", "bush_moss", "pine_crooked"]
+const HIGH_TREES := ["fir_tall", "fir_tall2", "fir_dark", "fir_dark", "fir_small2", "fir_sapling", "fir_full2",
+	"fir_fallen", "tree_dead"]
+const PEAK_TREES := ["fir_snow", "fir_snow", "fir_dark", "fir_tall", "tree_dead", "fir_sapling", "fir_fallen"]
+
+
+func _tree_kind(p: Vector2, alt: float, rng: RandomNumberGenerator) -> String:
+	if p.distance_to(Horde.PORTAL) < 600.0 and rng.randf() < 0.6:
+		return "tree_dead"  # the portal blights the wood around it
+	var pool: Array = LOW_TREES if alt < 0.3 else MID_TREES if alt < 0.62 else HIGH_TREES if alt < 0.85 else PEAK_TREES
+	if alt < 0.3 and rng.randf() < 0.15:
+		pool = MID_TREES  # some firs down by the shore too
+	return pool[rng.randi() % pool.size()]
+
+
+func _plant_kind(alt: float, rng: RandomNumberGenerator) -> String:
+	var low := ["flowers_white", "flowers_yellow", "flowers_blue", "dandelions", "flowers_clover", "grass_tuft",
+		"grass_lush", "grass_reeds"]
+	var mid := ["fern", "fern", "grass_tall", "grass_tuft", "mushrooms", "grass_lush", "flowers_white"]
+	var high := ["grass_dry", "grass_dry", "grass_tuft", "mushrooms", "fern"]
+	var pool: Array = low if alt < 0.35 else mid if alt < 0.75 else high
+	return pool[rng.randi() % pool.size()]
+
+
+## Spots kept clear of random trees (painted homesteads and their yards).
+var _clear: Array[Rect2] = []
+
+
+func _no_trees(p: Vector2) -> bool:
+	for r in _clear:
+		if r.has_point(p):
+			return true
+	return false
 
 
 func _prop(style: String, pos: Vector2) -> Prop:

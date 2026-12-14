@@ -8,6 +8,8 @@ var max_hp := 20.0
 var size := Vector2(14, 12)
 var color := Color("8a6a3e")
 var drop := ""  # pickup kind dropped when broken, e.g. "bread"
+## Painted art (bottom centre on the origin, 4 px per unit); null = placeholder box.
+var texture: Texture2D
 
 var _hp := 0.0
 var _shake := 0.0
@@ -49,6 +51,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var off := Vector2(randf_range(-1, 1), 0) if _shake > 0.0 else Vector2.ZERO
+	if texture:
+		var ts := texture.get_size() / Level.ART_PX
+		draw_texture_rect(texture, Rect2(Vector2(-ts.x / 2, -ts.y) + off, ts), false)
+		return
 	var r := Rect2(Vector2(-size.x / 2, -size.y) + off, size)
 	draw_rect(r, color)
 	draw_rect(r, color.darkened(0.45), false, 1.0)

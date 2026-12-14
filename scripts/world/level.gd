@@ -110,8 +110,45 @@ func art_building(path: String, base: Vector2, width: float, door_dx := 0.0, doo
 	return n
 
 
-func tree(pos: Vector2, color := Color("3c5a32")) -> void:
-	block(Rect2(pos - Vector2(8, 16), Vector2(16, 16)), color, color, 0.0, "tree")
+## A painted prop from a sliced sprite sheet (assets/world/<sheet>/<name>.png), drawn
+## with its bottom centre on `pos` and y-sorted from there. `solid` is the size of a
+## blocking footprint at its base (zero = walk-through decoration). `width` resizes it
+## (world units, 0 = the size it was sliced at).
+func art_prop(name: String, pos: Vector2, solid := Vector2.ZERO, width := 0.0, flip := false) -> Node2D:
+	var tex: Texture2D = load("res://assets/world/%s.png" % name)
+	var k := 1.0 / ART_PX if width <= 0.0 else width / tex.get_width()
+	var n: Node2D
+	if solid != Vector2.ZERO:
+		var body := StaticBody2D.new()
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = solid
+		shape.shape = rect
+		shape.position = Vector2(0, -solid.y / 2)
+		body.add_child(shape)
+		n = body
+	else:
+		n = Node2D.new()
+	n.position = origin + pos
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.flip_h = flip
+	s.scale = Vector2(k, k)
+	s.position = Vector2(-tex.get_width() * k / 2.0, -tex.get_height() * k)
+	n.add_child(s)
+	entities.add_child(n)
+	return n
+
+
+## Painted trees and bushes (plants sheet) with the blocking part at the trunk.
+const TREE_SOLID := {"fir_group": Vector2(26, 6), "fir_fallen": Vector2(30, 8), "pine_crooked": Vector2(10, 6),
+	"bush_round": Vector2(10, 5), "bush_leafy": Vector2(14, 5), "bush_dense": Vector2(13, 5),
+	"bush_flower": Vector2(13, 5), "bush_thorn": Vector2(14, 5), "bush_moss": Vector2(14, 5)}
+
+
+func tree(pos: Vector2, kind := "fir_full") -> void:
+	art_prop("plants/" + kind, pos, TREE_SOLID.get(kind, Vector2(8, 6)), 0.0, int(pos.x) % 2 == 0)
 
 
 func wall(rect: Rect2) -> void:
@@ -133,9 +170,10 @@ func crate(pos: Vector2, id: String, drop := "", barrel := false) -> void:
 	b.position = origin + pos
 	b.id = level_id + ":" + id
 	b.drop = drop
+	b.texture = load("res://assets/world/farm/crate_small.png")
 	if barrel:
 		b.size = Vector2(12, 14)
-		b.color = Color("6e4a2a")
+		b.texture = load("res://assets/world/interior/barrel_small.png")
 	entities.add_child(b)
 
 
