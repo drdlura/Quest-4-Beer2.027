@@ -182,6 +182,12 @@ func _walk_path() -> void:
 	facing = _snap_dir(to_point)
 
 
+## The painted loop (Hilda wiping the bar, Wendel at his soup) only fits the spot it
+## was painted for: anywhere else, or when upset, the placeholder body shows.
+func _use_sprite() -> bool:
+	return super() and mood == "calm" and position.distance_to(_home) < 3.0
+
+
 func _draw() -> void:
 	super._draw()
 	if mood == "hostile" and kind != Kind.DEMON:  # angry mark over the head

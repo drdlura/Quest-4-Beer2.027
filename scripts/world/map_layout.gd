@@ -200,3 +200,41 @@ static func tree_chance(p: Vector2) -> float:
 	if obj == TREES:
 		return 0.85
 	return 0.6 if terrain_px(x, y) == FOREST else 0.12
+
+
+## How high a spot is, 0 at the sea shore to 1 at the farthest point inland (the
+## portal basin). Walking distance from the water on a coarse grid; trees use it.
+const ALT_CELL := 8  # layout pixels per altitude cell (64 units)
+static var _alt := PackedFloat32Array()
+static var _alt_w := 0
+
+
+static func altitude(p: Vector2) -> float:
+	_ensure()
+	if _alt.is_empty():
+		_alt_w = ceili(_w / float(ALT_CELL))
+		var ah := ceili(_h / float(ALT_CELL))
+		_alt.resize(_alt_w * ah)
+		_alt.fill(-1.0)
+		var q: Array[Vector2i] = []
+		for cy in ah:
+			for cx in _alt_w:
+				if terrain_px(cx * ALT_CELL + ALT_CELL / 2, cy * ALT_CELL + ALT_CELL / 2) == WATER:
+					_alt[cy * _alt_w + cx] = 0.0
+					q.append(Vector2i(cx, cy))
+		var head := 0
+		var top := 1.0
+		while head < q.size():
+			var c := q[head]
+			head += 1
+			var d := _alt[c.y * _alt_w + c.x] + 1.0
+			for n in [c + Vector2i.LEFT, c + Vector2i.RIGHT, c + Vector2i.UP, c + Vector2i.DOWN]:
+				if n.x >= 0 and n.y >= 0 and n.x < _alt_w and n.y < ah and _alt[n.y * _alt_w + n.x] < 0.0:
+					_alt[n.y * _alt_w + n.x] = d
+					top = maxf(top, d)
+					q.append(n)
+		for i in _alt.size():
+			_alt[i] = maxf(_alt[i], 0.0) / top
+	var cx := clampi(int(p.x / PX) / ALT_CELL, 0, _alt_w - 1)
+	var cy := clampi(int(p.y / PX) / ALT_CELL, 0, _alt.size() / _alt_w - 1)
+	return _alt[cy * _alt_w + cx]

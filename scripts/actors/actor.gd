@@ -15,6 +15,13 @@ var look := "human"
 var body_color := Color("6b4f3a")
 var head_color := Color("d9b38c")
 var body_size := Vector2(10, 16)
+## Painted animation (texture paths), drawn instead of the placeholder while
+## _use_sprite() says so. `sprite_offset` moves the art's bottom centre from the feet
+## (a barkeep behind a counter is drawn up on the counter).
+var frames: Array = []
+var frame_fps := 5.0
+var sprite_offset := Vector2.ZERO
+var _anim: AnimatedSprite2D
 
 var _knock := Vector2.ZERO
 var _flash := 0.0
@@ -35,6 +42,26 @@ func _ready() -> void:
 	shape.shape = rect
 	shape.position = Vector2(0, -3)
 	add_child(shape)
+	if not frames.is_empty():
+		var sf := SpriteFrames.new()
+		sf.set_animation_speed("default", frame_fps)
+		for f in frames:
+			sf.add_frame("default", load(f))
+		_anim = AnimatedSprite2D.new()
+		_anim.sprite_frames = sf
+		_anim.centered = false
+		var tex: Texture2D = sf.get_frame_texture("default", 0)
+		_anim.scale = Vector2.ONE / Level.ART_PX
+		_anim.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+		_anim.position = sprite_offset
+		_anim.frame = randi() % frames.size()
+		add_child(_anim)
+		_anim.play()
+
+
+## True while the painted animation should show (NPCs drop it when they leave their spot).
+func _use_sprite() -> bool:
+	return _anim != null
 
 
 ## Called by anything that hits this actor (punches, demon claws).
@@ -121,6 +148,11 @@ func _on_died() -> void:
 
 
 func _draw() -> void:
+	if _anim:
+		_anim.visible = _use_sprite()
+		_anim.modulate = Color(2.5, 2.5, 2.5) if _flash > 0.0 else Color.WHITE
+		if _anim.visible:
+			return
 	var w := body_size.x
 	var h := body_size.y
 	draw_rect(Rect2(-w / 2 - 1, -2, w + 2, 3), Color(0, 0, 0, 0.35))  # shadow

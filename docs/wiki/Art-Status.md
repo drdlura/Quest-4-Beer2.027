@@ -1,6 +1,7 @@
 # Art status
 
 **Painted** = generated art in the game. **Placeholder** = drawn in code (coloured boxes). **Needed** = nothing yet.
+Sprite sheets (several objects on one flat grey background) go in `assets/art_src/sheets/` and are cut up by `tools/slice_sheets.py` (names and scale per sheet at the top; `--preview` writes a numbered contact sheet). `tools/screenshot.tscn` takes in-game screenshots.
 Pipeline: Derek generates art from Claude's prompts (style guide artifact; `/qfb-art-prompts` skill), saves the source to `assets/art_src/`, and `tools/process_art.py` cuts it out into `assets/world/`. Add each new file to `CREDITS.md`.
 
 ## Done
@@ -13,6 +14,11 @@ Pipeline: Derek generates art from Claude's prompts (style guide artifact; `/qfb
 | Smithy | `smithy.jpeg` | `smithy.png` | `village.gd` |
 | Osric's house and yard | `porter_house.jpeg` | `porter_house.png` | `village.gd` |
 | Tavern interior | `tavern_interior.jpeg` | `tavern_interior.png` | `tavern.gd` |
+| Farm objects (bales, sheaves, stooks, crates, sacks) | `sheets/farm.jpeg` | `farm/*.png` | homestead yards, fields, demon-pillaged bales, all crates (`overworld.gd`, `level.gd`) |
+| Trees, bushes, grass, flowers | `sheets/plants.jpeg` | `plants/*.png` | `overworld.gd _forest` (kind and density follow altitude) |
+| Tavern furniture, barrels | `sheets/interior.jpeg` | `interior/*.png` | `tavern.gd`, barrels everywhere |
+| Barkeep wiping loop (Hilda, placeholder: wrong gender), Wendel's soup loop | `sheets/inn_people.jpeg` | `inn_people/*.png` | `tavern.gd` (5 frames each) |
+| Homesteads | `porter_house.jpeg` (no fence) | `porter_house.png` | 4 farm homesteads at 110 units; abandoned farmhouse uses the cottage |
 | Barleyford reference | `barleyford_reference.jpeg` | not shipped | reference only |
 
 ## Regenerate (asked already)
@@ -27,7 +33,7 @@ Pipeline: Derek generates art from Claude's prompts (style guide artifact; `/qfb
 | # | Object | Count | Notes | Status |
 |---|---|---|---|---|
 | 1 | Player character | 1 | 4-direction walk, punch, sword | placeholder |
-| 2 | Barleyford NPCs | 7 | Wendel, Hilda, Osric, Bram, Mara, Aldous, Ambrose | placeholder |
+| 2 | Barleyford NPCs | 7 | Wendel, Hilda, Osric, Bram, Mara, Aldous, Ambrose. Hilda (behind the bar) and Wendel (at his table) have idle loops; a female barkeep is still needed, and they fall back to boxes when they leave their spot | partly painted |
 | 3 | Lesser demons | 3 | Skulk, Grubb, Nettle (purple, grey, green skins) | placeholder |
 | 4 | Major demons | 2 | Korrag (brute, cleaver), Hessa (reaver, glaive) | placeholder |
 | 5 | Devils | 2 | Gorvax (lesser), Baron Malgrith (greater) | placeholder |
@@ -36,13 +42,13 @@ Pipeline: Derek generates art from Claude's prompts (style guide artifact; `/qfb
 | 8 | Gallowport NPCs | 3 | Tam, Widow Kettle, Sergeant Brask | placeholder |
 | 9 | Portal and portal basin | 1-2 | Portal (open + closed), scorched stake | placeholder |
 | 10 | Overworld ground | 8 tiles | Autotile terrain (see below). Needs upscaled tiles; rock and sand are recoloured dirt | tiled (rough) |
-| 11 | Trees | 2-3 | Forest scatter | placeholder |
+| 11 | Trees | 2-3 | Forest scatter. A leafy broadleaf tree or two for the shore would help (only conifers and one crooked pine so far) | painted |
 | 12 | Hero's home interior | 1 | Bed, table, tool hooks | placeholder |
-| 13 | Small props | ~12 | Crate, barrel, keg, tavern tables, well, Osric's wrecked wagon (on its side, "ROACH" on the tailboard), shrine, farmhouse, stockpile, fire, moored ship | placeholder |
+| 13 | Small props | ~8 | (crate, barrel, tavern tables done) Well, Osric's wrecked wagon (on its side, "ROACH" on the tailboard), shrine, farmhouse, stockpile, fire, moored ship | placeholder |
 | 14 | Rats | 1 | Low-level mob | placeholder |
 | 14a | Livestock | 3 | Mule (Bess), cow, sheep; side-on walk, plus a lying-dead pose each | placeholder |
-| 14b | Hay bale | 1 | Round bale, about 16x11 units; a scattered/pillaged version would be nice | placeholder |
-| 14c | Homestead | 1-2 | Small farmhouse, about 48x40 units footprint, 4 in the farms (red blocks) | placeholder |
+| 14b | Hay bale | 1 | Round bale | painted |
+| 14c | Homestead | 1-2 | Uses Osric's house for now; a second farmhouse design would add variety | painted (reused) |
 | 14d | Pasture fence | 1 | Wooden rail fence with a gate (Osric's pasture, F5) | placeholder |
 | 14e | Bodies | per actor | Dead pose for every NPC, demon and animal (bodies now stay where they fall) | placeholder |
 | 15 | Items and icons | 6 | My Master's Sword, cleaver, glaive, bread, water, stew | placeholder |
