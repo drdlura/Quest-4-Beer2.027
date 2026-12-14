@@ -7,6 +7,9 @@ extends Npc
 ## They ignore the player unless attacked. When hit they drop their load and fight,
 ## and below 35% health they run home. They can be talked to unless fighting.
 ##
+## War party members (rec.party, see Horde.PARTIES) walk slowly in a group and prowl
+## the farms. Hit one and the rest of the party joins in.
+##
 ## Major demons: big, armed, hostile on sight. Their swing is telegraphed (red area):
 ## dodge it, then punch them while they recover. Punches outside the recovery
 ## window mostly glance off. At 25% health they drop their weapon and run, and
@@ -42,6 +45,8 @@ func setup(r: Dictionary) -> Demon:
 		speed = 24.0
 		chase_speed = 46.0
 		wander_radius = 36.0
+		if r.has("party"):
+			speed = Horde.PARTY_SPEED
 		body_size = Vector2(14, 22)
 		display_name = MAJOR_NAMES[r.persona]
 		dialogue_id = "demon_major_%d" % (r.persona + 1)
@@ -51,7 +56,7 @@ func setup(r: Dictionary) -> Demon:
 		look = "lesser"
 		max_hp = 30.0
 		damage = 6.0
-		speed = Horde.LESSER_SPEED
+		speed = Horde.speed_of(r)
 		chase_speed = 56.0
 		body_size = Vector2(9, 15)
 		display_name = "Lesser demon"
@@ -72,6 +77,7 @@ func _ready() -> void:
 
 func _enter_tree() -> void:
 	Horde.live[id] = true
+	add_to_group("demon")
 
 
 func _exit_tree() -> void:
@@ -81,7 +87,7 @@ func _exit_tree() -> void:
 func can_interact() -> bool:
 	if dead:
 		return false
-	return rec.state == "flee" or (not major and rec.state in ["raid", "return"])
+	return rec.state == "flee" or (not major and rec.state in ["raid", "return", "march", "prowl"])
 
 
 func interact(player: Player) -> void:
@@ -115,6 +121,8 @@ func _on_hit(from: Node2D) -> void:
 	rec.hp = hp
 	if hp <= 0.0:
 		return
+	if from is Player:
+		_alert_party()
 	if major:
 		if rec.state != "flee" and hp <= max_hp * 0.25:
 			_defeat_major()
@@ -129,12 +137,43 @@ func _on_hit(from: Node2D) -> void:
 			Horde.send_home(rec, "flee")
 			mood = "flee"
 	elif rec.state != "hostile" and rec.state != "flee" and from is Player:
+		rec.wait = 0.0
+		rec.looting = false
 		say(["Mine!", "Hands off!", "Oi!"].pick_random())
 		rec.state = "hostile"
 		mood = "hostile"
 
 
+## Hit one member of a war party and the others come for you.
+func _alert_party() -> void:
+	if not rec.has("party"):
+		return
+	for d in get_tree().get_nodes_in_group("demon"):
+		if d != self and not d.dead and d.rec.get("party", "") == rec.party:
+			d._join_fight()
+
+
+func _join_fight() -> void:
+	if rec.state == "flee":
+		return
+	if major:
+		if _fight == "":
+			rec.wait = 0.0
+			_fight = "chase"
+			mood = "hostile"
+			say("RRAAAGH!")
+	elif rec.state != "hostile":
+		rec.wait = 0.0
+		rec.looting = false
+		if rec.get("carrying", false):
+			_drop_load()
+		rec.state = "hostile"
+		mood = "hostile"
+		say(["Get 'em!", "Oi! That's my mate!", "Together, lads!"].pick_random())
+
+
 func _on_died() -> void:
+	Corpse.leave(self)
 	if not GameState.killed_demons.has(id):  # a beaten major already paid out
 		GameState.add_souls("major" if major else "lesser")
 	GameState.killed_demons[id] = true
@@ -153,15 +192,18 @@ func _drop_load() -> void:
 	rec.carrying = false
 	var loot := Loot.new()
 	loot.kind = "supplies"
-	loot.town = rec.route
+	loot.town = rec.get("town", rec.route)
 	loot.position = position + Vector2(6, 2)
 	get_parent().add_child.call_deferred(loot)
 
 
 func _engage() -> void:
+	rec.wait = 0.0
+	rec.looting = false
 	_fight = "chase"
 	mood = "hostile"
 	say(["RRAAAGH!", "Fresh meat!", "You'll do."].pick_random())
+	_alert_party()
 
 
 func _defeat_major() -> void:
@@ -203,12 +245,17 @@ func _lesser_ai(player: Player) -> void:
 	match rec.state:
 		"hostile":
 			if player == null or player.dead or player.global_position.distance_to(global_position) > LEASH_RANGE:
-				Horde.send_home(rec, "return")
+				if rec.has("party"):
+					Horde.resume(rec)
+				else:
+					Horde.send_home(rec, "return")
 				mood = "calm"
 			else:
 				_chase(player)
 		"flee":
 			_follow(chase_speed)
+		"prowl":
+			_prowl(speed)
 		_:
 			_follow(speed)
 
@@ -222,6 +269,10 @@ func _major_ai(delta: float, player: Player) -> void:
 	if _fight == "":
 		if dist < AGGRO_RANGE:
 			_engage()
+		elif rec.state == "prowl":
+			_prowl(speed)
+		elif rec.state == "march":
+			_follow(speed)
 		else:
 			_wander(delta)
 		return
@@ -231,6 +282,8 @@ func _major_ai(delta: float, player: Player) -> void:
 			if dist > LEASH_RANGE:
 				_fight = ""
 				mood = "calm"
+				if rec.has("party"):
+					Horde.resume(rec)
 				return
 			face_toward(player.global_position)
 			if dist > 20.0:
@@ -255,10 +308,21 @@ func _major_ai(delta: float, player: Player) -> void:
 
 ## Walks the record's route. Sidesteps for a moment if something blocks the way.
 func _follow(spd: float) -> void:
-	var to := Horde.waypoint(rec) - position
-	if to.length() < 6.0:
+	if _walk_to(Horde.waypoint(rec), spd):
 		Horde.reached(rec)
-		return
+
+
+## War parties: walks between the party's spots in the farms, pillaging hay bales.
+func _prowl(spd: float) -> void:
+	if _walk_to(Horde.prowl_target(rec), spd):
+		Horde.prowl_reached(rec)
+
+
+## Steps toward a point. Returns true once there.
+func _walk_to(point: Vector2, spd: float) -> bool:
+	var to := point - position
+	if to.length() < 6.0:
+		return true
 	var dir := to.normalized()
 	if _detour > 0.0:
 		_detour -= get_physics_process_delta_time()
@@ -274,6 +338,7 @@ func _follow(spd: float) -> void:
 	else:
 		_stuck = 0.0
 	_last_pos = position
+	return false
 
 
 # --- Placeholder art -----------------------------------------------------------------

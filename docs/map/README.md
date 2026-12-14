@@ -27,8 +27,9 @@ trees; magenta = note marker. Name anything special in the notes list below.
 
 | Marker | Area | What |
 |---|---|---|
-| magenta | H6 | Wrecked beer wagon on the road to Gallowport |
-| magenta | G4 | Wayside shrine where the hunters' trail leaves the road |
+| magenta | G4 | Wayside shrine where the hunters' trail leaves the road, and Osric's wrecked wagon by the crossroads |
+| white + yellow | F5 | Osric's pasture (fence with a gate on the east side, no trees inside) |
+| red | F3, H5, F6, I6 | Homesteads in the farms (not enterable) |
 | magenta | M9 | Moored ship at the Gallowport quay |
 | magenta | Q1 | The portal |
 | red | F4 | Abandoned farmhouse |

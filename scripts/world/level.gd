@@ -24,6 +24,9 @@ func _init() -> void:
 	add_child(entities)
 	build()
 	_add_bounds()
+	for d in GameState.corpses:  # bodies stay where they fell
+		if d.get("level", "") == level_id:
+			entities.add_child(Corpse.make(d))
 
 
 func build() -> void:

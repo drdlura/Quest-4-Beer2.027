@@ -141,14 +141,14 @@ func _run() -> void:
 	raider.die()
 	_check(gs.soul_points == gs.SOULS.major + gs.SOULS.lesser, "killing a raider gives a soul point")
 
-	# The porter rolls in at midday and walks to his yard.
-	gs.hour = 12.01
+	# The porter runs in at 10:00 and walks to his yard.
+	gs.hour = 10.01
 	await _frames(2)
 	var osric: Npc
 	for n in lvl.entities.get_children():
 		if n is Npc and n.id == "osric":
 			osric = n
-	_check(gs.has_flag("porter_back") and osric != null and not osric.path.is_empty(), "the porter comes home at midday")
+	_check(gs.has_flag("porter_back") and osric != null and not osric.path.is_empty(), "the porter comes home at 10:00")
 	for i in 2400:
 		if osric.path.is_empty():
 			break
@@ -158,6 +158,66 @@ func _run() -> void:
 		"the porter walks all the way to his yard (ended %.0f px away)" % osric.position.distance_to(home))
 	_check(osric.position.y > lvl._town.y + 492.0, "the porter stands in front of his house, not hidden behind it")
 	gs.flags.erase("porter_back")
+
+	# Farms: Osric's animals, hay bales, and the demon war parties from the portal.
+	var animals := lvl.entities.get_children().filter(func(n): return n is Npc and n.id.begins_with("osric_"))
+	_check(animals.size() == 6 and lvl.PASTURE.has_point(animals[0].position), "Osric's animals graze in his pasture")
+	_check(lvl.entities.get_children().filter(func(n): return n is Breakable and n.id.contains("bale_")).size() == 9,
+		"hay bales sit in the farms")
+	var souls_before: int = gs.soul_points
+	Horde.from_dict({})
+	gs.hour = 9.0
+	Horde._send_parties()
+	var party := func(id: String) -> Array: return Horde._party_members(id)
+	_check(party.call("pasture").size() == 2 and party.call("fields").size() == 3 and party.call("corner").size() == 3
+		and party.call("corner").filter(func(r): return r.type == "major").size() == 1,
+		"war parties of 2, 3, and 2 + a major demon come down from the portal")
+	var lead: Dictionary = party.call("pasture")[0]
+	_check(lead.pos.distance_to(Vector2(2924, 1668)) < 250.0,
+		"the first party reaches the crossroads around 09:00, as Osric flees (%.0f px off)" % lead.pos.distance_to(Vector2(2924, 1668)))
+	Horde.from_dict({})
+	gs.hour = 12.1
+	Horde._send_parties()
+	_check(party.call("pasture").all(func(r): return r.state == "prowl") and party.call("fields").all(func(r): return r.state == "prowl")
+		and party.call("corner").all(func(r): return r.state == "march"), "the parties reach the farms around midday, one after another")
+	# Pillaging a bale.
+	var r0: Dictionary = party.call("fields")[0]
+	r0.spot = 0
+	var bale_id := "village:" + Horde.PARTIES.fields.spots[0].bale
+	var supplies_before: int = Horde.supplies.barleyford
+	Horde.prowl_reached(r0)
+	Horde.prowl_reached(r0)
+	await _frames(2)
+	_check(gs.broken_objects.has(bale_id) and r0.carrying and Horde.supplies.barleyford == supplies_before - 1
+		and not lvl.entities.get_children().any(func(n): return n is Breakable and n.id == bale_id and not n.is_queued_for_deletion()),
+		"a demon pillages a hay bale and carries it off")
+	# Hit one, and the party turns on you.
+	var members := lvl.entities.get_children().filter(func(n): return n is Demon and n.rec.get("party", "") == "pasture")
+	for m in members:
+		m.position = player.position + Vector2(30, 0)
+		m.rec.pos = m.position
+	members[0].take_hit(2.0, player)
+	_check(members.all(func(m): return m.rec.state == "hostile"), "hitting one party member brings the others")
+	# Bodies stay where they fell.
+	var corpses_before: int = gs.corpses.size()
+	var spot: Vector2 = members[0].position
+	members[0].die()
+	await _frames(2)
+	_check(gs.corpses.size() == corpses_before + 1 and lvl.entities.get_children().any(func(n): return n is Corpse and n.position.distance_to(spot) < 4.0),
+		"a dead demon leaves a body")
+	_check(not gs.has_flag("pasture_cleared"), "the pasture isn't safe while one is left")
+	members[1].die()
+	_check(gs.has_flag("pasture_cleared"), "beating the pasture party saves Osric's animals")
+	gs.flags.erase("pasture_cleared")
+	gs.soul_points = souls_before
+	Horde.from_dict({})
+	gs.hour = 8.0
+	main._load_level("village", "start")
+	await _frames(2)
+	gs.flags.erase("porter_back")
+	lvl = main.level
+	_check(lvl.entities.get_children().filter(func(n): return n is Corpse).size() == gs.corpses.size(), "bodies are still there when you come back")
+	player = main.player
 	for file in ["demon_lesser_1", "demon_lesser_2", "demon_lesser_3", "demon_major_1", "demon_major_2",
 			"devil_gorvax", "devil_baron"]:
 		_check(not dlg._load(file).is_empty(), "dialogue file %s loads" % file)
@@ -222,7 +282,7 @@ func _run() -> void:
 	for n in main.level.entities.get_children():
 		if n is Npc and n.id == "hilda":
 			dlg.open(n)
-	_check(dlg._text.text.begins_with("Heard the wagon"), "the barkeep knows once the porter is back")
+	_check(dlg._text.text.begins_with("Heard Osric come running in"), "the barkeep knows once the porter is back")
 	dlg._close()
 	dlg.open(wendel)
 	_check(dlg._text.text.begins_with("Osric's back, isn't he?"), "the drunkard gloats once the porter is back")

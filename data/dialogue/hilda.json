@@ -48,7 +48,7 @@
    ]
   },
   "wait": {
-   "text": "Osric's not back yet. Midday, he said. Go and do something useful. Or something useless somewhere else.",
+   "text": "Osric's not back yet. Mid-morning, he said. Go and do something useful. Or something useless somewhere else.",
    "options": [
     ["Tell me about Osric again.", "h_osric"],
     ["Do you ever feel like you're stuck in a loop?", "sim"],
@@ -58,8 +58,8 @@
   },
   "again": {
    "text_by_day": [
-    "Heard the wagon come in. Osric looked like he'd seen a ghost. Go and find out what, before he drinks my water too.",
-    "Folk are boarding up and Osric's still sat on his wagon. You must gather your party before venturing forth. Your party is you. Gather yourself.",
+    "Heard Osric come running in. On foot. No wagon. Looked like he'd seen a ghost. Go and find out what, before he drinks my water too.",
+    "Folk are boarding up and Osric's still sat in his yard. You must gather your party before venturing forth. Your party is you. Gather yourself.",
     "They raided the flour cellar last night. Grey things in rags. Took the turnips and left the stew. Even demons have standards.",
     "Still pouring water for nobody. If you're going to save us, now would be the time. Not to rush you."
    ],
@@ -71,14 +71,14 @@
    ]
   },
   "supply": {
-   "text": "Osric Dray hauls it from the Gallowport brewers. He went out at midnight for an extra load, thanks to you two. Back around midday, if his mules don't kill him first.",
+   "text": "Osric Dray hauls it from the Gallowport brewers. He went out at midnight for an extra load, thanks to you two. Back mid-morning, if his mules don't kill him first.",
    "options": [
     ["Why not go to the brewery yourself?", "h_brewery"],
     ["What's Osric like?", "h_osric"]
    ]
   },
   "supply_back": {
-   "text": "Osric Dray hauls it from Gallowport. He went out at midnight for more, thanks to you two, and came back white as milk with an empty wagon. Ask him why. I did. He swore at me.",
+   "text": "Osric Dray hauls it from Gallowport. He went out at midnight for more, thanks to you two, and came back white as milk, on foot, without his wagon. Ask him why. I did. He swore at me.",
    "options": [
     ["Where do I find him?", "advice_back"]
    ]

@@ -10,7 +10,7 @@ var max_hp := 40.0
 var hp := 40.0
 var facing := Vector2.DOWN
 var dead := false
-## Placeholder look: "human", "rat" or "imp", plus colors.
+## Placeholder look: "human", "rat", "imp", or livestock ("cow", "sheep", "mule"), plus colors.
 var look := "human"
 var body_color := Color("6b4f3a")
 var head_color := Color("d9b38c")
@@ -131,6 +131,19 @@ func _draw() -> void:
 			draw_rect(Rect2(-w / 2, -h, w, h), body)
 			draw_rect(Rect2(facing.x * w / 2 - 2, -h + 1, 4, 3), head)
 			draw_line(Vector2(-facing.x * w / 2, -2), Vector2(-facing.x * (w / 2 + 5), -1), body, 1.0)
+		"cow", "sheep", "mule":
+			# Side-on: body, legs, head at the front (facing.x picks the side).
+			var front := -1.0 if facing.x < 0.0 else 1.0
+			draw_rect(Rect2(-w / 2, -h, w, h - 3), body)
+			for x in [-w / 2 + 1, -w / 2 + 3, w / 2 - 4, w / 2 - 2]:
+				draw_rect(Rect2(x, -3, 1, 3), body.darkened(0.35))
+			draw_rect(Rect2(front * (w / 2 + 2) - 3, -h - 2, 5, 5), head)
+			if look == "mule":  # long ears
+				draw_rect(Rect2(front * (w / 2 + 2) - 2, -h - 5, 1, 3), head)
+				draw_rect(Rect2(front * (w / 2 + 2), -h - 5, 1, 3), head)
+			elif look == "cow":  # patches
+				draw_rect(Rect2(-2, -h + 1, 4, 3), Color.WHITE if _flash > 0.0 else Color("e8e0d0"))
+			return  # no eyes or punch flash for animals
 		"imp":
 			draw_rect(Rect2(-w / 2, -h + 4, w, h - 4), body)
 			draw_rect(Rect2(-w / 2 + 1, -h + 1, w - 2, 5), head)

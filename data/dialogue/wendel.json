@@ -17,7 +17,7 @@
    ]
   },
   "told_you": {
-   "text": "Osric's back, isn't he? Empty wagon. Told you. TOLD you. Nobody listens to the man on the stool, and the man on the stool is always right.",
+   "text": "Osric's back, isn't he? On foot. No wagon, no beer. Told you. TOLD you. Nobody listens to the man on the stool, and the man on the stool is always right.",
    "set": "wendel_gloated",
    "options": [
     ["When's the beer coming back?", "rumor", {"set": "heard_rumor"}],

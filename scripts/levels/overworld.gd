@@ -56,15 +56,18 @@ func build() -> void:
 
 	trigger(Vector2(2448, 1916), "read", "Try the farmhouse door",
 		{"text": "Boarded up from the inside. A note: 'Gone to my sister's. Demons can have the turnips.'"})
-	block(Rect2(3424, 2690, 40, 14), Color("3a2a1c"), Color("5a3c22"), 6)  # wrecked wagon
-	trigger(Vector2(3444, 2714), "read", "Search the wrecked wagon", {"text":
-		"A beer wagon on its side. The barrels are gone. Claw marks on the boards, and drag marks heading east."})
+	# The crossroads (G4): the road from Barleyford meets the south road and the
+	# hunters' trail. Osric's wagon lies where the demons tipped it.
+	block(Rect2(2950, 1690, 40, 14), Color("3a2a1c"), Color("5a3c22"), 6)
+	trigger(Vector2(2970, 1716), "read", "Search the wrecked wagon", {"text":
+		"Osric's beer wagon on its side. ROACH is painted on the tailboard. The barrels are gone, the traces are cut, and there are claw marks on the boards. Drag marks lead east, up the hunters' trail."})
 
 	# Wayside shrine where the hunters' trail leaves the road.
 	block(Rect2(2963, 1595, 18, 18), Color("6a6a72"), Color("4a4a52"), 10)
 	trigger(Vector2(2972, 1620), "read", "Read the wayside sign", {"text":
 		"WEST: Barleyford.  EAST: Gallowport.\nScratched underneath: 'NORTH: hunters' trail. Shorter. Darker. Don't.'"})
 
+	_build_farms()
 	_build_gallowport(town)
 	_build_portal()
 
@@ -78,6 +81,51 @@ func build() -> void:
 			block(Rect2(BF + Vector2(x, EAST_ROAD_Y - 44), Vector2(10, 26)), Color("4a3424"), Color("5a4230"), 8)
 
 	_forest()
+
+
+## The farms between the towns: Osric's pasture and its animals, and the hay bales
+## the demon war parties pillage (Horde.PARTIES). Homesteads are red blocks in the
+## layout image.
+const PASTURE := Rect2(2216, 2376, 248, 144)  # inside the fence (white in the layout)
+const LIVESTOCK := [
+	["osric_mule_bess", "Bess", "mule", Vector2(2300, 2420)],
+	["osric_mule_2", "Mule", "mule", Vector2(2330, 2470)],
+	["osric_cow_1", "Cow", "cow", Vector2(2380, 2410)],
+	["osric_cow_2", "Cow", "cow", Vector2(2410, 2480)],
+	["osric_sheep_1", "Sheep", "sheep", Vector2(2260, 2450)],
+	["osric_sheep_2", "Sheep", "sheep", Vector2(2280, 2490)],
+]
+const LIVESTOCK_LOOK := {
+	"mule": [Vector2(16, 11), Color("6a5644"), Color("7a6654"), ["Hee-haw!", "HAW!"]],
+	"cow": [Vector2(18, 11), Color("4a3a30"), Color("5a4a40"), ["Moo!", "MOOO!"]],
+	"sheep": [Vector2(12, 9), Color("d8d0c0"), Color("3a3430"), ["Baa!", "Meh-eh-eh!"]],
+}
+
+
+func _build_farms() -> void:
+	trigger(PASTURE.position + Vector2(PASTURE.size.x + 20, 70), "read", "Read the pasture sign", {"text":
+		"DRAY'S PASTURE. Mules, cows, sheep. Not for eating. That means YOU, Wendel."})
+	for a in LIVESTOCK:
+		var look: Array = LIVESTOCK_LOOK[a[2]]
+		npc({"id": a[0], "display_name": a[1], "look": a[2], "position": a[3], "temper": "flee",
+			"wander_radius": 40.0, "speed": 10.0, "chase_speed": 40.0, "max_hp": 25.0,
+			"body_size": look[0], "body_color": look[1], "head_color": look[2],
+			"flee_lines": look[3], "hurt_lines": look[3]})
+	for id in Horde.PARTIES:
+		for spot in Horde.PARTIES[id].spots:
+			if spot.has("bale"):
+				_bale(spot.pos + Vector2(0, -14), spot.bale)
+
+
+## A round hay bale. Demons pillage them; the player can punch them apart too.
+func _bale(pos: Vector2, id: String) -> void:
+	var b := Breakable.new()
+	b.position = pos
+	b.id = level_id + ":" + id
+	b.size = Vector2(16, 11)
+	b.color = Color("b8963c")
+	b.max_hp = 30.0
+	entities.add_child(b)
 
 
 func _build_gallowport(town: int) -> void:
@@ -155,6 +203,8 @@ func _prop(style: String, pos: Vector2) -> Prop:
 func _ready() -> void:
 	Horde.spawned.connect(_on_spawned)
 	Horde.removed.connect(_on_removed)
+	Horde.bale_taken.connect(_on_bale_taken)
+	Horde.party_cleared.connect(_on_party_cleared)
 	for rec in Horde.records.values():
 		_on_spawned(rec)
 
@@ -162,6 +212,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Horde.spawned.disconnect(_on_spawned)
 	Horde.removed.disconnect(_on_removed)
+	Horde.bale_taken.disconnect(_on_bale_taken)
+	Horde.party_cleared.disconnect(_on_party_cleared)
 
 
 func _on_spawned(rec: Dictionary) -> void:
@@ -172,3 +224,17 @@ func _on_removed(id: String) -> void:
 	for n in entities.get_children():
 		if n is Demon and n.id == id and not n.is_queued_for_deletion():
 			n.queue_free()
+
+
+func _on_bale_taken(bale_id: String) -> void:
+	for n in entities.get_children():
+		if n is Breakable and n.id == bale_id and not n.is_queued_for_deletion():
+			n.queue_free()
+
+
+## The pasture party is beaten: tell the player if they are there to see it.
+func _on_party_cleared(party: String) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if party == "pasture" and player and player.global_position.distance_to(PASTURE.get_center()) < 600.0:
+		get_tree().call_group("dialogue_ui", "message",
+			"The last demon is gone from Dray's pasture. A mule noses at your pocket, looking for an apple. Osric will want to hear about this.")

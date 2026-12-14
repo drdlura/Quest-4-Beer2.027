@@ -39,11 +39,11 @@ func _ready() -> void:
 	_home = position
 	_target = position
 	if kind == Kind.DEMON and GameState.killed_demons.has(id):
-		queue_free()
+		queue_free()  # its body is a Corpse (GameState.corpses)
 		return
 	var saved: Dictionary = GameState.npc_states.get(id, {})
 	if saved.get("dead", false):
-		queue_free()
+		queue_free()  # its body is a Corpse
 		return
 	hp = saved.get("hp", max_hp)
 	mood = saved.get("mood", "hostile" if kind == Kind.DEMON else "calm")
@@ -95,6 +95,7 @@ func _on_hit(_from: Node2D) -> void:
 
 
 func _on_died() -> void:
+	Corpse.leave(self)
 	if kind == Kind.DEMON:
 		GameState.killed_demons[id] = true
 		GameState.add_threat(-2)

@@ -168,12 +168,16 @@ func _pause_text() -> String:
 func objective() -> String:
 	if GameState.has_flag("lesser_devil_defeated"):
 		return "Gorvax spilled it: the Baron runs the raids from a portal in the mountains north of Gallowport. End it."
+	if GameState.has_flag("livestock_asked") and not GameState.has_flag("pasture_cleared"):
+		return "Demons are loose in Osric's pasture, south down the lane between the farms east of town. Drive them off."
+	if GameState.has_flag("pasture_cleared") and not GameState.has_flag("osric_thanked"):
+		return "Osric's pasture is safe. Tell him in his yard, southeast of the square."
 	if GameState.has_flag("met_distributor"):
 		return "Osric won't drive the East Road until it's safe. Follow the road east toward Gallowport and find out who is behind the raids."
 	if GameState.has_flag("porter_back"):
 		return "Osric is back from Gallowport, and in a state. Find him in his yard, southeast of the square."
 	if GameState.has_flag("knows_distributor"):
-		return "Osric Dray went to Gallowport for more beer. He should be back around midday, at his yard southeast of the square."
+		return "Osric Dray went to Gallowport for more beer. He should be back mid-morning, at his yard southeast of the square."
 	if GameState.has_flag("heard_rumor"):
 		return "Ask Hilda the barkeep when the beer is coming back."
 	return "You and Wendel drank the Empty Tankard dry. Find out when there will be more."
@@ -306,7 +310,7 @@ func _on_day_started(day: int) -> void:
 ## Osric is back. Outdoors in Barleyford he can be seen arriving; indoors, you hear it.
 func _on_porter_returned() -> void:
 	if _state == "play" and level and level.level_id in ["tavern", "home"]:
-		_dialogue.message("Outside, a wagon clatters into town far too fast. Someone is shouting at the mules. " +
+		_dialogue.message("Outside, someone runs into town shouting. No wagon, no mules, just a lot of shouting. " +
 			"Sounds like Osric is back.")
 
 

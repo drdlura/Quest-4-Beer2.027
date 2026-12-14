@@ -9,6 +9,14 @@ extends Node
 ##
 ## Major demons hold posts along the roads. More posts fill each day.
 ##
+## War parties (PARTIES) come down the hunters' trail each morning on days 1-3 and
+## reach the farms between Barleyford and Gallowport around midday. They move slowly,
+## in a group, and stay in the farms pillaging hay bales until they are beaten. Hit
+## one and the whole party turns on you. Along the road east the player meets them
+## in order: two lesser demons, then three, then two and a major demon. They are
+## there to slow the first trip down and level the player (soul points) before the
+## devils. A party only comes again once the last one is gone.
+##
 ## Each demon is a record (Dictionary). While the overworld is loaded, a Demon node
 ## drives its record; otherwise the record is moved here, so raids continue while
 ## the player is indoors or asleep.
@@ -16,13 +24,17 @@ extends Node
 signal spawned(rec: Dictionary)
 signal removed(id: String)
 signal sealed
+## A war party has no fighting members left (all dead or running home).
+signal party_cleared(party: String)
+## A demon finished pillaging a hay bale (a Breakable id in the overworld).
+signal bale_taken(bale_id: String)
 
 const PORTAL := Vector2(7924, 300)
 ## Waypoints from the portal to each town's stockpile, traced along the roads of
 ## assets/map/layout_terrain.png (both start with the same path to Gallowport). Raiders walk them forward, then back. Both routes
 ## come down the North Road track through the forest into Gallowport; Barleyford's
 ## carries on west along the high street and the road through the farms.
-const ROUTES := {
+var ROUTES := {  # var: the party routes are added in _ready
 	"barleyford": [
 		Vector2(7924, 404), Vector2(7908, 812), Vector2(8028, 932), Vector2(8052, 996), Vector2(8052, 1140), Vector2(7884, 1412), Vector2(7884, 1476), Vector2(7916, 1508), Vector2(7932, 1564), Vector2(7932, 1684), Vector2(7812, 1788), Vector2(7668, 1868), Vector2(7516, 2020), Vector2(7492, 2068), Vector2(7484, 2180), Vector2(7268, 2396), Vector2(7268, 2420), Vector2(7172, 2532), Vector2(7172, 2588), Vector2(7124, 2636), Vector2(7052, 2676), Vector2(6708, 2676), Vector2(6684, 2700), Vector2(6684, 3116), Vector2(6660, 3140), Vector2(6204, 3140), Vector2(6180, 3164), Vector2(6180, 3476), Vector2(6148, 3508), Vector2(5924, 3508), Vector2(5868, 3516),
 		Vector2(4892, 3524), Vector2(4868, 3500), Vector2(4868, 3156), Vector2(4836, 3124), Vector2(4020, 3124), Vector2(3988, 3092), Vector2(3988, 2692), Vector2(3956, 2660), Vector2(2956, 2660), Vector2(2924, 2628), Vector2(2924, 1716), Vector2(2892, 1684), Vector2(2108, 1676), Vector2(2096, 1671), Vector2(1648, 1671), Vector2(1648, 1689)],
@@ -30,6 +42,40 @@ const ROUTES := {
 		Vector2(7924, 404), Vector2(7908, 812), Vector2(8028, 932), Vector2(8052, 996), Vector2(8052, 1140), Vector2(7884, 1412), Vector2(7884, 1476), Vector2(7916, 1508), Vector2(7932, 1564), Vector2(7932, 1684), Vector2(7812, 1788), Vector2(7668, 1868), Vector2(7516, 2020), Vector2(7492, 2068), Vector2(7484, 2180), Vector2(7268, 2396), Vector2(7268, 2420), Vector2(7172, 2532), Vector2(7172, 2588), Vector2(7124, 2636), Vector2(7052, 2676), Vector2(6708, 2676), Vector2(6684, 2700), Vector2(6684, 3116), Vector2(6660, 3140), Vector2(6204, 3140), Vector2(6180, 3164), Vector2(6180, 3476), Vector2(6148, 3508), Vector2(5924, 3508), Vector2(5868, 3516),
 		Vector2(5868, 3554)],
 }
+## The hunters' trail, from the portal down through the forest to the crossroads at
+## the wayside shrine (G4), traced from assets/map/layout_terrain.png.
+const TRAIL := [Vector2(7924, 404), Vector2(7908, 580), Vector2(7780, 716), Vector2(7780, 868), Vector2(7660, 980),
+	Vector2(7556, 1036), Vector2(7500, 1060), Vector2(7380, 1068), Vector2(7236, 1132), Vector2(7052, 1292),
+	Vector2(6788, 1292), Vector2(6708, 1268), Vector2(6604, 1268), Vector2(6316, 1420), Vector2(6060, 1420),
+	Vector2(5948, 1388), Vector2(5732, 1388), Vector2(5596, 1460), Vector2(5084, 1460), Vector2(4892, 1620),
+	Vector2(4820, 1652), Vector2(2940, 1652), Vector2(2924, 1668)]
+## War parties. "arrive": in-game hour (06-30 scale) they reach the end of their
+## route. "spots": where they prowl afterwards, in a loop; a spot with a "bale" is a
+## hay bale the overworld places, which they pillage (Barleyford's or Gallowport's
+## supplies, per "town"). Keep the spots clear of fences: they walk straight lines.
+const PARTIES := {
+	"pasture": {  # 2 lesser: Osric's fenced pasture south of the farms east of Barleyford (F5)
+		"members": ["lesser", "lesser"], "arrive": 10.5, "town": "barleyford",
+		"path": [Vector2(2504, 1668), Vector2(2504, 2436)],
+		"spots": [{"pos": Vector2(2360, 2436)}, {"pos": Vector2(2490, 2436)},
+			{"pos": Vector2(2544, 2590), "bale": "bale_pasture_s"}, {"pos": Vector2(2504, 2144), "bale": "bale_pasture_n"},
+			{"pos": Vector2(2490, 2436)}]},
+	"fields": {  # 3 lesser: the farms east of the south road (G4-H5)
+		"members": ["lesser", "lesser", "lesser"], "arrive": 12.0, "town": "barleyford",
+		"path": [Vector2(2924, 1950), Vector2(2968, 1950)],
+		"spots": [{"pos": Vector2(2968, 1950), "bale": "bale_fields_a"}, {"pos": Vector2(2968, 2370), "bale": "bale_fields_b"},
+			{"pos": Vector2(3312, 2376), "bale": "bale_fields_c"}, {"pos": Vector2(3312, 2160), "bale": "bale_fields_d"}]},
+	"corner": {  # 2 lesser + a major: the farms where the road turns south (I6)
+		"members": ["major", "lesser", "lesser"], "arrive": 13.0, "town": "gallowport",
+		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 2800), Vector2(4036, 2800)],
+		"spots": [{"pos": Vector2(4036, 2800), "bale": "bale_corner_a"}, {"pos": Vector2(4036, 3000), "bale": "bale_corner_b"},
+			{"pos": Vector2(4368, 2896), "bale": "bale_corner_c"}]},
+}
+## Where each member walks relative to the party's path (the first leads).
+const FORMATION := [Vector2.ZERO, Vector2(-12, -8), Vector2(12, -8)]
+const PARTY_SPEED := 20.0
+const PARTY_DAYS := 3  # parties come down on days 1..3
+const PILLAGE_SECONDS := 4.0
 const LESSER_SPEED := 34.0
 const MAJOR_SPEED := 40.0
 const LOOT_SECONDS := 3.0
@@ -51,6 +97,10 @@ const MAJOR_POSTS := [
 ]
 
 var plunder := 0
+## Party id -> last day it was sent.
+var parties_sent := {}
+var _parties_cleared := {}  # party id -> day it was last cleared (so it is announced once)
+var _loading := false
 var supplies := {}
 var records := {}   # id -> record
 var live := {}      # ids driven by a Demon node right now (not saved)
@@ -60,6 +110,8 @@ var _spawn_wait := 30.0
 
 func _ready() -> void:
 	GameState.day_started.connect(func(_d): _man_posts())
+	for id in PARTIES:
+		ROUTES["party_" + id] = TRAIL + PARTIES[id].path
 	reset()
 
 
@@ -82,6 +134,7 @@ func _tick(delta: float) -> void:
 		var town := _pick_town()
 		if town != "" and _count("lesser") < MAX_RAIDERS:
 			spawn_lesser(PORTAL, town)
+	_send_parties()
 	for rec in records.values():
 		if not live.has(rec.id):
 			_sim(rec, delta)
@@ -96,7 +149,120 @@ func _pick_town() -> String:
 
 
 func _count(type: String) -> int:
-	return records.values().filter(func(r): return r.type == type).size()
+	return records.values().filter(func(r): return r.type == type and not r.has("party")).size()
+
+
+# --- War parties ------------------------------------------------------------------
+
+## Sends each party down the trail once a day (days 1..PARTY_DAYS) at the hour that
+## gets it to the farms at its "arrive" hour. If that hour has already passed (new
+## day, a load, sleeping), it starts as far along the route as it would have got.
+func _send_parties() -> void:
+	if GameState.day > PARTY_DAYS:
+		return
+	for id in PARTIES:
+		if int(parties_sent.get(id, 0)) >= GameState.day or _party_members(id).size() > 0:
+			continue
+		var route: Array = ROUTES["party_" + id]
+		var length := _route_length(route)
+		var hours_needed := length / PARTY_SPEED / (GameState.REAL_SECONDS_PER_DAY / GameState.HOURS_PER_DAY)
+		var leave: float = PARTIES[id].arrive - hours_needed
+		if GameState.hour < leave:
+			continue
+		var walked := (GameState.hour - leave) * GameState.REAL_SECONDS_PER_DAY / GameState.HOURS_PER_DAY * PARTY_SPEED
+		send_party(id, minf(walked, length))
+
+
+func send_party(id: String, walked := 0.0) -> void:
+	parties_sent[id] = GameState.day
+	var route: Array = ROUTES["party_" + id]
+	# Find the leg the party is on after walking `walked` units.
+	var i := 1
+	var pos: Vector2 = route[0]
+	var left := walked
+	while i < route.size() and left >= pos.distance_to(route[i]):
+		left -= pos.distance_to(route[i])
+		pos = route[i]
+		i += 1
+	var arrived := i >= route.size()
+	if not arrived:
+		pos = pos.move_toward(route[i], left)
+	var members: Array = PARTIES[id].members
+	for k in members.size():
+		var rec := {"id": "%s_d%d_%d" % [id, GameState.day, k], "type": members[k], "route": "party_" + id,
+			"i": mini(i, route.size() - 1), "dir": 1, "state": "prowl" if arrived else "march",
+			"party": id, "town": PARTIES[id].town, "offset": FORMATION[k % FORMATION.size()],
+			"spot": 0, "carrying": false, "wait": 0.0, "hp": 90.0 if members[k] == "major" else 30.0,
+			"pos": pos + FORMATION[k % FORMATION.size()], "persona": (_next_id + k) % (2 if members[k] == "major" else 3)}
+		if members[k] == "major":
+			rec.post = rec.pos
+		if not GameState.killed_demons.has(rec.id):
+			_add(rec)
+	_next_id += members.size()
+
+
+func _route_length(route: Array) -> float:
+	var total := 0.0
+	for k in route.size() - 1:
+		total += route[k].distance_to(route[k + 1])
+	return total
+
+
+func _party_members(party: String) -> Array:
+	return records.values().filter(func(r): return r.get("party", "") == party)
+
+
+## Members still in the fight (not running home).
+func _party_fighters(party: String) -> Array:
+	return _party_members(party).filter(func(r): return r.state != "flee")
+
+
+func _check_party(party: String) -> void:
+	if party == "" or _loading or not _party_fighters(party).is_empty():
+		return
+	if _parties_cleared.get(party, -1) != parties_sent.get(party, 0):
+		_parties_cleared[party] = parties_sent.get(party, 0)
+		party_cleared.emit(party)
+		if party == "pasture":
+			GameState.set_flag("pasture_cleared")
+
+
+## Where a prowling demon is heading.
+func prowl_target(rec: Dictionary) -> Vector2:
+	var spots: Array = PARTIES[rec.party].spots
+	return spots[int(rec.spot) % spots.size()].pos + rec.get("offset", Vector2.ZERO)
+
+
+## Call when a prowling demon reaches its spot: it stops to pillage (if there is a
+## bale left), then moves on to the next spot.
+func prowl_reached(rec: Dictionary) -> void:
+	var spots: Array = PARTIES[rec.party].spots
+	var spot: Dictionary = spots[int(rec.spot) % spots.size()]
+	var bale: String = "village:" + spot.bale if spot.has("bale") else ""
+	if bale != "" and not GameState.broken_objects.has(bale):
+		if not rec.get("looting", false):
+			rec.looting = true
+			rec.wait = PILLAGE_SECONDS
+			return
+		GameState.broken_objects[bale] = true
+		bale_taken.emit(bale)
+		if not rec.get("carrying", false) and supplies.get(rec.town, 0) > 0:
+			supplies[rec.town] -= 1
+			rec.carrying = true
+	else:
+		rec.wait = randf_range(1.0, 3.0)  # loiter
+	rec.looting = false
+	rec.spot = (int(rec.spot) + 1) % spots.size()
+
+
+## A party member stops fighting (lost the player) and goes back to its business.
+func resume(rec: Dictionary) -> void:
+	if rec.i >= ROUTES[rec.route].size() - 1 or rec.state == "prowl":
+		rec.state = "prowl"
+	else:
+		rec.state = "march"
+		rec.i = nearest_index(rec)
+		rec.dir = 1
 
 
 func spawn_lesser(pos: Vector2, town: String, state := "raid") -> Dictionary:
@@ -124,8 +290,10 @@ func _add(rec: Dictionary) -> Dictionary:
 
 
 func remove(id: String) -> void:
+	var party: String = records.get(id, {}).get("party", "")
 	if records.erase(id):
 		removed.emit(id)
+		_check_party(party)
 
 
 func _man_posts() -> void:
@@ -139,7 +307,7 @@ func _man_posts() -> void:
 # --- Routes ---------------------------------------------------------------------
 
 func waypoint(rec: Dictionary) -> Vector2:
-	return ROUTES[rec.route][rec.i]
+	return ROUTES[rec.route][rec.i] + rec.get("offset", Vector2.ZERO)
 
 
 ## Index of the route waypoint closest to the demon (used when it turns for home).
@@ -156,6 +324,9 @@ func nearest_index(rec: Dictionary) -> int:
 ## loots at the stockpile and delivers (or just leaves) at the portal.
 func reached(rec: Dictionary) -> void:
 	var route: Array = ROUTES[rec.route]
+	if rec.dir > 0 and rec.i >= route.size() - 1 and rec.has("party"):
+		rec.state = "prowl"
+		return
 	if rec.dir > 0 and rec.i >= route.size() - 1:
 		rec.wait = LOOT_SECONDS
 		rec.state = "return"
@@ -177,6 +348,7 @@ func send_home(rec: Dictionary, state: String) -> void:
 	rec.state = state
 	rec.i = nearest_index(rec)
 	rec.dir = -1
+	_check_party(rec.get("party", ""))
 
 
 func deliver() -> void:
@@ -202,17 +374,30 @@ func _sim(rec: Dictionary, delta: float) -> void:
 		"guard":
 			return
 		"hostile":
-			send_home(rec, "return")
-	var speed := MAJOR_SPEED if rec.type == "major" else LESSER_SPEED
+			if rec.has("party"):
+				resume(rec)
+			else:
+				send_home(rec, "return")
+	var speed := speed_of(rec)
 	if rec.state == "flee":
-		speed *= 1.5
-	var target := waypoint(rec)
+		speed = maxf(speed, LESSER_SPEED) * 1.5
+	var target := prowl_target(rec) if rec.state == "prowl" else waypoint(rec)
 	var step := speed * delta
 	if rec.pos.distance_to(target) <= step:
 		rec.pos = target
-		reached(rec)
+		if rec.state == "prowl":
+			prowl_reached(rec)
+		else:
+			reached(rec)
 	else:
 		rec.pos += (target - rec.pos).normalized() * step
+
+
+## Walking speed of a demon going about its business (not chasing or fleeing).
+func speed_of(rec: Dictionary) -> float:
+	if rec.has("party"):
+		return PARTY_SPEED
+	return MAJOR_SPEED if rec.type == "major" else LESSER_SPEED
 
 
 ## Skips time while the overworld is not loaded (sleeping, blacking out).
@@ -231,9 +416,11 @@ func to_dict() -> Dictionary:
 		r.pos = [rec.pos.x, rec.pos.y]
 		if rec.has("post"):
 			r.post = [rec.post.x, rec.post.y]
+		if rec.has("offset"):
+			r.offset = [rec.offset.x, rec.offset.y]
 		recs.append(r)
 	return {"plunder": plunder, "supplies": supplies, "records": recs,
-		"next_id": _next_id, "spawn_wait": _spawn_wait}
+		"next_id": _next_id, "spawn_wait": _spawn_wait, "parties_sent": parties_sent}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -243,13 +430,21 @@ func from_dict(data: Dictionary) -> void:
 		supplies[town] = int(supplies[town])
 	_next_id = int(data.get("next_id", 0))
 	_spawn_wait = float(data.get("spawn_wait", 30.0))
+	parties_sent = data.get("parties_sent", {}).duplicate()
+	_loading = true
+	_parties_cleared.clear()
 	for id in records.keys():
 		remove(id)
+	_loading = false
 	for r in data.get("records", []):
 		var rec: Dictionary = r.duplicate()
 		rec.pos = Vector2(r.pos[0], r.pos[1])
 		if r.has("post"):
 			rec.post = Vector2(r.post[0], r.post[1])
+		if r.has("offset"):
+			rec.offset = Vector2(r.offset[0], r.offset[1])
+		if r.has("spot"):
+			rec.spot = int(r.spot)
 		for key in ["i", "dir", "persona"]:
 			rec[key] = int(rec[key])
 		_add(rec)

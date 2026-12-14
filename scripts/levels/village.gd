@@ -55,9 +55,7 @@ func build() -> void:
 	art_building(COTTAGE, Vector2(871, 495), 76)  # shed
 	block(Rect2(357, 360, 20, 12), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, "invisible")  # well
 
-	if GameState.has_flag("porter_back"):
-		_wagon()
-	else:
+	if not GameState.has_flag("porter_back"):
 		GameState.porter_returned.connect(_porter_arrives)
 
 	# The stream: solid except at the two bridges.
@@ -100,23 +98,20 @@ func build() -> void:
 
 # --- The porter -------------------------------------------------------------------
 ## Osric starts the game away on an extra run to Gallowport (the hero and Wendel
-## drank the Tankard dry) and comes back at midday, empty-handed and rattled.
+## drank the Tankard dry). He turns back when he sees the portal's light, is jumped
+## at the crossroads (his wagon lies there, see overworld.gd) and runs home on foot
+## at 10:00, rattled. He asks the hero to save his animals in the pasture.
 
 func _osric(pos: Vector2) -> Npc:
 	return npc({"id": "osric", "display_name": "Osric Dray", "dialogue_id": "osric", "position": pos,
 		"temper": "flee", "body_color": Color("2e4a3a"), "flee_lines": ["Not the face!", "I bruise like fruit!"]})
 
 
-func _wagon() -> void:
-	block(Rect2(565, 500, 40, 14), Color("5a3c22"), Color("7a5432"), 8)  # in the yard
-
-
-## Runs while this area is loaded: he hurries in off the East Road and home to his yard.
+## Runs while this area is loaded: he runs in off the East Road and home to his yard.
 func _porter_arrives() -> void:
 	var saved := origin
 	origin = _town
-	_wagon()
 	var osric := _osric(Vector2(995, EAST_ROAD_Y))
 	osric.path = OSRIC_PATH.map(func(p): return p + _town)
 	origin = saved
-	osric.say("Make way! MAKE WAY!", 3.0)
+	osric.say("DEMONS! At the crossroads! DEMONS!", 3.0)

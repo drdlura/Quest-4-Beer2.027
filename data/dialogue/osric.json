@@ -1,13 +1,17 @@
 {
  "name": "Osric Dray",
- "start": [{"if": "met_distributor", "goto": "again"}, {"goto": "hello"}],
+ "start": [
+  {"if": "pasture_cleared", "unless": "osric_thanked", "goto": "thanks"},
+  {"if": "met_distributor", "goto": "again"},
+  {"goto": "hello"}
+ ],
  "nodes": {
   "hello": {
-   "text": "Don't. Don't ask. I went to Gallowport at midnight because SOMEONE and Wendel drank the Tankard dry. Got the barrels. Lost the barrels.",
+   "text": "Don't. Don't ask. I went to Gallowport at midnight because SOMEONE and Wendel drank the Tankard dry. Never got there. Lost the wagon. Lost the mules.",
    "options": [
     ["What happened?", "refuse", {"set": "met_distributor"}],
     ["Do your mules ever seem... scripted to you?", "sim"],
-    ["Nice wagon.", "wagon"],
+    ["Where's your wagon?", "wagon"],
     ["Goodbye.", "end"]
    ]
   },
@@ -19,61 +23,54 @@
     "Barleyford's done for. I'm staying with my mules. They don't judge."
    ],
    "options": [
-    ["What exactly is out on that road?", "refuse"],
+    ["What exactly happened out there?", "refuse"],
     ["Do your mules ever seem... scripted to you?", "sim"],
-    ["Nice wagon.", "wagon"],
+    ["Where's your wagon?", "wagon"],
     ["Goodbye.", "end"]
    ]
   },
   "refuse": {
-   "text": "The East Road, in the forest. Grey things in rags, claws down to the knee, came out of the trees and took the lot. Barrels, Bram's iron, my hat. Demons! Wendel was RIGHT.",
+   "text": "Halfway down the south road I saw it. Purple light pouring over the eastern mountains like spilt wine. And I remembered Wendel, ranting into his mug about the sky tearing open and things walking out. So I turned Roach around.",
    "options": [
-    ["Demons aren't real.", "o_real"],
-    ["Somebody has to do it.", "o_somebody"]
+    ["Very sensible.", "o_cross"],
+    ["You listened to WENDEL?", "o_wendel"]
    ]
   },
   "o_real": {
    "text": "Tell that to my wagon. One walked right up, took a barrel, said 'sorry' and walked off. SAID SORRY. That's worse!",
    "options": [
     ["They apologize?", "o_sorry"],
-    ["So you're scared of polite demons.", "o_somebody"]
+    ["Where are your mules now?", "o_livestock"]
    ]
   },
   "o_sorry": {
-   "text": "Swear it on my mules. Like it hated the work. Said it had mouths to feed back home. Well, I've got mules to feed. Doesn't make it right.",
+   "text": "Swear it on my mules. Like it hated the work. Said it had mouths to feed back home. Well, I've got mules to feed. If I've still got mules.",
    "options": [
-    ["Then let's stop them.", "o_somebody"]
-   ]
-  },
-  "o_somebody": {
-   "text": "Then somebody can. Gallowport's hiding in its crates and the mountains past it glow purple all night. Roads never change. Except now. I'm not dying of claws. Or dysentery.",
-   "options": [
-    ["What would get you moving?", "o_deal"],
-    ["Take me along. I'll protect you.", "o_protect"]
+    ["What do you mean, if?", "o_livestock"]
    ]
   },
   "o_protect": {
-   "text": "With your knuckles? Last fellow who tried that charged down the road shouting his own name. 'At least I have chicken,' he said. We named a pothole after him.",
+   "text": "With what? My hat? They took my hat. Last fellow who charged them shouting his own name, 'At least I have chicken,' he said. We named a pothole after him.",
    "options": [
-    ["What would get you moving, then?", "o_deal"]
+    ["Fine. I'll go.", "o_deal", {"set": "livestock_asked"}]
    ]
   },
   "o_deal": {
-   "text": "Make the road to Gallowport safe. Find whoever's behind it and convince them otherwise. Do that and I'll roll the barrels myself. First round's on me.",
+   "text": "Drive them off my pasture and I owe you. Then the road. Make it safe to Gallowport and I'll roll the barrels myself. First round's on me.",
    "options": [
-    ["Where do I start?", "advice"],
+    ["Where's the pasture?", "advice"],
     ["First round? Deal.", "advice"]
    ]
   },
   "advice": {
-   "text": "Talk to Bram at the smithy first. Those things took his iron too, and he knows that road. Then take the East Road to Gallowport. Will you go?",
+   "text": "Out the east gate and along the road, then south down the lane between the fields. The fenced pasture at the bottom. Mind the hay bales, they like those. Will you go?",
    "options": [
     ["OK", "end"],
     ["NO", "must"]
    ]
   },
   "wagon": {
-   "text": "It's a fine wagon. It would be finer full of beer.",
+   "text": "On its side at the crossroads by the shrine, where they jumped me. It's a fine wagon. It would be finer the right way up, and full of beer.",
    "options": [
     ["Does it have a name?", "wagon2"]
    ]
@@ -131,6 +128,43 @@
   },
   "s_dream": {
    "text": "Maybe. Do mules dream of electric... no. Lost the word. Electric. What's electric? Why do I know that word?"
+  },
+  "o_wendel": {
+   "text": "I know! First time in twenty years. Felt like a fool all the way back up the road. Right up until the crossroads.",
+   "options": [
+    ["What happened at the crossroads?", "o_cross"]
+   ]
+  },
+  "o_cross": {
+   "text": "By the wayside shrine, grey things in rags came down the hunters' trail. Claws down to the knee. Tipped the wagon, took the barrels, Bram's iron, my hat. I cut the mules loose and ran. Demons! Wendel was RIGHT.",
+   "options": [
+    ["Demons aren't real.", "o_real"],
+    ["Where did the mules go?", "o_livestock"]
+   ]
+  },
+  "o_livestock": {
+   "text": "Bess led them home to my pasture, south of the farms, with the cows and the sheep. But those things were sniffing after the hay bales, heading the same way. If they get in that pasture, I'm a porter with nothing to port.",
+   "options": [
+    ["I'll save your animals.", "o_deal", {"set": "livestock_asked"}],
+    ["Why not go yourself?", "o_protect"]
+   ]
+  },
+  "thanks": {
+   "text": "You did it! Bess walked herself back to the yard, cows are grazing, sheep are being sheep. Sit. It's only bread and cheese, but it's yours.",
+   "set": "osric_thanked",
+   "action": "eat",
+   "options": [
+    ["What now?", "t_next"],
+    ["Do your mules ever seem... scripted to you?", "sim"],
+    ["Goodbye.", "end"]
+   ]
+  },
+  "t_next": {
+   "text": "Now the road. Talk to Bram at the smithy. Those things took his iron too, and he knows that road. Then on to Gallowport. Will you go?",
+   "options": [
+    ["OK", "end"],
+    ["NO", "must"]
+   ]
   }
  }
 }
