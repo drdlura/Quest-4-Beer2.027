@@ -81,7 +81,7 @@ func _run() -> void:
 	main.level.entities.add_child(walker)
 	await _frames(1)
 	player.controls_locked = false
-	player.position = Vector2(200, 200)
+	player.position = Vector2(3100, 2664)  # open road, far from the townsfolk
 	walker.position = player.position + Vector2(0, -8)
 	var start_x := walker.position.x
 	Input.action_press("move_right")
@@ -90,7 +90,7 @@ func _run() -> void:
 		walker.move(1.0 / 60.0)
 		await _frames(1)
 	Input.action_release("move_right")
-	_check(player.position.x > 220.0 and walker.position.x - start_x < 6.0,
+	_check(player.position.x > 3120.0 and walker.position.x - start_x < 6.0,
 		"actors don't stick to the player (walker moved %.0f px sideways)" % (walker.position.x - start_x))
 	walker.queue_free()
 
@@ -279,7 +279,7 @@ func _run() -> void:
 	gs.hour = 23.0
 	main._sleep()
 	await _frames(120)
-	_check(gs.day == 2 and absf(gs.hour - 7.0) < 0.2, "sleeping at 23:00 wakes on day 2 at 07:00")
+	_check(gs.day == 2 and absf(gs.hour - 7.0) < 0.2, "sleeping at 23:00 wakes on day 2 at 07:00 (day %d, %.2f h, %s)" % [gs.day, gs.hour, main._state])
 
 	# Raids go on while the player is indoors or asleep.
 	var plunder_before: int = Horde.plunder
