@@ -8,8 +8,11 @@ One continuous overworld (`scripts/levels/overworld.gd`, 4800x2400 units). Only 
 |---|---|---|---|
 | Barleyford | origin (152, 849), 1008x567 | `village.gd` | Home village: tavern, hero's cottage, smithy, Osric's yard, stockpile, stream with 2 bridges, well, notice board |
 | Farms | ring both towns | `overworld.gd` `_field()` | Fields; boarded farmhouse at (1220, 1060) |
-| East Road + forest | y 1200, x 1160-2800 | `overworld.gd` | Wrecked beer wagon (1900, 1240); dense forest both sides |
-| Wayside shrine | (2330, 1170) | `overworld.gd` | Where the hunters' trail leaves the road |
+| East Road + forest | y 1200, x 1160-2800 | `overworld.gd` | Dense forest both sides |
+| Wayside shrine and crossroads | G4, around (2924, 1668) | `overworld.gd` | Where the hunters' trail leaves the road. Osric's wrecked wagon lies here |
+| Osric's pasture | F5, (2208-2472, 2368-2528) | layout images, `overworld.gd` `_build_farms()` | Fenced pasture (gate on the east side) with his mules, cows and sheep |
+| Homesteads | F3, H5, F6, I6 | red blocks in `layout_objects.png` | Four farmhouses in the farms between the towns (not enterable) |
+| Hay bales | farms F4-I7 | `horde.gd` `PARTIES` spots | Pillaged by war parties; back each morning |
 | Hunters' trail | x 2296-3346, y 700 | `overworld.gd` `TRAIL` | Faint speedrun route skipping Gallowport |
 | Gallowport | x 2800-4000, y 1040-1760 | `_build_gallowport()` | High street, quay, piers, moored ship, stockpile, Gorvax at the docks |
 | North Road + pass | x 3600-3966, y 760-1200 | `overworld.gd` `ROADS` | From Gallowport's north gate to the pass at x 3934-3966 |

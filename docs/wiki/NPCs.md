@@ -7,8 +7,9 @@ Every NPC has a main-quest option first and a "simulation" option second (see `d
 | Name | Dialogue | Where (code) | Role | Temper / stats | Art |
 |---|---|---|---|---|---|
 | Old Wendel | `wendel.json` | Empty Tankard, `tavern.gd` | The drunk patron. Oddly prophetic: the only one who talks about demons before Osric returns. Sends you to Hilda. | flee, 25 HP | placeholder |
-| Hilda the Barkeep | `hilda.json` | Empty Tankard, `tavern.gd` | Knows Osric is due back at midday. Sets `knows_distributor`. | fight, 50 HP, 8 dmg | placeholder |
-| Osric Dray | `osric.json` | Away until 12:00 day 1, then his yard (`village.gd` `OSRIC_HOME`) | The porter/distributor. Came back empty; won't drive the road until it's safe. Sends you to Bram. | flee | placeholder |
+| Hilda the Barkeep | `hilda.json` | Empty Tankard, `tavern.gd` | Knows Osric is due back mid-morning. Sets `knows_distributor`. | fight, 50 HP, 8 dmg | placeholder |
+| Osric Dray | `osric.json` | Away until 10:00 day 1, then his yard (`village.gd` `OSRIC_HOME`) | The porter/distributor. Turned back when he saw the portal's light (remembering Wendel), was jumped at the G4 crossroads and ran home on foot. Asks you to save his animals (`livestock_asked`), thanks you once the pasture party is gone, then sends you to Bram. | flee | placeholder |
+| Bess, mule, cows, sheep | none | Osric's pasture, F5 (`overworld.gd` `LIVESTOCK`) | Osric's animals. Flee when hit; bodies stay. | flee, 25 HP | placeholder |
 | Bram the Smith | `bram.json` | Smithy, `village.gd` | Lends **My Master's Sword** at any time. | fight, 60 HP, 9 dmg | placeholder |
 | Mara | `mara.json` | Square, `village.gd` | Villager. | flee, wanders | placeholder |
 | Corporal Aldous | `aldous.json` | East edge by the road, `village.gd` | Town guard ("Stop right there, criminal scum!"). | fight, 8 dmg | placeholder |

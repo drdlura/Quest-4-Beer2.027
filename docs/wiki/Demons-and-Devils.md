@@ -23,6 +23,16 @@ Lesser demons flee at 25% HP; majors yield at 35%. Killed demons stay dead (`Gam
 | Max raiders | 12 |
 | Plunder per load | 2 (100 plunder = "sealed" ending, about day 4) |
 
+## War parties (`horde.gd` `PARTIES`)
+
+Each morning on days 1-3 a party comes down the hunters' trail and reaches the farms between the towns around midday, if the last one of that name is gone. Parties walk slowly (20), in formation, then prowl a loop of spots and pillage hay bales (each bale takes 1 from the town's supplies; hit the carrier to get it back). Hit one member and the whole party attacks; the major attacks on sight and brings the rest. On the way east the player meets them in this order:
+
+| Party | Members | Arrives | Where |
+|---|---|---|---|
+| `pasture` | 2 lesser | 10:30 (at the G4 crossroads about 09:00, as Osric flees) | Osric's fenced pasture, F5. Clearing it sets `pasture_cleared` |
+| `fields` | 3 lesser | 12:00 | Farms east of the south road, G4-H5 |
+| `corner` | 2 lesser + 1 major | 13:00 | Farms where the road turns south, I6 |
+
 ## Major demon posts
 
 | Post id | Position | First manned |

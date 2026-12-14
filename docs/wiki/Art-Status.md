@@ -38,8 +38,13 @@ Pipeline: Derek generates art from Claude's prompts (style guide artifact; `/qfb
 | 10 | Overworld ground | 8 tiles | Autotile terrain (see below). Needs upscaled tiles; rock and sand are recoloured dirt | tiled (rough) |
 | 11 | Trees | 2-3 | Forest scatter | placeholder |
 | 12 | Hero's home interior | 1 | Bed, table, tool hooks | placeholder |
-| 13 | Small props | ~12 | Crate, barrel, keg, tavern tables, well, Osric's wagon, wrecked wagon, shrine, farmhouse, stockpile, fire, moored ship | placeholder |
+| 13 | Small props | ~12 | Crate, barrel, keg, tavern tables, well, Osric's wrecked wagon (on its side, "ROACH" on the tailboard), shrine, farmhouse, stockpile, fire, moored ship | placeholder |
 | 14 | Rats | 1 | Low-level mob | placeholder |
+| 14a | Livestock | 3 | Mule (Bess), cow, sheep; side-on walk, plus a lying-dead pose each | placeholder |
+| 14b | Hay bale | 1 | Round bale, about 16x11 units; a scattered/pillaged version would be nice | placeholder |
+| 14c | Homestead | 1-2 | Small farmhouse, about 48x40 units footprint, 4 in the farms (red blocks) | placeholder |
+| 14d | Pasture fence | 1 | Wooden rail fence with a gate (Osric's pasture, F5) | placeholder |
+| 14e | Bodies | per actor | Dead pose for every NPC, demon and animal (bodies now stay where they fall) | placeholder |
 | 15 | Items and icons | 6 | My Master's Sword, cleaver, glaive, bread, water, stew | placeholder |
 | 16 | UI frames | 2 | `assets/ui/panel.png`, `bar.png` (9-slice); see `assets/ui/README.md` | drawn in code |
 | 17 | Portraits | optional | For dialogue box (`assets/portraits/`) | needed |

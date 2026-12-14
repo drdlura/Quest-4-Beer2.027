@@ -5,7 +5,7 @@ extends Node
 signal time_changed(day: int, hour: float)
 signal day_started(day: int)
 signal threat_changed(level: int)
-## Osric the porter rolls back into Barleyford at midday on day 1.
+## Osric the porter runs back into Barleyford at 10:00 on day 1.
 signal porter_returned
 ## Demon soul points changed (hidden stat; raises max health and stamina).
 signal souls_changed(points: int)
@@ -42,6 +42,8 @@ var killed_demons: Dictionary = {}
 ## Per-NPC state that must survive scene changes and saves,
 ## e.g. npc_states["patron"] = {"hp": 20, "mood": "hostile"}.
 var npc_states: Dictionary = {}
+## Bodies of everyone killed, where they fell (see Corpse). Saved.
+var corpses: Array = []
 ## Ids of broken objects (crates, barrels) and taken pickups. Reset each day.
 var broken_objects: Dictionary = {}
 ## Hidden. Earned by killing demons (more for big ones and devils).
@@ -50,8 +52,9 @@ var soul_points := 0
 ## npc_memory["hilda"] = {"seen": {node_id: true}, "talks": 3, "resume": "h_osric"}.
 var npc_memory: Dictionary = {}
 
-## The porter left before dawn for an extra run to Gallowport and is back at this hour on day 1.
-const PORTER_BACK_HOUR := 12.0
+## The porter left before dawn for an extra run to Gallowport, turned back, lost his
+## wagon at the crossroads and is back on foot at this hour on day 1.
+const PORTER_BACK_HOUR := 10.0
 ## Soul points per kill.
 const SOULS := {"lesser": 1, "major": 4, "lesser_devil": 12, "greater_devil": 25}
 
@@ -146,7 +149,7 @@ func to_dict() -> Dictionary:
 		"flags": flags, "killed_demons": killed_demons,
 		"npc_states": npc_states, "broken_objects": broken_objects,
 		"horde": Horde.to_dict(),
-		"soul_points": soul_points, "npc_memory": npc_memory,
+		"soul_points": soul_points, "npc_memory": npc_memory, "corpses": corpses,
 	}
 
 
@@ -160,6 +163,7 @@ func from_dict(data: Dictionary) -> void:
 	broken_objects = data.get("broken_objects", {})
 	soul_points = int(data.get("soul_points", 0))
 	npc_memory = data.get("npc_memory", {})
+	corpses = data.get("corpses", []).duplicate()
 	souls_changed.emit(soul_points)
 	Horde.from_dict(data.get("horde", {}))
 	clock_running = true

@@ -6,8 +6,11 @@ Flags live in `GameState.flags`. Dialogue sets them with `"set"` and checks them
 |---|---|---|---|
 | `heard_rumor` | Wendel | dialogue, `main.gd` | Heard the beer is in trouble |
 | `knows_distributor` | Hilda | dialogue | Knows to wait for Osric |
-| `porter_back` | `GameState` at 12:00 day 1 | Osric, Hilda, Wendel, `village.gd` | Osric is home, wagon in the yard |
+| `porter_back` | `GameState` at 10:00 day 1 | Osric, Hilda, Wendel, `village.gd` | Osric is home, on foot (his wagon lies at the G4 crossroads) |
 | `met_distributor` | Osric | dialogue | Talked to Osric after his return |
+| `livestock_asked` | Osric | `main.gd` objective | Osric asked you to save his animals in the pasture |
+| `pasture_cleared` | `horde.gd` | Osric, `main.gd` | The "pasture" war party is dead or fled |
+| `osric_thanked` | Osric | Osric, `main.gd` | Osric thanked you (bread and cheese, heals) |
 | `wendel_gloated` | Wendel | Wendel | "Told you!" line used |
 | `has_masters_sword` | Bram | inventory, dialogue | Carrying the sword (item) |
 | `trophies` (number) | `loot.gd` | inventory | Demon weapons taken |
