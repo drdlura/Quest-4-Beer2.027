@@ -1,4 +1,4 @@
-"""Draws docs/map/layout_preview.png (terrain + objects + A-J/1-5 grid) and
+"""Draws docs/map/layout_preview.png (terrain + objects + lettered grid) and
 docs/map/layout_legend.png from the layout images in assets/map/.
 Run from the repo root: python3 tools/layout_preview.py"""
 from PIL import Image, ImageDraw, ImageFont
@@ -13,7 +13,7 @@ OBJECTS = [
     ("Building footprint, solid (red)", (224, 32, 32)), ("Fence / wall, solid (white)", (255, 255, 255)),
     ("Tree block, filled with trees (black)", (0, 0, 0)), ("No random trees here (yellow)", (255, 225, 0)),
     ("Note marker, see notes list (magenta)", (255, 0, 255))]
-Z = 4          # preview zoom: 1 layout px = 8 game units -> 4 preview px
+Z = 2          # preview zoom: 1 layout px = 8 game units -> 2 preview px
 CELL = 60      # layout px per grid cell (480 game units)
 
 
@@ -42,9 +42,9 @@ def main():
         d.line([(i * CELL * Z, 0), (i * CELL * Z, img.height)], (255, 255, 255, 150), 2)
     for j in range(ter.height // CELL + 1):
         d.line([(0, j * CELL * Z), (img.width, j * CELL * Z)], (255, 255, 255, 150), 2)
-    for i in range(ter.width // CELL):
-        for j in range(ter.height // CELL):
-            label = "%s%d" % ("ABCDEFGHIJ"[i], j + 1)
+    for i in range(-(-ter.width // CELL)):
+        for j in range(-(-ter.height // CELL)):
+            label = "%s%d" % ("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i], j + 1)
             d.text((i * CELL * Z + 8, j * CELL * Z + 6), label, (255, 255, 255), f, stroke_width=3, stroke_fill=(0, 0, 0))
     img.convert("RGB").save("docs/map/layout_preview.png")
 

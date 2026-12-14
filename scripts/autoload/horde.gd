@@ -17,16 +17,18 @@ signal spawned(rec: Dictionary)
 signal removed(id: String)
 signal sealed
 
-const PORTAL := Vector2(3975, 400)
-## Waypoints from the portal to each town's stockpile. Raiders walk them forward,
-## then back. Keep the roads between waypoints free of obstacles. Both routes come
-## down the pass and the North Road into Gallowport; Barleyford's carries on west
-## along the high street and the East Road.
+const PORTAL := Vector2(7924, 300)
+## Waypoints from the portal to each town's stockpile, traced along the roads of
+## assets/map/layout_terrain.png (both start with the same path to Gallowport). Raiders walk them forward, then back. Both routes
+## come down the North Road track through the forest into Gallowport; Barleyford's
+## carries on west along the high street and the road through the farms.
 const ROUTES := {
-	"barleyford": [Vector2(3950, 440), Vector2(3950, 776), Vector2(3616, 776), Vector2(3616, 1216),
-		Vector2(2800, 1216), Vector2(1160, 1216), Vector2(712, 1216), Vector2(712, 1234)],
-	"gallowport": [Vector2(3950, 440), Vector2(3950, 776), Vector2(3616, 776), Vector2(3616, 1216),
-		Vector2(3300, 1216), Vector2(3300, 1256)],
+	"barleyford": [
+		Vector2(7924, 404), Vector2(7908, 812), Vector2(8028, 932), Vector2(8052, 996), Vector2(8052, 1140), Vector2(7884, 1412), Vector2(7884, 1476), Vector2(7916, 1508), Vector2(7932, 1564), Vector2(7932, 1684), Vector2(7812, 1788), Vector2(7668, 1868), Vector2(7516, 2020), Vector2(7492, 2068), Vector2(7484, 2180), Vector2(7268, 2396), Vector2(7268, 2420), Vector2(7172, 2532), Vector2(7172, 2588), Vector2(7124, 2636), Vector2(7052, 2676), Vector2(6708, 2676), Vector2(6684, 2700), Vector2(6684, 3116), Vector2(6660, 3140), Vector2(6204, 3140), Vector2(6180, 3164), Vector2(6180, 3476), Vector2(6148, 3508), Vector2(5924, 3508), Vector2(5868, 3516),
+		Vector2(4892, 3524), Vector2(4868, 3500), Vector2(4868, 3156), Vector2(4836, 3124), Vector2(4020, 3124), Vector2(3988, 3092), Vector2(3988, 2692), Vector2(3956, 2660), Vector2(2956, 2660), Vector2(2924, 2628), Vector2(2924, 1716), Vector2(2892, 1684), Vector2(2108, 1676), Vector2(2096, 1671), Vector2(1648, 1671), Vector2(1648, 1689)],
+	"gallowport": [
+		Vector2(7924, 404), Vector2(7908, 812), Vector2(8028, 932), Vector2(8052, 996), Vector2(8052, 1140), Vector2(7884, 1412), Vector2(7884, 1476), Vector2(7916, 1508), Vector2(7932, 1564), Vector2(7932, 1684), Vector2(7812, 1788), Vector2(7668, 1868), Vector2(7516, 2020), Vector2(7492, 2068), Vector2(7484, 2180), Vector2(7268, 2396), Vector2(7268, 2420), Vector2(7172, 2532), Vector2(7172, 2588), Vector2(7124, 2636), Vector2(7052, 2676), Vector2(6708, 2676), Vector2(6684, 2700), Vector2(6684, 3116), Vector2(6660, 3140), Vector2(6204, 3140), Vector2(6180, 3164), Vector2(6180, 3476), Vector2(6148, 3508), Vector2(5924, 3508), Vector2(5868, 3516),
+		Vector2(5868, 3554)],
 }
 const LESSER_SPEED := 34.0
 const MAJOR_SPEED := 40.0
@@ -38,14 +40,14 @@ const PLUNDER_PER_LOAD := 2
 const START_SUPPLIES := 30
 ## Major demon posts and the day they are first manned.
 const MAJOR_POSTS := [
-	{"id": "major_pass", "pos": Vector2(3950, 620), "day": 1},
-	{"id": "major_north_road", "pos": Vector2(3616, 900), "day": 1},
-	{"id": "major_gallow_gate", "pos": Vector2(3616, 1100), "day": 2},
-	{"id": "major_road_east", "pos": Vector2(2600, 1216), "day": 2},
-	{"id": "major_road_west", "pos": Vector2(1800, 1216), "day": 3},
-	{"id": "major_barley_edge", "pos": Vector2(1200, 1216), "day": 3},
-	{"id": "major_barley_square", "pos": Vector2(560, 1216), "day": 4},
-	{"id": "major_gallow_square", "pos": Vector2(3200, 1216), "day": 4},
+	{"id": "major_pass", "pos": Vector2(8036, 956), "day": 1},
+	{"id": "major_north_road", "pos": Vector2(7516, 2020), "day": 1},
+	{"id": "major_gallow_gate", "pos": Vector2(7052, 2676), "day": 2},
+	{"id": "major_road_east", "pos": Vector2(3988, 2900), "day": 2},
+	{"id": "major_road_west", "pos": Vector2(2924, 2200), "day": 3},
+	{"id": "major_barley_edge", "pos": Vector2(2404, 1676), "day": 3},
+	{"id": "major_barley_square", "pos": Vector2(1496, 1671), "day": 4},
+	{"id": "major_gallow_square", "pos": Vector2(5524, 3516), "day": 4},
 ]
 
 var plunder := 0
