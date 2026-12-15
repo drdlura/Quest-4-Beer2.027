@@ -155,13 +155,24 @@ static func _merge_runs(hit: Callable) -> Array[Rect2]:
 	return out
 
 
-## Bounding boxes of 4-connected blocks of one object colour.
-static func _blobs(code: int) -> Array[Rect2]:
+## Bounding boxes of the ploughed fields (FIELD terrain), cached.
+static var _fields: Array[Rect2] = []
+static func field_rects() -> Array[Rect2]:
+	_ensure()
+	if _fields.is_empty():
+		_fields = _blobs(FIELD, _ter)
+	return _fields
+
+
+## Bounding boxes of 4-connected blocks of one object colour (or terrain, with _ter).
+static func _blobs(code: int, grid := PackedByteArray()) -> Array[Rect2]:
+	if grid.is_empty():
+		grid = _obj
 	var seen := PackedByteArray()
 	seen.resize(_w * _h)
 	var out: Array[Rect2] = []
 	for i in _w * _h:
-		if _obj[i] != code or seen[i]:
+		if grid[i] != code or seen[i]:
 			continue
 		var lo := Vector2i(i % _w, i / _w)
 		var hi := lo
@@ -176,7 +187,7 @@ static func _blobs(code: int) -> Array[Rect2]:
 				var q: Vector2i = p + d
 				if q.x >= 0 and q.y >= 0 and q.x < _w and q.y < _h:
 					var n := q.y * _w + q.x
-					if _obj[n] == code and not seen[n]:
+					if grid[n] == code and not seen[n]:
 						seen[n] = 1
 						stack.append(n)
 		out.append(Rect2(Vector2(lo) * PX, Vector2(hi - lo + Vector2i.ONE) * PX))

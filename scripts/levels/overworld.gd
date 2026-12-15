@@ -126,7 +126,7 @@ func _bale(pos: Vector2, id: String) -> void:
 	b.position = pos
 	b.id = level_id + ":" + id
 	b.texture = load("res://assets/world/farm/%s.png" % ("bale_round" if id.hash() % 2 == 0 else "bale_round_up"))
-	b.size = Vector2(17, 12)
+	b.size = Vector2(11, 8)
 	b.max_hp = 30.0
 	entities.add_child(b)
 
@@ -175,22 +175,83 @@ func _build_homesteads() -> void:
 
 
 ## Stooks and sheaves standing on the fields, away from their edges.
+## Crops planted in rows along the furrows of every field. Most fields are green and
+## growing; the field north of the road just east of Barleyford stands ripe, and the
+## one beside it is cut, with stooks in rows and the bundles stacked by the road.
+const RIPE_FIELD := Vector2(2340, 1520)
+const CUT_FIELD := Vector2(2668, 1520)
+const GROWING := [["wheat_sprout", "wheat_young"], ["wheat_young", "wheat_young", "wheat_sprout"],
+	["wheat_young", "wheat_stalk"], ["wheat_sprout"]]
+
+
 func _field_harvest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17
-	var kinds := ["stook", "stook", "sheaf", "sheaf_pair", "sheaf_lying", "wheat_patch_full", "wheat_patch"]
-	for gx in range(0, int(size.x), 52):
-		for gy in range(0, int(size.y), 48):
-			var p := Vector2(gx + rng.randf() * 20.0, gy + rng.randf() * 20.0)
-			if rng.randf() > 0.22:
-				continue
-			var ok := true
-			for d in [Vector2(-16, -16), Vector2(16, -16), Vector2(-16, 12), Vector2(16, 12)]:
-				if MapLayout.terrain_at(p + d) != MapLayout.FIELD:
-					ok = false
-			if ok:
-				var k: String = kinds[rng.randi() % kinds.size()]
-				art_prop("farm/" + k, p, Vector2(12, 5) if k == "stook" else Vector2.ZERO, 0.0, rng.randf() < 0.5)
+	var n := 0
+	for f in MapLayout.field_rects():
+		if f.size.x < 64.0 or f.size.y < 48.0:
+			continue
+		var inner := f.grow(-6)
+		if f.has_point(RIPE_FIELD):
+			_plant_rows(inner, ["wheat_patch_full", "wheat_patch_full", "wheat_patch"], 10.0, 9.0, rng)
+		elif f.has_point(CUT_FIELD):
+			_cut_field(inner, rng)
+		else:
+			var kinds: Array = GROWING[n % GROWING.size()]
+			_plant_rows(inner, kinds, 7.0, 10.0, rng)
+			n += 1
+
+
+## Rows of crops, one y-sorted node per row (cheap to draw, and the player walks
+## between the rows). `dx` is the spacing along a row, `dy` between rows.
+func _plant_rows(r: Rect2, kinds: Array, dx: float, dy: float, rng: RandomNumberGenerator) -> void:
+	var y := r.position.y + dy
+	while y <= r.end.y:
+		var row := CropRow.new()
+		row.position = Vector2(0, y)
+		var x := r.position.x + rng.randf() * dx
+		while x <= r.end.x:
+			var p := Vector2(x + rng.randf_range(-1.5, 1.5), rng.randf_range(-1.0, 1.0))
+			if MapLayout.terrain_at(p + Vector2(0, y)) == MapLayout.FIELD and rng.randf() > 0.06:
+				row.add("farm/" + kinds[rng.randi() % kinds.size()], p, rng.randf() < 0.5)
+			x += dx
+		entities.add_child(row)
+		y += dy
+
+
+## A cut field: stubble rows, stooks standing in lines, a few lying sheaves, and the
+## bundles carried to the road edge (the field's bottom edge, along the farm road).
+func _cut_field(r: Rect2, rng: RandomNumberGenerator) -> void:
+	_plant_rows(r, ["wheat_stubble"], 17.0, 12.0, rng)
+	for gy in range(int(r.position.y) + 24, int(r.end.y) - 20, 34):
+		for gx in range(int(r.position.x) + 18, int(r.end.x) - 10, 30):
+			if rng.randf() < 0.8:
+				art_prop("farm/stook", Vector2(gx + rng.randf_range(-3, 3), gy), Vector2(0.6, 0.2), 0.0, rng.randf() < 0.5)
+			elif rng.randf() < 0.6:
+				art_prop("farm/sheaf_lying" + ["", "2", "3"][rng.randi() % 3], Vector2(gx, gy), Vector2.ZERO, 0.0, rng.randf() < 0.5)
+	var edge := Vector2(r.position.x + r.size.x * 0.25, r.end.y + 24)
+	for it in [["farm/sheaf_pair", Vector2(0, 0)], ["farm/sheaf", Vector2(9, -2)], ["farm/sheaf_pair", Vector2(18, 1)],
+			["farm/bale_block", Vector2(34, 0)], ["farm/grain_sack", Vector2(46, 2)], ["farm/sheaf", Vector2(54, 0)],
+			["farm/crate_wheat", Vector2(66, 1)], ["farm/sheaf_lying", Vector2(80, 3)]]:
+		art_prop(it[0], edge + it[1], Vector2(0.7, 0.2) if not it[0].contains("lying") else Vector2.ZERO)
+
+
+## One row of crops, drawn by a single node: [texture, rect] pairs relative to the row.
+class CropRow extends Node2D:
+	var _items: Array = []
+
+	func add(name: String, p: Vector2, flip: bool) -> void:
+		var tex: Texture2D = load("res://assets/world/%s.png" % name)
+		var w: float = Level.PROP_WIDTH.get(name, tex.get_width() / Level.ART_PX)
+		var h := tex.get_height() * w / tex.get_width()
+		var rect := Rect2(p.x - w / 2.0, p.y - h, w, h)
+		if flip:
+			rect = Rect2(rect.end.x, rect.position.y, -w, h)
+		_items.append([tex, rect])
+
+	func _draw() -> void:
+		for it in _items:
+			draw_texture_rect(it[0], it[1], false)
 
 
 func _build_gallowport(town: int) -> void:

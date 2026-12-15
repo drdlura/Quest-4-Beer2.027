@@ -12,11 +12,14 @@ var _hint: Label
 var _clock: Label
 var _hp_trail := 1.0
 var _st_trail := 1.0
+var _toast := ""
+var _toast_time := 0.0
 
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	add_to_group("hud")
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.position = Vector2(0, 252)
@@ -55,7 +58,10 @@ func _process(delta: float) -> void:
 	if _clock.visible:
 		_clock.text = clock_text()
 	var target := player.nearest_interactable() if not (player.dead or get_tree().paused) else null
-	if target == null:
+	_toast_time -= delta
+	if _toast_time > 0.0:
+		_hint.text = _toast
+	elif target == null:
 		_hint.text = ""
 	elif target is Npc:
 		_hint.text = "[E] Talk to %s" % target.display_name
@@ -65,6 +71,12 @@ func _process(delta: float) -> void:
 	_hp_trail = _follow(_hp_trail, player.hp / player.max_hp, delta)
 	_st_trail = _follow(_st_trail, player.stamina / player.max_stamina, delta)
 	queue_redraw()
+
+
+## Shows a short note in the hint line for a moment ("Took the bread.").
+func toast(text: String) -> void:
+	_toast = text
+	_toast_time = 1.6
 
 
 func _follow(trail: float, value: float, delta: float) -> float:

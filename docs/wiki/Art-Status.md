@@ -63,3 +63,7 @@ The overworld outside the towns is a `TileMapLayer` in `scenes/world/overworld_g
 - **Layout:** the terrain comes from `assets/map/layout_terrain.png` (see `docs/map/README.md`). Re-bake with `godot --headless --path . res://tools/bake_ground.tscn`; this overwrites hand edits made in `overworld_ground.tscn`.
 - **New textures:** drop seamless 128 px (or larger, square) tiles into `assets/art_src/tiles/` (`grass`, `dirt`, `field`, `cobble`, `water`, `grass_dark`, `sand`, `rock`), then `cd tools && python3 build_terrain_set.py`.
 - Known gaps: visible repetition, hard edges where two non-grass terrains meet (cobble against dirt), placeholder rock and sand.
+
+## Prop scale (PR 19)
+
+Every sliced prop has a drawn width in `Level.PROP_WIDTH` (world units, player = 16 units tall), so props keep a true size whatever size Gemini drew them. Painted interiors are drawn at twice the outdoor scale: they set `art_px = 8` and `zoom = 2` (the tavern room is 160x137 units), so the player, the furniture and the inn folk share one scale.

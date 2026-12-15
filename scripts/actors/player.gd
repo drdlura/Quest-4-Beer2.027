@@ -11,11 +11,13 @@ const RUN_SPEED := 108.0
 const PUNCH_DAMAGE := 10.0
 const SWORD_DAMAGE := 22.0  # with Bram's loaned sword
 const PUNCH_COOLDOWN := 0.35
-## Dodge roll (K or Ctrl): a quick dash with no damage taken while it lasts.
-const DODGE_SPEED := 230.0
-const DODGE_TIME := 0.25
-const DODGE_COOLDOWN := 0.5
-const DODGE_COST := 10.0
+## Dodge roll (K or Ctrl): a short hop (about 2 body lengths) with no damage taken
+## while it lasts. Cheap, so planting your feet (fast regen) and dodging each
+## telegraphed swing beats walking or running out of reach.
+const DODGE_SPEED := 150.0
+const DODGE_TIME := 0.2
+const DODGE_COOLDOWN := 0.3
+const DODGE_COST := 4.0
 
 ## Base stamina costs, before the fatigue multiplier.
 const PUNCH_COST := 6.0
@@ -32,14 +34,14 @@ const FATIGUE_MAX_MULT := 10.0
 
 ## Base stats. Demon soul points (hidden, GameState.soul_points) add to both.
 const BASE_HP := 100.0
-const BASE_STAMINA := 100.0
+const BASE_STAMINA := 150.0
 const HP_PER_SOUL := 2.0
 const STAMINA_PER_SOUL := 1.0
 const SOUL_HP_CAP := 100.0       # at most double health
 const SOUL_STAMINA_CAP := 60.0
 
-var max_stamina := 100.0
-var stamina := 100.0
+var max_stamina := BASE_STAMINA
+var stamina := BASE_STAMINA
 ## Hidden. Total (multiplied) stamina spent since the last sleep.
 var fatigue := 0.0
 var controls_locked := false
@@ -169,6 +171,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dodge_dir = input.normalized() if input != Vector2.ZERO else facing
 			_dodge = DODGE_TIME
 			_dodge_cd = DODGE_TIME + DODGE_COOLDOWN
+	elif event.is_action_pressed("pick_up"):
+		var food := nearest_interactable()
+		if food is Pickup:
+			get_viewport().set_input_as_handled()
+			food.take()
 	elif event.is_action_pressed("interact"):
 		var target := nearest_interactable()
 		if target:
