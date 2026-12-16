@@ -5,12 +5,14 @@ extends Node2D
 ## it later from the pack (I). Carried food is GameState.food.
 
 const KINDS := {
-	"bread": {"name": "Bread", "seconds": 1.5, "heal": 10.0, "art": "interior/bread_plate", "width": 5.0,
+	"bread": {"name": "Bread", "seconds": 1.5, "heal": 10.0, "art": "interior/bread_plate", "width": 10.0,
 		"desc": "A heel of brown bread. Chewy enough to count as exercise."},
-	"water": {"name": "Mug of water", "seconds": 1.0, "heal": 4.0, "art": "interior/tankard_pewter", "width": 3.0,
+	"water": {"name": "Mug of water", "seconds": 1.0, "heal": 4.0, "art": "interior/tankard_pewter", "width": 6.0,
 		"desc": "Water. In a beer mug. It feels like an insult to the mug."},
-	"stew": {"name": "Bowl of stew", "seconds": 2.0, "heal": 25.0, "art": "interior/bowls_plates", "width": 6.0,
+	"stew": {"name": "Bowl of stew", "seconds": 2.0, "heal": 25.0, "art": "interior/bowls_plates", "width": 12.0,
 		"desc": "Hilda's stew. Nobody asks what is in it, and it still isn't beer."},
+	"wheat": {"name": "Bundle of wheat", "art": "farm/sheaf", "width": 10.0, "edible": false,
+		"desc": "Barley would have been more on theme. Still, somebody brews with this. Somewhere."},
 }
 
 var id := ""
@@ -29,10 +31,19 @@ func _ready() -> void:
 
 
 func hint() -> String:
+	if not edible(kind):
+		return "Take the " + KINDS[kind].name.to_lower()
 	return ("Drink " if kind == "water" else "Eat ") + KINDS[kind].name.to_lower() + "    [F] Take"
 
 
+static func edible(k: String) -> bool:
+	return KINDS[k].get("edible", true)
+
+
 func interact(player: Player) -> void:
+	if not edible(kind):
+		take()
+		return
 	var info: Dictionary = KINDS[kind]
 	player.consume(info.seconds, info.heal)
 	_gone()

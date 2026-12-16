@@ -122,6 +122,9 @@ func _run() -> void:
 	_check(raider != null and raider.can_interact(), "a raider walks in the world and can be talked to")
 	raider.take_hit(5.0, player)
 	_check(not rec.carrying and rec.state == "hostile", "a hit raider drops its load and fights")
+	main._hud._process(0.0)
+	_check(main._hud._clock.text.contains("Fatigue x") and main._hud._clock.text.contains("Souls"),
+		"the debug overlay shows HP, stamina, the fatigue multiplier and soul points")
 	player.position = raider.position + Vector2(10, 0)
 	var hp0 := player.hp
 	await _frames(10)
@@ -130,7 +133,7 @@ func _run() -> void:
 	_check(player.hp < hp0, "the swipe lands if you stand in it")
 	await _frames(2)
 	_check(lvl.entities.get_children().any(func(n): return n is Loot), "the dropped supplies can be picked up")
-	raider.take_hit(15.0, player)
+	raider.take_hit(40.0, player)
 	_check(rec.state == "flee" and raider.can_interact(), "a badly hurt raider runs and can be talked to")
 	brute.take_hit(10.0, player)
 	_check(is_equal_approx(brute.hp, 87.5), "punches glance off a major demon outside its opening")
@@ -176,20 +179,50 @@ func _run() -> void:
 	_check(Horde.PARTIES.size() >= 6, "more war parties spread over the farms in the afternoon")
 	var souls_before: int = gs.soul_points
 	Horde.from_dict({})
-	gs.hour = 9.0
+	gs.hour = 10.0
 	Horde._send_parties()
 	var party := func(id: String) -> Array: return Horde._party_members(id)
-	_check(party.call("pasture").size() == 2 and party.call("fields").size() == 3 and party.call("corner").size() == 3
-		and party.call("corner").filter(func(r): return r.type == "major").size() == 1,
-		"war parties of 2, 3, and 2 + a major demon come down from the portal")
-	var lead: Dictionary = party.call("pasture")[0]
-	_check(lead.pos.distance_to(Vector2(2924, 1668)) < 250.0,
-		"the first party reaches the crossroads around 09:00, as Osric flees (%.0f px off)" % lead.pos.distance_to(Vector2(2924, 1668)))
+	_check(party.call("harvest").size() == 20 and party.call("harvest").all(func(r): return r.state == "march"),
+		"20 lesser demons are on their way down when Osric gets back at 10:00")
+	var lead: Dictionary = party.call("harvest")[0]
+	_check(lead.pos.distance_to(Horde.PORTAL) > 1000.0 and lead.pos.distance_to(Vector2(2924, 1668)) > 300.0,
+		"the first wave is still on the trail at 10:00, not yet in the farms")
 	Horde.from_dict({})
-	gs.hour = 12.1
+	gs.hour = 12.6
 	Horde._send_parties()
-	_check(party.call("pasture").all(func(r): return r.state == "prowl") and party.call("fields").all(func(r): return r.state == "prowl")
-		and party.call("corner").all(func(r): return r.state == "march"), "the parties reach the farms around midday, one after another")
+	_check(party.call("pasture").size() == 3 and party.call("fields").size() == 4,
+		"war parties of 3 and 4 come down from the portal")
+	_check(party.call("harvest").all(func(r): return r.state == "harvest") and party.call("pasture").all(func(r): return r.state == "prowl")
+		and party.call("fields").all(func(r): return r.state == "prowl") and party.call("corner").all(func(r): return r.state == "march"),
+		"the parties reach the farms after Osric is back, one after another")
+	# The harvesters spread over the ripe fields and reap.
+	var hv: Array = party.call("harvest")
+	var targets := {}
+	for r in hv:
+		targets[Horde.harvest_target(r)] = true
+	_check(targets.size() == hv.size(), "each harvester goes for a different clump of wheat")
+	var h0: Dictionary = hv[0]
+	var crop_id: String = h0.crop
+	h0.pos = Horde.harvest_target(h0)
+	Horde.harvest_reached(h0)
+	h0.wait = 0.0
+	Horde.harvest_reached(h0)
+	_check(gs.broken_objects.has("village:" + crop_id) and h0.units == 1, "a harvester reaps a clump and carries the wheat")
+	h0.units = Horde.HARVEST_LOAD - 1
+	h0.pos = Horde.harvest_target(h0)
+	Horde.harvest_reached(h0)
+	h0.wait = 0.0
+	Horde.harvest_reached(h0)
+	_check(h0.state == "return" and h0.carrying, "with 20 units it heads back to the portal")
+	# The player can cut ripe wheat too: it drops a bundle.
+	var clump: Dictionary = Crops.nearest_free(Vector2(2340, 1520), 0, Horde._claimed)
+	player.position = clump.pos + Vector2(0, 12)
+	player.facing = Vector2.UP
+	player._cut_crops()
+	await _frames(2)
+	_check(Crops.is_cut(clump) and lvl.entities.get_children().any(func(n): return n is Pickup and n.kind == "wheat"),
+		"swinging at ripe wheat cuts it and drops a bundle of wheat")
+	_check(Demon.new().setup(hv[1]).max_hp == 60.0, "lesser demons take 3 sword hits or 6 punches")
 	# Pillaging a bale.
 	var r0: Dictionary = party.call("fields")[0]
 	r0.spot = 0
@@ -216,7 +249,8 @@ func _run() -> void:
 	_check(gs.corpses.size() == corpses_before + 1 and lvl.entities.get_children().any(func(n): return n is Corpse and n.position.distance_to(spot) < 4.0),
 		"a dead demon leaves a body")
 	_check(not gs.has_flag("pasture_cleared"), "the pasture isn't safe while one is left")
-	members[1].die()
+	for m in members.slice(1):
+		m.die()
 	_check(gs.has_flag("pasture_cleared"), "beating the pasture party saves Osric's animals")
 	gs.flags.erase("pasture_cleared")
 	gs.soul_points = souls_before

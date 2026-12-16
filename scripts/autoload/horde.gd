@@ -29,6 +29,8 @@ signal sealed
 signal party_cleared(party: String)
 ## A demon finished pillaging a hay bale (a Breakable id in the overworld).
 signal bale_taken(bale_id: String)
+## A clump of ripe wheat was cut (Crops); by the player, it drops a bundle of wheat.
+signal crop_cut(id: String, pos: Vector2, by_player: bool)
 
 const PORTAL := Vector2(7924, 300)
 ## Waypoints from the portal to each town's stockpile, traced along the roads of
@@ -55,42 +57,52 @@ const TRAIL := [Vector2(7924, 404), Vector2(7908, 580), Vector2(7780, 716), Vect
 ## hay bale the overworld places, which they pillage (Barleyford's or Gallowport's
 ## supplies, per "town"). Keep the spots clear of fences: they walk straight lines.
 const PARTIES := {
-	"pasture": {  # 2 lesser: Osric's fenced pasture south of the farms east of Barleyford (F5)
-		"members": ["lesser", "lesser"], "arrive": 10.5, "town": "barleyford",
+	"harvest": {  # 20 lesser: the first wave, reaping the ripe wheat north of the road east of Barleyford (F3-G3)
+		"members": ["lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser", "lesser"], "arrive": 11.0, "town": "barleyford", "harvest": true,
+		"path": [Vector2(2904, 1610), Vector2(2904, 1430)], "spots": []},
+	"pasture": {  # 3 lesser: Osric's fenced pasture south of the farms east of Barleyford (F5)
+		"members": ["lesser", "lesser", "lesser"], "arrive": 11.5, "town": "barleyford",
 		"path": [Vector2(2504, 1668), Vector2(2504, 2436)],
 		"spots": [{"pos": Vector2(2360, 2436)}, {"pos": Vector2(2490, 2436)},
 			{"pos": Vector2(2544, 2590), "bale": "bale_pasture_s"}, {"pos": Vector2(2504, 2144), "bale": "bale_pasture_n"},
 			{"pos": Vector2(2490, 2436)}]},
-	"fields": {  # 3 lesser: the farms east of the south road (G4-H5)
-		"members": ["lesser", "lesser", "lesser"], "arrive": 12.0, "town": "barleyford",
+	"fields": {  # 4 lesser: the farms east of the south road (G4-H5)
+		"members": ["lesser", "lesser", "lesser", "lesser"], "arrive": 12.5, "town": "barleyford",
 		"path": [Vector2(2924, 1950), Vector2(2968, 1950)],
 		"spots": [{"pos": Vector2(2968, 1950), "bale": "bale_fields_a"}, {"pos": Vector2(2968, 2370), "bale": "bale_fields_b"},
 			{"pos": Vector2(3312, 2376), "bale": "bale_fields_c"}, {"pos": Vector2(3312, 2160), "bale": "bale_fields_d"}]},
-	"corner": {  # 2 lesser + a major: the farms where the road turns south (I6)
-		"members": ["major", "lesser", "lesser"], "arrive": 13.0, "town": "gallowport",
+	"corner": {  # 3 lesser + a major: the farms where the road turns south (I6)
+		"members": ["major", "lesser", "lesser", "lesser"], "arrive": 13.5, "town": "gallowport",
 		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 2800), Vector2(4036, 2800)],
 		"spots": [{"pos": Vector2(4036, 2800), "bale": "bale_corner_a"}, {"pos": Vector2(4036, 3000), "bale": "bale_corner_b"},
 			{"pos": Vector2(4368, 2896), "bale": "bale_corner_c"}]},
-	"north": {  # 3 lesser: the ripe and the cut wheat north of the road east of Barleyford (F3)
-		"members": ["lesser", "lesser", "lesser"], "arrive": 14.0, "town": "barleyford",
+	"north": {  # 4 lesser: the cut wheat north of the road east of Barleyford (F3)
+		"members": ["lesser", "lesser", "lesser", "lesser"], "arrive": 15.0, "town": "barleyford",
 		"path": [Vector2(2860, 1668), Vector2(2860, 1520)],
 		"spots": [{"pos": Vector2(2860, 1520), "bale": "bale_north_a"}, {"pos": Vector2(2504, 1500), "bale": "bale_north_b"},
 			{"pos": Vector2(2504, 1640)}, {"pos": Vector2(2860, 1420)}]},
-	"east": {  # 3 lesser: the farms past the corner, on the road to Gallowport (J6)
-		"members": ["lesser", "lesser", "lesser"], "arrive": 14.5, "town": "gallowport",
+	"east": {  # 4 lesser: the farms past the corner, on the road to Gallowport (J6)
+		"members": ["lesser", "lesser", "lesser", "lesser"], "arrive": 15.0, "town": "gallowport",
 		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 3092),
 			Vector2(4020, 3124), Vector2(4692, 3124), Vector2(4692, 3000)],
 		"spots": [{"pos": Vector2(4692, 3000), "bale": "bale_east_a"}, {"pos": Vector2(4692, 2800), "bale": "bale_east_b"},
 			{"pos": Vector2(5016, 2900), "bale": "bale_east_c"}]},
-	"south": {  # 2 lesser: the fields south of the road before Gallowport (I7)
-		"members": ["lesser", "lesser"], "arrive": 15.5, "town": "gallowport",
+	"south": {  # 3 lesser: the fields south of the road before Gallowport (I7)
+		"members": ["lesser", "lesser", "lesser"], "arrive": 16.0, "town": "gallowport",
 		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 3092),
 			Vector2(4020, 3124), Vector2(4304, 3124), Vector2(4304, 3340)],
 		"spots": [{"pos": Vector2(4304, 3340), "bale": "bale_south_a"}, {"pos": Vector2(4304, 3560), "bale": "bale_south_b"},
 			{"pos": Vector2(4304, 3760)}]},
 }
 ## Where each member walks relative to the party's path (the first leads).
-const FORMATION := [Vector2.ZERO, Vector2(-12, -8), Vector2(12, -8)]
+const FORMATION := [Vector2.ZERO, Vector2(-12, -8), Vector2(12, -8), Vector2(-6, -18), Vector2(8, -20)]
+## Big parties march in loose groups of five, a gap between the groups.
+const GROUP_SIZE := 5
+const GROUP_GAP := 46.0
+## Harvesters: seconds to reap one clump, and the load each carries back to the portal.
+const CUT_SECONDS := 4.0
+const HARVEST_LOAD := 20
+const LESSER_HP := 60.0  # 3 sword hits or 6 punches
 const PARTY_SPEED := 20.0
 const PARTY_DAYS := 3  # parties come down on days 1..3
 const PILLAGE_SECONDS := 4.0
@@ -98,8 +110,8 @@ const LESSER_SPEED := 17.0  # half the old pace: lesser demons shamble
 const MAJOR_SPEED := 40.0
 const LOOT_SECONDS := 3.0
 ## Real seconds between raider spawns, by day (1..4).
-const SPAWN_EVERY := [240.0, 90.0, 45.0, 30.0]
-const MAX_RAIDERS := 12
+const SPAWN_EVERY := [150.0, 60.0, 30.0, 20.0]
+const MAX_RAIDERS := 18
 const PLUNDER_PER_LOAD := 2
 const START_SUPPLIES := 30
 ## Major demon posts and the day they are first manned.
@@ -207,16 +219,33 @@ func send_party(id: String, walked := 0.0) -> void:
 		pos = pos.move_toward(route[i], left)
 	var members: Array = PARTIES[id].members
 	for k in members.size():
+		var off := formation(k)
 		var rec := {"id": "%s_d%d_%d" % [id, GameState.day, k], "type": members[k], "route": "party_" + id,
-			"i": mini(i, route.size() - 1), "dir": 1, "state": "prowl" if arrived else "march",
-			"party": id, "town": PARTIES[id].town, "offset": FORMATION[k % FORMATION.size()],
-			"spot": 0, "carrying": false, "wait": 0.0, "hp": 90.0 if members[k] == "major" else 30.0,
-			"pos": pos + FORMATION[k % FORMATION.size()], "persona": (_next_id + k) % (2 if members[k] == "major" else 3)}
+			"i": mini(i, route.size() - 1), "dir": 1, "state": _arrived_state(id) if arrived else "march",
+			"party": id, "town": PARTIES[id].town, "offset": off,
+			"spot": 0, "carrying": false, "wait": 0.0, "hp": 90.0 if members[k] == "major" else LESSER_HP,
+			"pos": pos + off, "persona": (_next_id + k) % (2 if members[k] == "major" else 3)}
+		if PARTIES[id].get("harvest", false):
+			rec.field = k % maxi(Crops.fields().size(), 1)
+			rec.units = 0
 		if members[k] == "major":
 			rec.post = rec.pos
 		if not GameState.killed_demons.has(rec.id):
 			_add(rec)
 	_next_id += members.size()
+
+
+## Where member k walks relative to the party's path: the first groups of five in a
+## loose cluster, each later group a little further back.
+static func formation(k: int) -> Vector2:
+	var g := k / GROUP_SIZE
+	var m := k % GROUP_SIZE
+	var base: Vector2 = FORMATION[m % FORMATION.size()]
+	return base + Vector2(((g * 7) % 3 - 1) * 10.0, -g * GROUP_GAP)
+
+
+func _arrived_state(party: String) -> String:
+	return "harvest" if PARTIES[party].get("harvest", false) else "prowl"
 
 
 func _route_length(route: Array) -> float:
@@ -273,10 +302,65 @@ func prowl_reached(rec: Dictionary) -> void:
 	rec.spot = (int(rec.spot) + 1) % spots.size()
 
 
+# --- Harvest ----------------------------------------------------------------------
+
+var _claimed := {}  # clump id -> harvester id (not saved: claims are re-made on load)
+
+
+## Where a harvester is heading: its claimed clump, or the nearest free one in its
+## field. With no wheat left it heads home with what it has.
+func harvest_target(rec: Dictionary) -> Vector2:
+	var id: String = rec.get("crop", "")
+	if id != "" and (GameState.broken_objects.has("village:" + id) or _claimed.get(id, rec.id) != rec.id):
+		id = ""
+	if id == "":
+		var c: Dictionary = Crops.nearest_free(rec.pos, int(rec.get("field", 0)), _claimed)
+		if c.is_empty():
+			_harvest_done(rec)
+			return rec.pos
+		id = c.id
+		rec.crop = id
+		rec.crop_pos = c.pos
+		_claimed[id] = rec.id
+	return rec.crop_pos + Vector2(0, 3)  # stand just in front of it
+
+
+## At the clump: reap it (CUT_SECONDS), then take the next one, until the load is full.
+func harvest_reached(rec: Dictionary) -> void:
+	if rec.get("crop", "") == "":
+		return
+	if not rec.get("cutting", false):
+		rec.cutting = true
+		rec.wait = CUT_SECONDS
+		return
+	rec.cutting = false
+	var id: String = rec.crop
+	rec.crop = ""
+	_claimed.erase(id)
+	if not GameState.broken_objects.has("village:" + id):
+		cut_crop(id, rec.crop_pos, false)
+		rec.units = int(rec.get("units", 0)) + 1
+	if rec.units >= HARVEST_LOAD:
+		_harvest_done(rec)
+
+
+func _harvest_done(rec: Dictionary) -> void:
+	_claimed.erase(rec.get("crop", ""))
+	rec.crop = ""
+	rec.carrying = int(rec.get("units", 0)) > 0
+	send_home(rec, "return")
+
+
+## Cuts a clump of ripe wheat (Crops) and lets the overworld redraw it.
+func cut_crop(id: String, pos: Vector2, by_player: bool) -> void:
+	GameState.broken_objects["village:" + id] = true
+	crop_cut.emit(id, pos, by_player)
+
+
 ## A party member stops fighting (lost the player) and goes back to its business.
 func resume(rec: Dictionary) -> void:
-	if rec.i >= ROUTES[rec.route].size() - 1 or rec.state == "prowl":
-		rec.state = "prowl"
+	if rec.i >= ROUTES[rec.route].size() - 1 or rec.state == "prowl" or rec.has("units"):
+		rec.state = _arrived_state(rec.party)
 	else:
 		rec.state = "march"
 		rec.i = nearest_index(rec)
@@ -286,7 +370,7 @@ func resume(rec: Dictionary) -> void:
 func spawn_lesser(pos: Vector2, town: String, state := "raid") -> Dictionary:
 	_next_id += 1
 	var rec := {"id": "lesser_%d" % _next_id, "type": "lesser", "route": town, "i": 1, "dir": 1,
-		"state": state, "carrying": false, "wait": 0.0, "hp": 30.0, "pos": pos,
+		"state": state, "carrying": false, "wait": 0.0, "hp": LESSER_HP, "pos": pos,
 		"persona": _next_id % 3}
 	if state != "raid":
 		rec.i = nearest_index(rec)
@@ -343,7 +427,7 @@ func nearest_index(rec: Dictionary) -> int:
 func reached(rec: Dictionary) -> void:
 	var route: Array = ROUTES[rec.route]
 	if rec.dir > 0 and rec.i >= route.size() - 1 and rec.has("party"):
-		rec.state = "prowl"
+		rec.state = _arrived_state(rec.party)
 		return
 	if rec.dir > 0 and rec.i >= route.size() - 1:
 		rec.wait = LOOT_SECONDS
@@ -355,7 +439,7 @@ func reached(rec: Dictionary) -> void:
 		return
 	if rec.dir < 0 and rec.i <= 0:
 		if rec.get("carrying", false):
-			deliver()
+			deliver(1 if rec.has("units") else PLUNDER_PER_LOAD)
 		remove(rec.id)
 		return
 	rec.i += rec.dir
@@ -369,8 +453,8 @@ func send_home(rec: Dictionary, state: String) -> void:
 	_check_party(rec.get("party", ""))
 
 
-func deliver() -> void:
-	plunder = mini(plunder + PLUNDER_PER_LOAD, 100)
+func deliver(amount := PLUNDER_PER_LOAD) -> void:
+	plunder = mini(plunder + amount, 100)
 	GameState.add_threat(1)
 	if plunder >= 100 and not GameState.has_flag("sealed") and not GameState.has_flag("devil_defeated"):
 		GameState.set_flag("sealed")
@@ -399,12 +483,15 @@ func _sim(rec: Dictionary, delta: float) -> void:
 	var speed := speed_of(rec)
 	if rec.state == "flee":
 		speed = maxf(speed, LESSER_SPEED) * 1.5
-	var target := prowl_target(rec) if rec.state == "prowl" else waypoint(rec)
+	var target := prowl_target(rec) if rec.state == "prowl" else harvest_target(rec) if rec.state == "harvest" \
+		else waypoint(rec)
 	var step := speed * delta
 	if rec.pos.distance_to(target) <= step:
 		rec.pos = target
 		if rec.state == "prowl":
 			prowl_reached(rec)
+		elif rec.state == "harvest":
+			harvest_reached(rec)
 		else:
 			reached(rec)
 	else:

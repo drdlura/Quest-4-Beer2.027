@@ -5,7 +5,7 @@ extends Level
 ## the inn folk all keep the same scale as outdoors.
 
 const WENDEL_TABLE := Vector2(112, 84)
-const WENDEL_ART := Vector2(0, -7)  # his bowl rests on the table top
+const WENDEL_ART := Vector2(0, -10.5)  # his bowl rests on the table top
 const HILDA := Vector2(68, 42)
 const HILDA_ART := Vector2(0, 15.5)  # her hands rest on the counter
 ## The customer side of the bar, where you talk to Hilda (the bar is in the way).

@@ -61,7 +61,7 @@ func setup(r: Dictionary) -> Demon:
 		head_color = [Color("8a3030"), Color("6a3a6a")][r.persona]
 	else:
 		look = "lesser"
-		max_hp = 30.0
+		max_hp = Horde.LESSER_HP
 		damage = 6.0
 		speed = Horde.speed_of(r)
 		chase_speed = LESSER_CHASE
@@ -94,7 +94,7 @@ func _exit_tree() -> void:
 func can_interact() -> bool:
 	if dead:
 		return false
-	return rec.state == "flee" or (not major and rec.state in ["raid", "return", "march", "prowl"])
+	return rec.state == "flee" or (not major and rec.state in ["raid", "return", "march", "prowl", "harvest"])
 
 
 func interact(player: Player) -> void:
@@ -138,6 +138,17 @@ func _on_hit(from: Node2D) -> void:
 		return
 	if rec.get("carrying", false):
 		_drop_load()
+	elif int(rec.get("units", 0)) > 0 and from is Player:  # drops the wheat it has reaped so far
+		rec.units = 0
+		var w := Pickup.new()
+		w.kind = "wheat"
+		w.id = "village:%s_wheat_%d" % [rec.id, Time.get_ticks_msec()]
+		w.position = position + Vector2(-6, 2)
+		get_parent().add_child.call_deferred(w)
+	if rec.has("units"):  # stops reaping to fight or flee
+		Horde._claimed.erase(rec.get("crop", ""))
+		rec.crop = ""
+		rec.cutting = false
 	if _fight == "windup":  # a punch knocks the swipe out of it
 		_fight = "recover"
 		_fight_time = LESSER_RECOVER
@@ -267,6 +278,9 @@ func _lesser_ai(player: Player) -> void:
 			_follow(chase_speed)
 		"prowl":
 			_prowl(speed)
+		"harvest":
+			if _walk_to(Horde.harvest_target(rec), speed):
+				Horde.harvest_reached(rec)
 		_:
 			_follow(speed)
 
@@ -359,7 +373,7 @@ func _walk_to(point: Vector2, spd: float) -> bool:
 	var to := point - position
 	if to.length() < 6.0:
 		return true
-	var dir := to.normalized()
+	var dir := (to.normalized() + _separation() * 1.2).normalized()
 	if _detour > 0.0:
 		_detour -= get_physics_process_delta_time()
 		dir = (dir + _detour_dir * 1.5).normalized()
@@ -375,6 +389,25 @@ func _walk_to(point: Vector2, spd: float) -> bool:
 		_stuck = 0.0
 	_last_pos = position
 	return false
+
+
+## Steering away from other demons and the player close by, so a crowd flows
+## around them instead of jamming. The route still pulls it along.
+func _separation() -> Vector2:
+	var push := Vector2.ZERO
+	for n in get_tree().get_nodes_in_group("demon"):
+		if n == self:
+			continue
+		var away: Vector2 = position - n.position
+		var d := away.length()
+		if d < 14.0 and d > 0.01:
+			push += away / d * (1.0 - d / 14.0)
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player:
+		var away := position - player.global_position
+		if away.length() < 18.0 and away.length() > 0.01:
+			push += away.normalized() * 1.5 * (1.0 - away.length() / 18.0)
+	return push
 
 
 # --- Placeholder art -----------------------------------------------------------------
@@ -422,6 +455,10 @@ func _draw_lesser(w: float, h: float, white: bool) -> void:
 	if facing.y >= 0.0:
 		draw_rect(Rect2(facing.x * 2 - 2, -h + 2, 1, 1), Color("f0d040"))
 		draw_rect(Rect2(facing.x * 2 + 1, -h + 2, 1, 1), Color("f0d040"))
+	if int(rec.get("units", 0)) > 0 and not rec.get("carrying", false):  # an armful of wheat
+		var n := mini(int(rec.units) / 4 + 1, 5)
+		for i in n:
+			draw_line(Vector2(-facing.x * 4 - 3 + i, -h + 2), Vector2(-facing.x * 4 - 1 + i, -h + 10), Color("d8b060"), 1.0)
 	if rec.get("carrying", false):  # sack over the shoulder
 		draw_circle(Vector2(-facing.x * 4 - 2, -h + 4), 4.0, Color("a08458"))
 		draw_rect(Rect2(-facing.x * 4 - 3, -h, 2, 2), Color("6a5438"))
