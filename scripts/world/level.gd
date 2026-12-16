@@ -13,6 +13,48 @@ var entities: Node2D  # y-sorted: actors, props, buildings
 var origin := Vector2.ZERO
 ## Painted art is made at this many pixels per world unit (1080p = 4 x 270).
 const ART_PX := 4.0
+## Pixels of painted art per world unit in this level. Interiors are painted at twice
+## the outdoor scale, so they use 8 and a 2x camera zoom: the room fills the screen
+## while the player keeps their size relative to the furniture.
+var art_px := ART_PX
+var zoom := 1.0
+
+## How wide each sliced prop is drawn, in world units, so props keep a true size next
+## to the player (16 units tall, about 1.75 m) whatever size the generator drew them.
+## Props not listed keep the size they were sliced at.
+const PROP_WIDTH := {
+	# Inn furniture and tableware.
+	"interior/table_long": 26.0, "interior/table_long2": 26.0, "interior/table_small": 13.0,
+	"interior/bench": 22.0, "interior/bench2": 17.0, "interior/stool_low": 6.5, "interior/stool_small": 6.0,
+	"interior/stool_tall": 7.0, "interior/chair": 7.5, "interior/settle_corner": 18.0,
+	"interior/barrel_big": 11.0, "interior/barrel": 10.0, "interior/barrel_small": 8.5, "interior/keg_tap": 13.0,
+	"interior/keg_tap2": 12.0, "interior/barrel_stack": 19.0, "interior/tub": 10.0, "interior/bucket": 6.0,
+	"interior/keg_iron": 9.0, "interior/counter": 26.0, "interior/counter_corner": 16.0, "interior/counter_end": 16.0,
+	"interior/mug_rack": 15.0, "interior/shelf_bottles": 15.0, "interior/shelf_small": 12.0, "interior/crate": 8.0,
+	"interior/bread_basket": 6.0, "interior/bowls_plates": 8.0, "interior/logs": 11.0, "interior/kindling": 10.0,
+	"interior/log": 9.0, "interior/firewood": 10.0, "interior/andiron": 9.0, "interior/spit": 18.0,
+	"interior/cauldron": 9.0, "interior/fire_tools": 6.0, "interior/utensil_rack": 10.0, "interior/embers": 8.0,
+	"interior/tankard": 3.0, "interior/tankard_pewter": 3.0, "interior/jug": 3.5, "interior/pitcher": 3.5,
+	"interior/bottle": 1.8, "interior/candle": 2.5, "interior/candlestick": 2.5, "interior/lantern": 3.5,
+	"interior/candelabra": 5.0, "interior/bread_plate": 5.0, "interior/rug": 22.0, "interior/cloth": 7.0,
+	# Farm clutter: bales about 1.2 m, sheaves knee to chest high, crates 0.6-1 m.
+	"farm/bale_block": 11.0, "farm/bale_block_long": 14.0, "farm/bale_round": 13.0, "farm/bale_round_up": 12.0,
+	"farm/bale_stack2": 11.0, "farm/bale_stack3": 17.0, "farm/straw_pile": 15.0, "farm/sheaf": 6.5,
+	"farm/sheaf_pair": 9.5, "farm/sheaf_lying": 11.0, "farm/sheaf_lying2": 12.0, "farm/sheaf_lying3": 11.0,
+	"farm/stook": 13.0, "farm/woodpile_tarp": 17.0, "farm/wheat_sprout": 3.5, "farm/wheat_young": 5.0,
+	"farm/wheat_stalk": 4.0, "farm/wheat_patch": 13.0, "farm/wheat_patch_full": 14.0, "farm/wheat_flattened": 15.0,
+	"farm/wheat_stubble": 14.0, "farm/sheaf_loose": 11.0, "farm/sheaf_loose2": 11.0, "farm/sheaf_pitchfork": 12.0,
+	"farm/sheaf_bench": 13.0, "farm/grain_pile": 12.0, "farm/grain_sack": 7.0, "farm/grain_basket": 7.5,
+	"farm/crate_small": 8.0, "farm/crate_big": 11.0, "farm/crate_stack2": 10.0, "farm/crate_straw": 10.0,
+	"farm/crate_wheat": 10.0, "farm/crate_broken": 11.0, "farm/crate_stack3": 14.0, "farm/crate_pallet": 14.0,
+}
+
+
+## The world-unit width of a sliced prop (see PROP_WIDTH).
+func prop_width(name: String) -> float:
+	if PROP_WIDTH.has(name):
+		return PROP_WIDTH[name]
+	return load("res://assets/world/%s.png" % name).get_width() / art_px
 
 var _ground: Array = []  # [Rect2, Color]
 
@@ -77,7 +119,7 @@ func art_ground(path: String, pos := Vector2.ZERO) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(path)
 	s.centered = false
-	s.scale = Vector2.ONE / ART_PX
+	s.scale = Vector2.ONE / art_px
 	s.position = origin + pos
 	add_child(s)
 	move_child(s, 0)
@@ -112,11 +154,14 @@ func art_building(path: String, base: Vector2, width: float, door_dx := 0.0, doo
 
 ## A painted prop from a sliced sprite sheet (assets/world/<sheet>/<name>.png), drawn
 ## with its bottom centre on `pos` and y-sorted from there. `solid` is the size of a
-## blocking footprint at its base (zero = walk-through decoration). `width` resizes it
-## (world units, 0 = the size it was sliced at).
+## blocking footprint at its base (zero = walk-through decoration), given as a share
+## of the drawn width and height when both are at most 1 (Vector2(0.9, 0.3)).
+## `width` resizes it (world units, 0 = its PROP_WIDTH).
 func art_prop(name: String, pos: Vector2, solid := Vector2.ZERO, width := 0.0, flip := false) -> Node2D:
 	var tex: Texture2D = load("res://assets/world/%s.png" % name)
-	var k := 1.0 / ART_PX if width <= 0.0 else width / tex.get_width()
+	var k := (width if width > 0.0 else prop_width(name)) / tex.get_width()
+	if solid != Vector2.ZERO and solid.x <= 1.0 and solid.y <= 1.0:
+		solid = Vector2(solid.x * tex.get_width() * k, maxf(solid.y * tex.get_height() * k, 3.0))
 	var n: Node2D
 	if solid != Vector2.ZERO:
 		var body := StaticBody2D.new()
@@ -170,15 +215,17 @@ func crate(pos: Vector2, id: String, drop := "", barrel := false) -> void:
 	b.position = origin + pos
 	b.id = level_id + ":" + id
 	b.drop = drop
+	b.size = Vector2(9, 8)
 	b.texture = load("res://assets/world/farm/crate_small.png")
 	if barrel:
-		b.size = Vector2(12, 14)
+		b.size = Vector2(9, 10)
 		b.texture = load("res://assets/world/interior/barrel_small.png")
 	entities.add_child(b)
 
 
-func pickup(pos: Vector2, kind: String, id: String) -> void:
+func pickup(pos: Vector2, kind: String, id: String, lift := 0.0) -> void:
 	var p := Pickup.new()
+	p.lift = lift
 	p.position = origin + pos
 	p.kind = kind
 	p.id = level_id + ":" + id

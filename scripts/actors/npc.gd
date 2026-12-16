@@ -138,7 +138,16 @@ func _physics_process(delta: float) -> void:
 					_save()
 		_:
 			_wander(delta)
+	# Standing still: don't let the physics nudge a seated NPC off the spot its
+	# painted loop belongs to (Wendel's stool overlaps his table).
+	if velocity == Vector2.ZERO and _knock == Vector2.ZERO:
+		if _flash > 0.0 or _swing > 0.0:
+			_flash -= delta
+			_swing -= delta
+			queue_redraw()
+		return
 	move(delta)
+	queue_redraw()
 
 
 func _chase(player: Player) -> void:
@@ -156,6 +165,7 @@ func _wander(delta: float) -> void:
 		_walk_path()
 		return
 	if wander_radius <= 0.0:
+		_go_home()
 		return
 	_think -= delta
 	if _think <= 0.0:
@@ -169,6 +179,20 @@ func _wander(delta: float) -> void:
 		facing = _snap_dir(to_target)
 		if get_slide_collision_count() > 0 and get_last_slide_collision().get_collider() is Actor:
 			_think = minf(_think, 0.3)  # someone is in the way: pick another spot soon
+
+
+## A calm NPC with a fixed spot (Wendel's seat) walks back to it after being
+## knocked or chased away, and settles into its painted loop again.
+func _go_home() -> void:
+	var to_home := _home - position
+	if to_home.length() < 0.5:
+		return
+	if to_home.length() < 8.0 and (get_slide_collision_count() > 0 or to_home.length() < 3.0):
+		position = _home  # the last step onto a seat that overlaps the table
+		queue_redraw()
+		return
+	velocity = to_home.normalized() * speed
+	facing = _snap_dir(to_home)
 
 
 func _walk_path() -> void:

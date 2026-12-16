@@ -9,7 +9,7 @@ Built with **Godot 4 (standard GDScript, not .NET)**.
 2. In Godot, choose **Import** and pick `project.godot` in this folder.
 3. Press **F5**.
 
-Controls: WASD or arrow keys to move, hold Shift to run, J or Enter to punch, E or Space to talk or use things, Esc to pause (save, load, quit).
+Controls: WASD or arrow keys to move, hold Shift to run, J or Enter to punch, E or Space to talk or use things, F to take food or drink along, I for the pack, Esc to pause (save, load, quit).
 
 ## Test
 

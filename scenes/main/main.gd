@@ -220,7 +220,8 @@ func _load_level(id: String, spawn: String) -> void:
 	player.facing = Vector2.DOWN
 	level.entities.add_child(player)
 	# Small rooms are centered; bigger areas clamp the camera to their edges.
-	var pad := ((VIEW - level.size) / 2.0).max(Vector2.ZERO)
+	_camera.zoom = Vector2.ONE * level.zoom
+	var pad := ((VIEW / level.zoom - level.size) / 2.0).max(Vector2.ZERO)
 	_camera.limit_left = int(-pad.x)
 	_camera.limit_top = int(-pad.y)
 	_camera.limit_right = int(level.size.x + pad.x)

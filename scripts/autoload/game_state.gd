@@ -138,6 +138,19 @@ func has_flag(flag: String) -> bool:
 	return flags.get(flag, false)
 
 
+## Carried food and drink: kind (Pickup.KINDS) -> count. Kept in flags so it saves.
+func food() -> Dictionary:
+	return flags.get("food", {})
+
+
+func add_food(kind: String, count := 1) -> void:
+	var f := food().duplicate()
+	f[kind] = int(f.get(kind, 0)) + count
+	if f[kind] <= 0:
+		f.erase(kind)
+	flags["food"] = f
+
+
 ## Names of the items the player carries.
 func carried_items() -> Array:
 	return ITEMS.keys().filter(has_flag).map(func(k): return ITEMS[k][0])

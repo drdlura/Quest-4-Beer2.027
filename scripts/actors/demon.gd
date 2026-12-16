@@ -20,11 +20,18 @@ const MAJOR_NAMES := ["Demon brute", "Demon reaver"]
 const MAJOR_WEAPONS := ["cleaver", "glaive"]
 const AGGRO_RANGE := 110.0
 const LEASH_RANGE := 280.0
+## Lesser demons: slow on their feet, and every claw swipe is telegraphed (arms up and
+## a red mark where it lands) so standing your ground and dodging beats running.
+const LESSER_CHASE := 28.0
+const LESSER_WINDUP := 0.6
+const LESSER_RECOVER := 0.5
+const LESSER_REACH := 11.0
+const LESSER_BOX := Vector2(16, 16)
 
 var rec: Dictionary
 var major := false
 
-var _fight := ""        # major: "", "chase", "windup", "swing", "recover"
+var _fight := ""        # major: "", "chase", "windup", "swing", "recover"; lesser: "", "windup", "recover"
 var _fight_time := 0.0
 var _stuck := 0.0
 var _detour := 0.0
@@ -57,7 +64,7 @@ func setup(r: Dictionary) -> Demon:
 		max_hp = 30.0
 		damage = 6.0
 		speed = Horde.speed_of(r)
-		chase_speed = 56.0
+		chase_speed = LESSER_CHASE
 		body_size = Vector2(9, 15)
 		display_name = "Lesser demon"
 		dialogue_id = "demon_lesser_%d" % (r.persona + 1)
@@ -131,6 +138,9 @@ func _on_hit(from: Node2D) -> void:
 		return
 	if rec.get("carrying", false):
 		_drop_load()
+	if _fight == "windup":  # a punch knocks the swipe out of it
+		_fight = "recover"
+		_fight_time = LESSER_RECOVER
 	if hp <= max_hp * 0.35:
 		if rec.state != "flee":
 			say(["Not the face!", "I yield! I yield!", "Mum!"].pick_random())
@@ -250,6 +260,7 @@ func _lesser_ai(player: Player) -> void:
 				else:
 					Horde.send_home(rec, "return")
 				mood = "calm"
+				_fight = ""
 			else:
 				_chase(player)
 		"flee":
@@ -306,6 +317,31 @@ func _major_ai(delta: float, player: Player) -> void:
 				_attack_cd = 0.4
 
 
+## Lesser demons close in, wind up (a clear tell), then swipe.
+func _chase(player: Player) -> void:
+	var dt := get_physics_process_delta_time()
+	match _fight:
+		"windup":
+			_fight_time -= dt
+			if _fight_time <= 0.0:
+				strike(damage, LESSER_REACH, LESSER_BOX)
+				_fight = "recover"
+				_fight_time = LESSER_RECOVER
+		"recover":
+			_fight_time -= dt
+			if _fight_time <= 0.0:
+				_fight = ""
+				_attack_cd = 0.5
+		_:
+			face_toward(player.global_position)
+			var to_player := player.global_position - global_position
+			if to_player.length() > 14.0:
+				velocity = to_player.normalized() * chase_speed
+			elif _attack_cd <= 0.0:
+				_fight = "windup"
+				_fight_time = LESSER_WINDUP
+
+
 ## Walks the record's route. Sidesteps for a moment if something blocks the way.
 func _follow(spd: float) -> void:
 	if _walk_to(Horde.waypoint(rec), spd):
@@ -357,6 +393,12 @@ func _draw() -> void:
 func _draw_lesser(w: float, h: float, white: bool) -> void:
 	var skin := Color.WHITE if white else head_color
 	var rag := Color.WHITE if white else body_color
+	var winding := _fight == "windup"
+	if winding:  # telegraph: where the swipe will land, pulsing faster as it comes
+		var t := 1.0 - _fight_time / LESSER_WINDUP
+		var center := Vector2(0, -6) + facing * LESSER_REACH
+		var pulse := 0.15 + 0.3 * t + 0.1 * sin(Time.get_ticks_msec() / 35.0)
+		draw_rect(Rect2(center - LESSER_BOX / 2, LESSER_BOX), Color(0.9, 0.1, 0.1, pulse))
 	draw_rect(Rect2(-w / 2 + 1, -4, 2, 4), skin.darkened(0.3))  # legs
 	draw_rect(Rect2(w / 2 - 3, -4, 2, 4), skin.darkened(0.3))
 	draw_rect(Rect2(-w / 2, -h + 6, w, h - 9), rag)  # tattered tunic
@@ -364,8 +406,13 @@ func _draw_lesser(w: float, h: float, white: bool) -> void:
 		draw_rect(Rect2(x, -4, 2, 2), rag)
 	draw_rect(Rect2(-w / 2 + 2, -h + 9, 2, 2), rag.darkened(0.4))  # holes
 	draw_rect(Rect2(1, -h + 12, 2, 1), rag.darkened(0.4))
-	for side in [-1.0, 1.0]:  # long arms and claws
+	for side in [-1.0, 1.0]:  # long arms and claws (raised over the head while winding up)
 		var x: float = side * (w / 2 + 1)
+		if winding:
+			draw_rect(Rect2(x - 1, -h - 3, 2, 9), skin)
+			draw_line(Vector2(x, -h - 3), Vector2(x + side * 2, -h - 7), Color("e8e0c8"), 1.0)
+			draw_line(Vector2(x - side, -h - 3), Vector2(x - side, -h - 7), Color("e8e0c8"), 1.0)
+			continue
 		draw_rect(Rect2(x - 1, -h + 7, 2, 8), skin)
 		draw_line(Vector2(x, -h + 15), Vector2(x + side * 2, -h + 19), Color("e8e0c8"), 1.0)
 		draw_line(Vector2(x - side, -h + 15), Vector2(x - side, -h + 19), Color("e8e0c8"), 1.0)

@@ -32,6 +32,11 @@ Each morning on days 1-3 a party comes down the hunters' trail and reaches the f
 | `pasture` | 2 lesser | 10:30 (at the G4 crossroads about 09:00, as Osric flees) | Osric's fenced pasture, F5. Clearing it sets `pasture_cleared` |
 | `fields` | 3 lesser | 12:00 | Farms east of the south road, G4-H5 |
 | `corner` | 2 lesser + 1 major | 13:00 | Farms where the road turns south, I6 |
+| `north` | 3 lesser | 14:00 | The ripe and the cut wheat fields north of the road east of Barleyford, F3 |
+| `east` | 3 lesser | 14:30 | Farms past the corner on the road to Gallowport, J6 |
+| `south` | 2 lesser | 15:30 | Fields south of the road before Gallowport, I7 |
+
+Lesser demons are slow (walk 17, chase 28, half the old pace) and telegraph every swipe: 0.6 s with claws raised and a red mark where it lands, then 0.5 s of recovery. A punch during the wind-up cancels it. The player's dodge is a short, cheap hop (about 30 units, 4 stamina) and base stamina is 150, so standing still (fast regen) and dodging beats running.
 
 ## Major demon posts
 

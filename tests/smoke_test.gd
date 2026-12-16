@@ -122,6 +122,12 @@ func _run() -> void:
 	_check(raider != null and raider.can_interact(), "a raider walks in the world and can be talked to")
 	raider.take_hit(5.0, player)
 	_check(not rec.carrying and rec.state == "hostile", "a hit raider drops its load and fights")
+	player.position = raider.position + Vector2(10, 0)
+	var hp0 := player.hp
+	await _frames(10)
+	_check(raider._fight == "windup" and player.hp == hp0, "a lesser demon winds up before it swipes")
+	await _frames(40)
+	_check(player.hp < hp0, "the swipe lands if you stand in it")
 	await _frames(2)
 	_check(lvl.entities.get_children().any(func(n): return n is Loot), "the dropped supplies can be picked up")
 	raider.take_hit(15.0, player)
@@ -162,8 +168,12 @@ func _run() -> void:
 	# Farms: Osric's animals, hay bales, and the demon war parties from the portal.
 	var animals := lvl.entities.get_children().filter(func(n): return n is Npc and n.id.begins_with("osric_"))
 	_check(animals.size() == 6 and lvl.PASTURE.has_point(animals[0].position), "Osric's animals graze in his pasture")
-	_check(lvl.entities.get_children().filter(func(n): return n is Breakable and n.id.contains("bale_")).size() == 9,
-		"hay bales sit in the farms")
+	var bale_spots := 0
+	for id in Horde.PARTIES:
+		bale_spots += Horde.PARTIES[id].spots.filter(func(sp): return sp.has("bale")).size()
+	_check(lvl.entities.get_children().filter(func(n): return n is Breakable and n.id.contains("bale_")).size() == bale_spots
+		and bale_spots >= 15, "hay bales sit in the farms (%d)" % bale_spots)
+	_check(Horde.PARTIES.size() >= 6, "more war parties spread over the farms in the afternoon")
 	var souls_before: int = gs.soul_points
 	Horde.from_dict({})
 	gs.hour = 9.0
@@ -248,6 +258,33 @@ func _run() -> void:
 	dlg._goto(dlg._options[0].goto)
 	_check(gs.has_flag("knows_distributor"), "barkeep names the distributor")
 	dlg._close()
+	await _frames(30)
+	_check(wendel._use_sprite() and wendel.position.distance_to(wendel._home) < 0.5,
+		"Wendel keeps his seat (and his painted loop) after a talk")
+	# Hilda is behind the bar: you talk to her from the stool on the customer side.
+	main.player.position = main.level.BAR_STOOLS[1] + Vector2(0, 10)
+	main.player.facing = Vector2.UP
+	var seat: Node2D = main.player.nearest_interactable()
+	_check(seat != null and seat.has_method("hint") and seat.hint().contains("Hilda"),
+		"the bar stool across from Hilda starts her dialogue")
+	_check(main._camera.zoom == Vector2(2, 2),
+		"the tavern is shown at the player's scale (2x zoom)")
+	# Food: eat it there, or take it along and eat it from the pack.
+	var bread: Pickup
+	for n in main.level.entities.get_children():
+		if n is Pickup and n.kind == "bread":
+			bread = n
+	bread.take()
+	await _frames(2)
+	_check(int(gs.food().get("bread", 0)) == 1 and not is_instance_valid(bread), "bread can be taken into the pack")
+	var pack = main._inventory
+	pack.open()
+	var row: int = pack._items.find_custom(func(it): return it.size() > 2 and it[2] == "food:bread")
+	_check(row >= 0, "carried bread shows in the pack")
+	pack._selected = row
+	pack._eat("bread")
+	pack.close()
+	_check(int(gs.food().get("bread", 0)) == 0 and main.player._eat_time > 0.0, "bread from the pack can be eaten")
 
 	# NPC memory: "You're back?", no repeated branches, resume, then "But thou must!".
 	dlg.open(wendel)

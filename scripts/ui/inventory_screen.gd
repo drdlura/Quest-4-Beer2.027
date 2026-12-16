@@ -57,7 +57,7 @@ func _ready() -> void:
 	_quest = _wrapped(panel, Vector2(10, 170), Vector2(SIZE.x - 20, 30))
 	_quest.add_theme_color_override("font_color", UiSkin.MUTED)
 	var keys := Label.new()
-	keys.text = "[W/S] Choose    [E] Read    [I] Close"
+	keys.text = "[W/S] Choose    [E] Read / Use    [I] Close"
 	keys.position = Vector2(10, SIZE.y - 15)
 	keys.size = Vector2(SIZE.x - 20, 12)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -107,8 +107,18 @@ func _show_page() -> void:
 
 
 func open() -> void:
-	_items.clear()
 	_read(false)
+	_build_items()
+	_selected = 0
+	_fill_stats()
+	_refresh()
+	if main and main.has_method("objective"):
+		_quest.text = "Quest: " + main.objective()
+	show()
+
+
+func _build_items() -> void:
+	_items.clear()
 	if _journal.has("pages"):
 		_items.append([_journal.title, _journal.description, "journal"])
 	for key in GameState.ITEMS:
@@ -118,12 +128,22 @@ func open() -> void:
 	if trophies > 0:
 		_items.append(["Demon weapons (%d)" % trophies,
 			"Too heavy to swing, too ugly to sell. They will look great over the tavern fireplace."])
-	_selected = 0
-	_fill_stats()
+	var food := GameState.food()
+	for kind in Pickup.KINDS:
+		if int(food.get(kind, 0)) > 0:
+			var info: Dictionary = Pickup.KINDS[kind]
+			_items.append(["%s x%d" % [info.name, int(food[kind])],
+				info.desc + "\n[E] " + ("Drink" if kind == "water" else "Eat"), "food:" + kind])
+
+
+## Eats or drinks one carried item (the effect starts when the game resumes).
+func _eat(kind: String) -> void:
+	var info: Dictionary = Pickup.KINDS[kind]
+	player.consume(info.seconds, info.heal)
+	GameState.add_food(kind, -1)
+	_build_items()
+	_selected = mini(_selected, _items.size() - 1)
 	_refresh()
-	if main and main.has_method("objective"):
-		_quest.text = "Quest: " + main.objective()
-	show()
 
 
 func close() -> void:
@@ -164,6 +184,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (event.is_action("interact") or event.is_action("ui_accept")) and _items \
 			and _items[_selected].size() > 2 and _items[_selected][2] == "journal":
 		_read(true)
+	elif (event.is_action("interact") or event.is_action("ui_accept")) and _items \
+			and _items[_selected].size() > 2 and str(_items[_selected][2]).begins_with("food:"):
+		_eat(str(_items[_selected][2]).trim_prefix("food:"))
 	else:
 		return
 	get_viewport().set_input_as_handled()

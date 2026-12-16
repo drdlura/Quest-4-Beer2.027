@@ -13,6 +13,8 @@ To do: show the sword's tag text on the inventory screen (deferred by Derek).
 
 ## Food and drink (`scripts/world/pickup.gd`)
 
+[E] eats or drinks it on the spot; [F] takes it into the pack (`GameState.food()`, saved in `flags.food`), and [E] on it in the pack (I) uses it later. Taken food comes back with the next day, like broken crates.
+
 | Kind | Name | Heals | Eat time | Found |
 |---|---|---|---|---|
 | `bread` | Bread | 10 | 1.5 s | crates, tavern table, docks |

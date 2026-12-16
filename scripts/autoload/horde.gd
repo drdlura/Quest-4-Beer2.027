@@ -13,7 +13,8 @@ extends Node
 ## reach the farms between Barleyford and Gallowport around midday. They move slowly,
 ## in a group, and stay in the farms pillaging hay bales until they are beaten. Hit
 ## one and the whole party turns on you. Along the road east the player meets them
-## in order: two lesser demons, then three, then two and a major demon. They are
+## in order: two lesser demons, then three, then two and a major demon; in the
+## afternoon three more groups of lesser demons spread over the farms further out. They are
 ## there to slow the first trip down and level the player (soul points) before the
 ## devils. A party only comes again once the last one is gone.
 ##
@@ -70,13 +71,30 @@ const PARTIES := {
 		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 2800), Vector2(4036, 2800)],
 		"spots": [{"pos": Vector2(4036, 2800), "bale": "bale_corner_a"}, {"pos": Vector2(4036, 3000), "bale": "bale_corner_b"},
 			{"pos": Vector2(4368, 2896), "bale": "bale_corner_c"}]},
+	"north": {  # 3 lesser: the ripe and the cut wheat north of the road east of Barleyford (F3)
+		"members": ["lesser", "lesser", "lesser"], "arrive": 14.0, "town": "barleyford",
+		"path": [Vector2(2860, 1668), Vector2(2860, 1520)],
+		"spots": [{"pos": Vector2(2860, 1520), "bale": "bale_north_a"}, {"pos": Vector2(2504, 1500), "bale": "bale_north_b"},
+			{"pos": Vector2(2504, 1640)}, {"pos": Vector2(2860, 1420)}]},
+	"east": {  # 3 lesser: the farms past the corner, on the road to Gallowport (J6)
+		"members": ["lesser", "lesser", "lesser"], "arrive": 14.5, "town": "gallowport",
+		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 3092),
+			Vector2(4020, 3124), Vector2(4692, 3124), Vector2(4692, 3000)],
+		"spots": [{"pos": Vector2(4692, 3000), "bale": "bale_east_a"}, {"pos": Vector2(4692, 2800), "bale": "bale_east_b"},
+			{"pos": Vector2(5016, 2900), "bale": "bale_east_c"}]},
+	"south": {  # 2 lesser: the fields south of the road before Gallowport (I7)
+		"members": ["lesser", "lesser"], "arrive": 15.5, "town": "gallowport",
+		"path": [Vector2(2924, 2628), Vector2(2956, 2660), Vector2(3956, 2660), Vector2(3988, 2692), Vector2(3988, 3092),
+			Vector2(4020, 3124), Vector2(4304, 3124), Vector2(4304, 3340)],
+		"spots": [{"pos": Vector2(4304, 3340), "bale": "bale_south_a"}, {"pos": Vector2(4304, 3560), "bale": "bale_south_b"},
+			{"pos": Vector2(4304, 3760)}]},
 }
 ## Where each member walks relative to the party's path (the first leads).
 const FORMATION := [Vector2.ZERO, Vector2(-12, -8), Vector2(12, -8)]
 const PARTY_SPEED := 20.0
 const PARTY_DAYS := 3  # parties come down on days 1..3
 const PILLAGE_SECONDS := 4.0
-const LESSER_SPEED := 34.0
+const LESSER_SPEED := 17.0  # half the old pace: lesser demons shamble
 const MAJOR_SPEED := 40.0
 const LOOT_SECONDS := 3.0
 ## Real seconds between raider spawns, by day (1..4).

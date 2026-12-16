@@ -21,6 +21,7 @@ var body_size := Vector2(10, 16)
 var frames: Array = []
 var frame_fps := 5.0
 var sprite_offset := Vector2.ZERO
+var art_px := Level.ART_PX  # pixels of art per world unit (8 in interiors)
 var _anim: AnimatedSprite2D
 
 var _knock := Vector2.ZERO
@@ -51,7 +52,7 @@ func _ready() -> void:
 		_anim.sprite_frames = sf
 		_anim.centered = false
 		var tex: Texture2D = sf.get_frame_texture("default", 0)
-		_anim.scale = Vector2.ONE / Level.ART_PX
+		_anim.scale = Vector2.ONE / art_px
 		_anim.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 		_anim.position = sprite_offset
 		_anim.frame = randi() % frames.size()
