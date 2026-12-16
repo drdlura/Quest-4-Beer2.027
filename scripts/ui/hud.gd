@@ -1,8 +1,8 @@
 extends Control
 ## Health and stamina bars plus a hint for whatever the player can use.
 ## In the finished game the time of day shows only through lighting. For playtesting,
-## a debug clock (day and in-game time) sits in the top-right corner: F3 toggles it,
-## and SHOW_CLOCK sets whether it starts on. Fatigue is hidden. Colors come from UiSkin.
+## a debug overlay (day, time, HP, stamina, fatigue multiplier, soul points) sits in the top-right corner: F3 toggles it,
+## and SHOW_CLOCK sets whether it starts on. Colors come from UiSkin.
 
 ## Turn off for release builds.
 const SHOW_CLOCK := true
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_clock = Label.new()
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_clock.position = Vector2(300, 3)
-	_clock.size = Vector2(176, 12)
+	_clock.size = Vector2(176, 36)
 	_clock.add_theme_font_size_override("font_size", 8)
 	_clock.add_theme_color_override("font_color", UiSkin.TEXT)
 	_clock.add_theme_constant_override("outline_size", 3)
@@ -45,6 +45,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_clock.visible = not _clock.visible
 
 
+## Playtest numbers that are hidden in the real game (same F3 toggle as the clock):
+## "HP 100/100  ST 150/150" and "Fatigue x1.0  Souls 0".
+static func stats_text(p: Player) -> String:
+	return "HP %d/%d  ST %d/%d\nFatigue x%.1f  Souls %d" % [ceili(p.hp), int(p.max_hp), int(p.stamina),
+		int(p.max_stamina), p.fatigue_multiplier(), GameState.soul_points]
+
+
 ## "Day 1  09:41  Morning"
 static func clock_text() -> String:
 	var h := GameState.clock_hour()
@@ -56,7 +63,7 @@ func _process(delta: float) -> void:
 	if player == null or not player.is_inside_tree():
 		return
 	if _clock.visible:
-		_clock.text = clock_text()
+		_clock.text = clock_text() + "\n" + stats_text(player)
 	var target := player.nearest_interactable() if not (player.dead or get_tree().paused) else null
 	_toast_time -= delta
 	if _toast_time > 0.0:

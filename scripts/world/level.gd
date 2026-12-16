@@ -37,15 +37,10 @@ const PROP_WIDTH := {
 	"interior/tankard": 3.0, "interior/tankard_pewter": 3.0, "interior/jug": 3.5, "interior/pitcher": 3.5,
 	"interior/bottle": 1.8, "interior/candle": 2.5, "interior/candlestick": 2.5, "interior/lantern": 3.5,
 	"interior/candelabra": 5.0, "interior/bread_plate": 5.0, "interior/rug": 22.0, "interior/cloth": 7.0,
-	# Farm clutter: bales about 1.2 m, sheaves knee to chest high, crates 0.6-1 m.
+	# Farm clutter: bales about 1.2 m, crates 0.6-1 m. Wheat, sheaves, stooks and
+	# grain keep the size they were sliced at (Derek liked them at that size).
 	"farm/bale_block": 11.0, "farm/bale_block_long": 14.0, "farm/bale_round": 13.0, "farm/bale_round_up": 12.0,
-	"farm/bale_stack2": 11.0, "farm/bale_stack3": 17.0, "farm/straw_pile": 15.0, "farm/sheaf": 6.5,
-	"farm/sheaf_pair": 9.5, "farm/sheaf_lying": 11.0, "farm/sheaf_lying2": 12.0, "farm/sheaf_lying3": 11.0,
-	"farm/stook": 13.0, "farm/woodpile_tarp": 17.0, "farm/wheat_sprout": 3.5, "farm/wheat_young": 5.0,
-	"farm/wheat_stalk": 4.0, "farm/wheat_patch": 13.0, "farm/wheat_patch_full": 14.0, "farm/wheat_flattened": 15.0,
-	"farm/wheat_stubble": 14.0, "farm/sheaf_loose": 11.0, "farm/sheaf_loose2": 11.0, "farm/sheaf_pitchfork": 12.0,
-	"farm/sheaf_bench": 13.0, "farm/grain_pile": 12.0, "farm/grain_sack": 7.0, "farm/grain_basket": 7.5,
-	"farm/crate_small": 8.0, "farm/crate_big": 11.0, "farm/crate_stack2": 10.0, "farm/crate_straw": 10.0,
+	"farm/bale_stack2": 11.0, "farm/bale_stack3": 17.0, "farm/woodpile_tarp": 17.0, "farm/crate_small": 8.0, "farm/crate_big": 11.0, "farm/crate_stack2": 10.0, "farm/crate_straw": 10.0,
 	"farm/crate_wheat": 10.0, "farm/crate_broken": 11.0, "farm/crate_stack3": 14.0, "farm/crate_pallet": 14.0,
 }
 
@@ -192,8 +187,14 @@ const TREE_SOLID := {"fir_group": Vector2(26, 6), "fir_fallen": Vector2(30, 8), 
 	"bush_flower": Vector2(13, 5), "bush_thorn": Vector2(14, 5), "bush_moss": Vector2(14, 5)}
 
 
+## Trees are drawn at twice the size they were sliced at (bushes stay as sliced).
+const TREE_SCALE := 2.0
+
+
 func tree(pos: Vector2, kind := "fir_full") -> void:
-	art_prop("plants/" + kind, pos, TREE_SOLID.get(kind, Vector2(8, 6)), 0.0, int(pos.x) % 2 == 0)
+	var k := 1.0 if kind.begins_with("bush") else TREE_SCALE
+	art_prop("plants/" + kind, pos, TREE_SOLID.get(kind, Vector2(8, 6)) * Vector2(k * 0.75, 1.0), prop_width("plants/" + kind) * k,
+		int(pos.x) % 2 == 0)
 
 
 func wall(rect: Rect2) -> void:

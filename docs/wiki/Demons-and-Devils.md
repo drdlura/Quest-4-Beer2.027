@@ -29,12 +29,15 @@ Each morning on days 1-3 a party comes down the hunters' trail and reaches the f
 
 | Party | Members | Arrives | Where |
 |---|---|---|---|
-| `pasture` | 2 lesser | 10:30 (at the G4 crossroads about 09:00, as Osric flees) | Osric's fenced pasture, F5. Clearing it sets `pasture_cleared` |
-| `fields` | 3 lesser | 12:00 | Farms east of the south road, G4-H5 |
-| `corner` | 2 lesser + 1 major | 13:00 | Farms where the road turns south, I6 |
-| `north` | 3 lesser | 14:00 | The ripe and the cut wheat fields north of the road east of Barleyford, F3 |
-| `east` | 3 lesser | 14:30 | Farms past the corner on the road to Gallowport, J6 |
-| `south` | 2 lesser | 15:30 | Fields south of the road before Gallowport, I7 |
+| `harvest` | 20 lesser | 11:00 | The first wave: reaps the ripe wheat north of the road east of Barleyford (F3-G3). Each harvester gets a field, cuts the nearest free clump (4 s), and heads back to the portal with 20 units (1 plunder each) |
+| `pasture` | 3 lesser | 11:30 | Osric's fenced pasture, F5. Clearing it sets `pasture_cleared` |
+| `fields` | 4 lesser | 12:30 | Farms east of the south road, G4-H5 |
+| `corner` | 3 lesser + 1 major | 13:30 | Farms where the road turns south, I6 |
+| `north` | 4 lesser | 15:00 | The cut wheat field north of the road east of Barleyford, F3 |
+| `east` | 4 lesser | 15:00 | Farms past the corner on the road to Gallowport, J6 |
+| `south` | 3 lesser | 16:00 | Fields south of the road before Gallowport, I7 |
+
+Big parties march in loose groups of five (`Horde.formation`). On the road every demon steers away from other demons and the player close by (`Demon._separation`), and sidesteps when stuck. Lesser demons have 60 HP (3 sword hits or 6 punches). Raiders spawn more often (every 150/60/30/20 s by day, up to 18). The ripe wheat is `scripts/world/crops.gd`: the player's swing cuts it and drops a bundle of wheat; cut wheat is back the next day.
 
 Lesser demons are slow (walk 17, chase 28, half the old pace) and telegraph every swipe: 0.6 s with claws raised and a red mark where it lands, then 0.5 s of recovery. A punch during the wind-up cancels it. The player's dodge is a short, cheap hop (about 30 units, 4 stamina) and base stamina is 150, so standing still (fast regen) and dodging beats running.
 

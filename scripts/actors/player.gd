@@ -164,6 +164,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if spend(PUNCH_COST):
 			_punch_cd = PUNCH_COOLDOWN
 			strike(SWORD_DAMAGE if GameState.has_flag("has_masters_sword") else PUNCH_DAMAGE)
+			_cut_crops()
 	elif event.is_action_pressed("dodge") and _dodge_cd <= 0.0:
 		get_viewport().set_input_as_handled()
 		if spend(DODGE_COST):
@@ -181,6 +182,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target:
 			get_viewport().set_input_as_handled()
 			target.interact(self)
+
+
+## A swing through ripe wheat cuts a clump or two (each drops a bundle of wheat).
+func _cut_crops() -> void:
+	var c := global_position + Vector2(0, -6) + facing * 11.0
+	var cut := 0
+	for clump in Crops.in_rect(Rect2(c.x - 9, c.y - 6, 18, 20)):
+		Horde.cut_crop(clump.id, clump.pos, true)
+		cut += 1
+		if cut >= 2:
+			break
 
 
 ## The closest thing in front of the player that can be used (NPC, door, bed, food).

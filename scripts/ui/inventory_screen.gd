@@ -133,7 +133,8 @@ func _build_items() -> void:
 		if int(food.get(kind, 0)) > 0:
 			var info: Dictionary = Pickup.KINDS[kind]
 			_items.append(["%s x%d" % [info.name, int(food[kind])],
-				info.desc + "\n[E] " + ("Drink" if kind == "water" else "Eat"), "food:" + kind])
+				info.desc + ("\n[E] " + ("Drink" if kind == "water" else "Eat") if Pickup.edible(kind) else ""),
+				"food:" + kind if Pickup.edible(kind) else "carried"])
 
 
 ## Eats or drinks one carried item (the effect starts when the game resumes).

@@ -176,9 +176,9 @@ func _build_homesteads() -> void:
 
 ## Stooks and sheaves standing on the fields, away from their edges.
 ## Crops planted in rows along the furrows of every field. Most fields are green and
-## growing; the field north of the road just east of Barleyford stands ripe, and the
-## one beside it is cut, with stooks in rows and the bundles stacked by the road.
-const RIPE_FIELD := Vector2(2340, 1520)
+## growing; the fields north of the road east of Barleyford stand ripe (Crops: they
+## can be cut, and the harvest war party reaps them), and one of them is already cut,
+## with stooks in rows and the bundles stacked by the road.
 const CUT_FIELD := Vector2(2668, 1520)
 const GROWING := [["wheat_sprout", "wheat_young"], ["wheat_young", "wheat_young", "wheat_sprout"],
 	["wheat_young", "wheat_stalk"], ["wheat_sprout"]]
@@ -188,18 +188,46 @@ func _field_harvest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17
 	var n := 0
+	_ripe_rows()
 	for f in MapLayout.field_rects():
-		if f.size.x < 64.0 or f.size.y < 48.0:
+		if f.size.x < 64.0 or f.size.y < 48.0 or Crops.fields().has(f):
 			continue
 		var inner := f.grow(-6)
-		if f.has_point(RIPE_FIELD):
-			_plant_rows(inner, ["wheat_patch_full", "wheat_patch_full", "wheat_patch"], 10.0, 9.0, rng)
-		elif f.has_point(CUT_FIELD):
+		if f.has_point(CUT_FIELD):
 			_cut_field(inner, rng)
 		else:
 			var kinds: Array = GROWING[n % GROWING.size()]
-			_plant_rows(inner, kinds, 7.0, 10.0, rng)
+			_plant_rows(inner, kinds, 10.0, 11.0, rng)
 			n += 1
+
+
+var _crop_items := {}  # clump id -> [CropRow, item index]
+
+
+## The ripe wheat (Crops), one CropRow per row; cut clumps show as stubble.
+func _ripe_rows() -> void:
+	var rows := {}
+	for c in Crops.clumps():
+		var row: CropRow = rows.get(c.row)
+		if row == null:
+			row = CropRow.new()
+			row.position = Vector2(0, c.pos.y)
+			rows[c.row] = row
+			entities.add_child(row)
+		var name: String = "farm/wheat_stubble" if Crops.is_cut(c) else "farm/" + c.kind
+		_crop_items[c.id] = [row, row.add(name, Vector2(c.pos.x, 0), c.flip)]
+
+
+func _on_crop_cut(id: String, pos: Vector2, by_player: bool) -> void:
+	var it: Array = _crop_items.get(id, [])
+	if not it.is_empty():
+		it[0].swap(it[1], "farm/wheat_stubble")
+	if by_player:
+		var w := Pickup.new()
+		w.kind = "wheat"
+		w.id = "village:" + id + "_bundle"
+		w.position = pos + Vector2(0, 4)
+		entities.add_child(w)
 
 
 ## Rows of crops, one y-sorted node per row (cheap to draw, and the player walks
@@ -222,17 +250,17 @@ func _plant_rows(r: Rect2, kinds: Array, dx: float, dy: float, rng: RandomNumber
 ## A cut field: stubble rows, stooks standing in lines, a few lying sheaves, and the
 ## bundles carried to the road edge (the field's bottom edge, along the farm road).
 func _cut_field(r: Rect2, rng: RandomNumberGenerator) -> void:
-	_plant_rows(r, ["wheat_stubble"], 17.0, 12.0, rng)
-	for gy in range(int(r.position.y) + 24, int(r.end.y) - 20, 34):
-		for gx in range(int(r.position.x) + 18, int(r.end.x) - 10, 30):
+	_plant_rows(r, ["wheat_stubble"], 24.0, 14.0, rng)
+	for gy in range(int(r.position.y) + 26, int(r.end.y) - 20, 38):
+		for gx in range(int(r.position.x) + 20, int(r.end.x) - 12, 34):
 			if rng.randf() < 0.8:
 				art_prop("farm/stook", Vector2(gx + rng.randf_range(-3, 3), gy), Vector2(0.6, 0.2), 0.0, rng.randf() < 0.5)
 			elif rng.randf() < 0.6:
 				art_prop("farm/sheaf_lying" + ["", "2", "3"][rng.randi() % 3], Vector2(gx, gy), Vector2.ZERO, 0.0, rng.randf() < 0.5)
 	var edge := Vector2(r.position.x + r.size.x * 0.25, r.end.y + 24)
-	for it in [["farm/sheaf_pair", Vector2(0, 0)], ["farm/sheaf", Vector2(9, -2)], ["farm/sheaf_pair", Vector2(18, 1)],
-			["farm/bale_block", Vector2(34, 0)], ["farm/grain_sack", Vector2(46, 2)], ["farm/sheaf", Vector2(54, 0)],
-			["farm/crate_wheat", Vector2(66, 1)], ["farm/sheaf_lying", Vector2(80, 3)]]:
+	for it in [["farm/sheaf_pair", Vector2(0, 0)], ["farm/sheaf", Vector2(15, -2)], ["farm/sheaf_pair", Vector2(30, 1)],
+			["farm/bale_block", Vector2(50, 0)], ["farm/grain_sack", Vector2(66, 2)], ["farm/sheaf", Vector2(80, 0)],
+			["farm/crate_wheat", Vector2(96, 1)], ["farm/sheaf_lying", Vector2(116, 3)]]:
 		art_prop(it[0], edge + it[1], Vector2(0.7, 0.2) if not it[0].contains("lying") else Vector2.ZERO)
 
 
@@ -240,14 +268,24 @@ func _cut_field(r: Rect2, rng: RandomNumberGenerator) -> void:
 class CropRow extends Node2D:
 	var _items: Array = []
 
-	func add(name: String, p: Vector2, flip: bool) -> void:
+	## Adds a plant with its base at p (relative to the row). Returns its index.
+	func add(name: String, p: Vector2, flip: bool) -> int:
+		_items.append([null, Rect2(), p, flip])
+		swap(_items.size() - 1, name)
+		return _items.size() - 1
+
+	## Changes the plant at index i (ripe wheat to stubble when cut).
+	func swap(i: int, name: String) -> void:
 		var tex: Texture2D = load("res://assets/world/%s.png" % name)
+		var p: Vector2 = _items[i][2]
 		var w: float = Level.PROP_WIDTH.get(name, tex.get_width() / Level.ART_PX)
 		var h := tex.get_height() * w / tex.get_width()
 		var rect := Rect2(p.x - w / 2.0, p.y - h, w, h)
-		if flip:
+		if _items[i][3]:
 			rect = Rect2(rect.end.x, rect.position.y, -w, h)
-		_items.append([tex, rect])
+		_items[i][0] = tex
+		_items[i][1] = rect
+		queue_redraw()
 
 	func _draw() -> void:
 		for it in _items:
@@ -317,7 +355,7 @@ func _forest() -> void:
 		for gy in range(0, int(size.y), 40):
 			var p := Vector2(gx + rng.randf() * 30.0, gy + rng.randf() * 30.0)
 			var alt := MapLayout.altitude(p)
-			var density := 0.7 if alt < 0.25 else 1.0 if alt < 0.55 else 0.85 if alt < 0.8 else 0.55
+			var density := (0.7 if alt < 0.25 else 1.0 if alt < 0.55 else 0.85 if alt < 0.8 else 0.55) * 0.55  # trees are drawn 2x
 			if rng.randf() < MapLayout.tree_chance(p) * density and not _no_trees(p):
 				tree(p, _tree_kind(p, alt, rng))
 	var flat := Node2D.new()
@@ -391,6 +429,7 @@ func _ready() -> void:
 	Horde.spawned.connect(_on_spawned)
 	Horde.removed.connect(_on_removed)
 	Horde.bale_taken.connect(_on_bale_taken)
+	Horde.crop_cut.connect(_on_crop_cut)
 	Horde.party_cleared.connect(_on_party_cleared)
 	for rec in Horde.records.values():
 		_on_spawned(rec)
@@ -400,6 +439,7 @@ func _exit_tree() -> void:
 	Horde.spawned.disconnect(_on_spawned)
 	Horde.removed.disconnect(_on_removed)
 	Horde.bale_taken.disconnect(_on_bale_taken)
+	Horde.crop_cut.disconnect(_on_crop_cut)
 	Horde.party_cleared.disconnect(_on_party_cleared)
 
 
