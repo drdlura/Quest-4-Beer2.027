@@ -175,10 +175,9 @@ func _build_homesteads() -> void:
 
 
 ## Stooks and sheaves standing on the fields, away from their edges.
-## Crops planted in rows along the furrows of every field. Most fields are green and
-## growing; the fields north of the road east of Barleyford stand ripe (Crops: they
-## can be cut, and the harvest war party reaps them), and one of them is already cut,
-## with stooks in rows and the bundles stacked by the road.
+## Crops on the fields. For balance testing every plot stands ripe (a 6x6 grid of
+## Crops, cut by the player and reaped by the harvest wave). Any field Crops leaves
+## out would be planted green and growing, or cut with stooks if it holds CUT_FIELD.
 const CUT_FIELD := Vector2(2668, 1520)
 const GROWING := [["wheat_sprout", "wheat_young"], ["wheat_young", "wheat_young", "wheat_sprout"],
 	["wheat_young", "wheat_stalk"], ["wheat_sprout"]]

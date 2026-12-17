@@ -178,44 +178,61 @@ func _run() -> void:
 		and bale_spots >= 15, "hay bales sit in the farms (%d)" % bale_spots)
 	_check(Horde.PARTIES.size() >= 6, "more war parties spread over the farms in the afternoon")
 	var souls_before: int = gs.soul_points
-	Horde.from_dict({})
-	gs.hour = 10.0
-	Horde._send_parties()
 	var party := func(id: String) -> Array: return Horde._party_members(id)
-	_check(party.call("harvest").size() == 20 and party.call("harvest").all(func(r): return r.state == "march"),
-		"20 lesser demons are on their way down when Osric gets back at 10:00")
-	var lead: Dictionary = party.call("harvest")[0]
-	_check(lead.pos.distance_to(Horde.PORTAL) > 1000.0 and lead.pos.distance_to(Vector2(2924, 1668)) > 300.0,
-		"the first wave is still on the trail at 10:00, not yet in the farms")
+	# The harvest wave: pairs leave the portal 10 real seconds apart, one plot each.
+	_check(Crops.fields().size() >= 40 and Crops.clumps().size() == Crops.fields().size() * 36,
+		"every farm plot has a 6x6 grid of ripe wheat (%d plots)" % Crops.fields().size())
+	Horde.from_dict({})
+	var leave: float = Horde._harvest_leave()
+	var sec: float = gs.HOURS_PER_DAY / gs.REAL_SECONDS_PER_DAY  # in-game hours per real second
+	gs.hour = leave + 0.5 * sec
+	Horde._send_harvest()
+	var near_portal := func(r): return r.state == "march" and r.pos.distance_to(Horde.TRAIL[0]) < 30.0
+	_check(party.call("harvest").size() == 2 and party.call("harvest").all(near_portal),
+		"the first pair of harvesters leaves the portal")
+	gs.hour = leave + 10.5 * sec
+	Horde._send_harvest()
+	_check(party.call("harvest").size() == 4, "the next pair follows 10 seconds later")
+	var plots := {}
+	for r in party.call("harvest"):
+		plots[r.field] = true
+	_check(plots.size() == 4 and Horde.plot_order()[0] == party.call("harvest")[0].field,
+		"each harvester is given its own plot, the nearest free one first")
+	var rt: Array = Horde.route_points("harvest_%d" % Horde.plot_order()[0])
+	var on_road := rt.filter(func(p): return MapLayout.terrain_at(p) in [MapLayout.DIRT, MapLayout.COBBLE, MapLayout.PASS]).size()
+	_check(on_road * 2 > rt.size() and Crops.fields()[Horde.plot_order()[0]].grow(4).has_point(rt[-1]),
+		"a harvester's route keeps to the roads and ends at the edge of its plot")
 	Horde.from_dict({})
 	gs.hour = 12.6
 	Horde._send_parties()
+	Horde._send_harvest()
+	_check(party.call("harvest").size() == Horde.HARVEST_WAVE, "the whole wave is out by midday (%d)" % party.call("harvest").size())
 	_check(party.call("pasture").size() == 3 and party.call("fields").size() == 4,
 		"war parties of 3 and 4 come down from the portal")
-	_check(party.call("harvest").all(func(r): return r.state == "harvest") and party.call("pasture").all(func(r): return r.state == "prowl")
+	_check(party.call("harvest")[0].state == "harvest" and party.call("pasture").all(func(r): return r.state == "prowl")
 		and party.call("fields").all(func(r): return r.state == "prowl") and party.call("corner").all(func(r): return r.state == "march"),
 		"the parties reach the farms after Osric is back, one after another")
-	# The harvesters spread over the ripe fields and reap.
-	var hv: Array = party.call("harvest")
+	# The harvesters reap their own plots.
+	var hv: Array = party.call("harvest").filter(func(r): return r.state == "harvest")
 	var targets := {}
 	for r in hv:
 		targets[Horde.harvest_target(r)] = true
-	_check(targets.size() == hv.size(), "each harvester goes for a different clump of wheat")
+	_check(targets.size() == hv.size() and hv.size() >= 2, "each harvester goes for a different clump of wheat")
 	var h0: Dictionary = hv[0]
 	var crop_id: String = h0.crop
+	_check(Crops.by_id(crop_id).field == h0.field, "the clump is in the harvester's own plot")
 	h0.pos = Horde.harvest_target(h0)
 	Horde.harvest_reached(h0)
 	h0.wait = 0.0
 	Horde.harvest_reached(h0)
 	_check(gs.broken_objects.has("village:" + crop_id) and h0.units == 1, "a harvester reaps a clump and carries the wheat")
-	h0.units = Horde.HARVEST_LOAD - 1
-	h0.pos = Horde.harvest_target(h0)
-	Horde.harvest_reached(h0)
-	h0.wait = 0.0
-	Horde.harvest_reached(h0)
-	_check(h0.state == "return" and h0.carrying, "with 20 units it heads back to the portal")
+	for c in Crops.clumps():
+		if c.field == h0.field:
+			gs.broken_objects["village:" + c.id] = true
+	Horde.harvest_target(h0)
+	_check(h0.state == "return" and h0.carrying, "with its plot bare it heads back to the portal")
 	# The player can cut ripe wheat too: it drops a bundle.
-	var clump: Dictionary = Crops.nearest_free(Vector2(2340, 1520), 0, Horde._claimed)
+	var clump: Dictionary = Crops.nearest_free(Vector2(2340, 1520), Crops.clumps()[-1].field, Horde._claimed)
 	player.position = clump.pos + Vector2(0, 12)
 	player.facing = Vector2.UP
 	player._cut_crops()

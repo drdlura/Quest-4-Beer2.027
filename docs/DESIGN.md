@@ -189,13 +189,13 @@ costs stamina. Dodge roll on K or Ctrl. Camera follows the player with limits pe
 - **Health** and **stamina** are shown as bars. **Fatigue** is hidden.
 - Stamina is spent by running and attacking. It regenerates slowly while walking,
   moderately while standing still, and very fast while eating or drinking.
-- Fatigue builds with the total stamina spent that day and makes every action cost more,
+- Fatigue builds with half the stamina spent that day and makes every action cost more,
   up to 10x the base cost. Sleeping (8 in-game hours) resets it.
 - Healing: food and drink. Ale will heal but briefly wobble your controls, once there is ale.
 - Demons: lesser demons (raiders), major demons (brute, reaver), and two devil bosses (see 4b).
 - **Demon soul points** (hidden, `GameState.soul_points`): 1 per lesser demon, 4 per major,
-  12 for Gorvax, 25 for the Baron. Each point adds 2 max health (up to +100) and 1 max
-  stamina (up to +60), and the gain is added to the current values at once.
+  12 for Gorvax, 25 for the Baron. Each point adds 4 max health (up to +200) and 2 max
+  stamina (up to +120); base stamina is 100, and the gain is added to the current values at once.
 
 **Dialogue.** Data-driven JSON files in `data/dialogue/`, one per character, keyed by
 day and flags. Each conversation has:
