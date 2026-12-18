@@ -27,22 +27,24 @@ const REGEN_WALKING := 3.0
 const REGEN_STILL := 12.0
 const REGEN_EATING := 60.0
 const REGEN_DELAY := 0.6  # pause after spending stamina before regen starts
-## Fatigue at which costs reach the maximum multiplier. About 3 minutes of
-## nonstop running from fresh, or a day of normal brawling and jogging.
+## Fatigue at which costs reach the maximum multiplier. About 6 minutes of
+## nonstop running from fresh, or a long day of brawling and jogging.
 const FATIGUE_FULL := 2000.0
+## Share of spent stamina that turns into fatigue (halved for balance, Derek).
+const FATIGUE_GAIN := 0.5
 const FATIGUE_MAX_MULT := 10.0
 
 ## Base stats. Demon soul points (hidden, GameState.soul_points) add to both.
 const BASE_HP := 100.0
-const BASE_STAMINA := 150.0
-const HP_PER_SOUL := 2.0
-const STAMINA_PER_SOUL := 1.0
-const SOUL_HP_CAP := 100.0       # at most double health
-const SOUL_STAMINA_CAP := 60.0
+const BASE_STAMINA := 100.0
+const HP_PER_SOUL := 4.0
+const STAMINA_PER_SOUL := 2.0
+const SOUL_HP_CAP := 200.0       # at most triple health
+const SOUL_STAMINA_CAP := 120.0
 
 var max_stamina := BASE_STAMINA
 var stamina := BASE_STAMINA
-## Hidden. Total (multiplied) stamina spent since the last sleep.
+## Hidden. Grows with (multiplied) stamina spent since the last sleep (FATIGUE_GAIN).
 var fatigue := 0.0
 var controls_locked := false
 ## Whoever hit the player last (the endings care whether it was a devil).
@@ -93,7 +95,7 @@ func spend(base: float) -> bool:
 	if stamina < cost:
 		return false
 	stamina -= cost
-	fatigue += cost
+	fatigue += cost * FATIGUE_GAIN
 	_regen_wait = REGEN_DELAY
 	stats_changed.emit()
 	return true
@@ -126,7 +128,7 @@ func _physics_process(delta: float) -> void:
 			var cost := RUN_COST_PER_SEC * delta * fatigue_multiplier()
 			if stamina >= cost:
 				stamina -= cost
-				fatigue += cost
+				fatigue += cost * FATIGUE_GAIN
 				_regen_wait = REGEN_DELAY
 				running = true
 	velocity = input * (RUN_SPEED if running else WALK_SPEED)

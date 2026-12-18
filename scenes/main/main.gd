@@ -8,7 +8,7 @@ const LEVELS := {
 	"tavern": preload("res://scripts/levels/tavern.gd"),
 	"home": preload("res://scripts/levels/home.gd"),
 }
-const FONT := preload("res://assets/fonts/PixelifySans.ttf")
+const FONT := preload("res://assets/fonts/ui_font.tres")
 const VIEW := Vector2(480, 270)
 const ENDINGS := {
 	"death": "YOU DIED\n\nThe demons carried off Barleyford's last barrels, and you with them.\nSomewhere a bonfire flickers. It is not for you.",
@@ -56,7 +56,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = Theme.new()
 	root.theme.default_font = FONT
-	root.theme.default_font_size = 10
+	root.theme.default_font_size = 11
 	ui.add_child(root)
 	_hud = preload("res://scripts/ui/hud.gd").new()
 	_hud.player = player

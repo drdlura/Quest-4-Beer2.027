@@ -46,7 +46,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 ## Playtest numbers that are hidden in the real game (same F3 toggle as the clock):
-## "HP 100/100  ST 150/150" and "Fatigue x1.0  Souls 0".
+## "HP 100/100  ST 100/100" and "Fatigue x1.0  Souls 0".
 static func stats_text(p: Player) -> String:
 	return "HP %d/%d  ST %d/%d\nFatigue x%.1f  Souls %d" % [ceili(p.hp), int(p.max_hp), int(p.stamina),
 		int(p.max_stamina), p.fatigue_multiplier(), GameState.soul_points]
