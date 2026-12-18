@@ -198,6 +198,14 @@ func _run() -> void:
 		plots[r.field] = true
 	_check(plots.size() == 4 and Horde.plot_order()[0] == party.call("harvest")[0].field,
 		"each harvester is given its own plot, the nearest free one first")
+	var towns := {}
+	for k in Horde.HARVEST_WAVE:
+		towns[Horde.harvest_town(k)] = towns.get(Horde.harvest_town(k), 0) + 1
+	var bf_plot: Rect2 = Crops.fields()[Horde.plot_order()[0]]
+	var gp_plot: Rect2 = Crops.fields()[Horde.plot_order()[2]]
+	_check(towns.barleyford == Horde.HARVEST_WAVE / 2 and towns.gallowport == Horde.HARVEST_WAVE / 2
+		and bf_plot.get_center().x < 3700.0 and gp_plot.get_center().x > 3700.0,
+		"half the wave raids Barleyford's farms and half Gallowport's")
 	var rt: Array = Horde.route_points("harvest_%d" % Horde.plot_order()[0])
 	var on_road := rt.filter(func(p): return MapLayout.terrain_at(p) in [MapLayout.DIRT, MapLayout.COBBLE, MapLayout.PASS]).size()
 	_check(on_road * 2 > rt.size() and Crops.fields()[Horde.plot_order()[0]].grow(4).has_point(rt[-1]),

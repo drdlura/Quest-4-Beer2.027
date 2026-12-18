@@ -29,7 +29,7 @@ Each morning on days 1-3 a party comes down the hunters' trail and reaches the f
 
 | Party | Members | Arrives | Where |
 |---|---|---|---|
-| `harvest` | 20 lesser (`HARVEST_WAVE`) | 11:00 (first pair) | The first wave. Leaves the portal in pairs, 10 real seconds apart. Each demon gets its own farm plot, the nearest free one by road (`Horde.plot_order`), walks the roads to the point nearest it (`RoadPaths`, weighted A* on the layout), reaps every clump in the plot (4 s each) and carries it all back to the portal (1 plunder). |
+| `harvest` | 20 lesser (`HARVEST_WAVE`), every day | 11:00 (first Barleyford pair) | The first wave. Leaves the portal in pairs, 10 real seconds apart, alternating Barleyford's farms and Gallowport's (10 each; Gallowport's arrive from about 08:00). Each demon gets its own farm plot, the nearest free one of its town's by road (`Horde.plot_order`), walks the roads to the point nearest it (`RoadPaths`, weighted A* on the layout), reaps every clump in the plot (4 s each) and carries it all back to the portal (1 plunder). |
 | `pasture` | 3 lesser | 11:30 | Osric's fenced pasture, F5. Clearing it sets `pasture_cleared` |
 | `fields` | 4 lesser | 12:30 | Farms east of the south road, G4-H5 |
 | `corner` | 3 lesser + 1 major | 13:30 | Farms where the road turns south, I6 |

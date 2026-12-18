@@ -10,8 +10,9 @@ extends Node
 ## Major demons hold posts along the roads. More posts fill each day.
 ##
 ## The harvest wave (the first party) leaves the portal in pairs, HARVEST_GAP real
-## seconds apart. Each demon is given a farm plot of its own, the nearest one by road
-## that nobody has yet, walks the roads (RoadPaths) to the point closest to it, reaps
+## seconds apart, alternating between Barleyford's farms and Gallowport's (half the
+## wave each). Each demon is given a farm plot of its own, the nearest of its town's
+## by road that nobody has yet, walks the roads (RoadPaths) to the point closest to it, reaps
 ## every clump of wheat on it (Crops) and carries the lot back to the portal.
 ##
 ## The other war parties (PARTIES) come down the hunters' trail each morning on days 1-3 and
@@ -108,6 +109,8 @@ const GROUP_GAP := 46.0
 const HARVEST_WAVE := 20
 const HARVEST_PAIR := 2
 const HARVEST_GAP := 10.0
+## Where each town's farms are reckoned from (Barleyford's square, Gallowport's stockpile).
+const TOWN_CENTRES := {"barleyford": Vector2(1088, 1304), "gallowport": Vector2(5868, 3564)}
 ## Harvesters: seconds to reap one clump.
 const CUT_SECONDS := 4.0
 const LESSER_HP := 60.0  # 3 sword hits or 6 punches
@@ -254,22 +257,40 @@ static func _along(route: Array, walked: float) -> Array:
 
 ## Harvesters sent so far today (they leave one pair at a time).
 var harvest_next := 0
-var _plot_order: Array = []  # Crops field indices, nearest to the portal by road first
+var _plot_order: Array = []  # field index for each member of the wave, in order
 
 
 func harvest_size() -> int:
 	return mini(HARVEST_WAVE, Crops.fields().size())
 
 
-## Field indices of the farm plots, nearest to the portal by road first. Demon k of
-## the wave takes plot k: the nearest plot nobody has yet.
+## The town whose farms member k of the wave raids: pairs alternate, Barleyford's
+## first (its farms are the longer walk), so half the wave goes to each town.
+static func harvest_town(k: int) -> String:
+	return "barleyford" if (k / HARVEST_PAIR) % 2 == 0 else "gallowport"
+
+
+## The plot for each member of the wave (index k = member k). Every plot belongs to
+## the nearer town; each demon takes the nearest of its town's plots by road from
+## the portal that nobody has yet.
 func plot_order() -> Array:
 	if _plot_order.is_empty():
 		var lengths := {}
+		var by_town := {"barleyford": [], "gallowport": []}
 		for fi in Crops.fields().size():
 			lengths[fi] = RoadPaths.length(route_points("harvest_%d" % fi))
-		_plot_order = lengths.keys()
-		_plot_order.sort_custom(func(a, b): return lengths[a] < lengths[b])
+			var c := Crops.fields()[fi].get_center()
+			by_town["barleyford" if c.distance_to(TOWN_CENTRES.barleyford) < c.distance_to(TOWN_CENTRES.gallowport)
+				else "gallowport"].append(fi)
+		for town in by_town:
+			by_town[town].sort_custom(func(a, b): return lengths[a] < lengths[b])
+		var used := {"barleyford": 0, "gallowport": 0}
+		for k in Crops.fields().size():
+			var town := harvest_town(k)
+			if used[town] >= by_town[town].size():  # that town has no plots left
+				town = "gallowport" if town == "barleyford" else "barleyford"
+			_plot_order.append(by_town[town][used[town]])
+			used[town] += 1
 	return _plot_order
 
 
@@ -301,24 +322,22 @@ func route_points(name: String) -> Array:
 	return ROUTES[name]
 
 
-## In-game hour the first pair leaves the portal so it reaches its plot at "arrive".
+## In-game hour the first pair (bound for Barleyford's farms) leaves the portal so
+## it reaches its plot at "arrive". Gallowport's farms are nearer, so its pairs get
+## there earlier, around dawn.
 func _harvest_leave() -> float:
 	var hours_per_sec := GameState.HOURS_PER_DAY / GameState.REAL_SECONDS_PER_DAY
 	var first := RoadPaths.length(route_points("harvest_%d" % plot_order()[0]))
 	return PARTIES.harvest.arrive - first / PARTY_SPEED * hours_per_sec
 
 
-## Sends the harvest wave (days 1..PARTY_DAYS, once the last one is gone): pair p
+## Sends the harvest wave every day (10 demons to each town's farms): pair p
 ## leaves the portal p * HARVEST_GAP real seconds after the first. Pairs whose time
 ## has already passed (a load, sleeping) start as far along their route as they
 ## would have got.
 func _send_harvest() -> void:
-	if GameState.day > PARTY_DAYS:
-		return
 	if int(parties_sent.get("harvest", 0)) < GameState.day:
-		if _party_members("harvest").size() > 0:
-			return
-		harvest_next = 0
+		harvest_next = 0  # a new day: a whole new wave, even if some of yesterday's are still out
 	var hours_per_sec := GameState.HOURS_PER_DAY / GameState.REAL_SECONDS_PER_DAY
 	var leave0 := -1.0
 	while harvest_next < harvest_size():
@@ -336,7 +355,7 @@ func _send_harvest() -> void:
 		var at := _along(route, (GameState.hour - leave) / hours_per_sec * PARTY_SPEED)
 		var rec := {"id": "harvest_d%d_%d" % [GameState.day, k], "type": "lesser", "route": name,
 			"i": at[0], "dir": 1, "state": "harvest" if at[2] else "march", "party": "harvest",
-			"town": PARTIES.harvest.town, "carrying": false, "wait": 0.0, "hp": LESSER_HP,
+			"town": harvest_town(k), "carrying": false, "wait": 0.0, "hp": LESSER_HP,
 			"pos": at[1] + Vector2(0, 8 * (k % HARVEST_PAIR)), "persona": (_next_id + k) % 3,
 			"field": fi, "units": 0}
 		if not GameState.killed_demons.has(rec.id):
